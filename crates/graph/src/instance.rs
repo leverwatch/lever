@@ -102,29 +102,30 @@ fn hex(b: &[u8]) -> String {
 }
 
 /// Renders a storage key the way contract code names it: `Admin`, `Config`,
-/// `Role(admin)`, `Balance(G...)`.
+/// `Role(admin)`, `Balance(G...)`, or `role=pauser` for map-shaped keys.
 pub fn key_path(k: &ScVal) -> String {
     match k {
         ScVal::Vec(Some(v)) if !v.is_empty() => {
-            let head = scalar(&v[0]);
+            let head = key_path(&v[0]);
             if v.len() == 1 {
                 head
             } else {
-                let args: Vec<String> = v[1..].iter().map(scalar).collect();
+                let args: Vec<String> = v[1..].iter().map(key_path).collect();
                 format!("{head}({})", args.join(", "))
             }
         }
-        other => scalar(other),
-    }
-}
-
-fn scalar(v: &ScVal) -> String {
-    match leaf_value(v) {
-        Some(LeafValue::Address(a)) => a.to_string(),
-        Some(LeafValue::Bool(b)) => b.to_string(),
-        Some(LeafValue::Int(s) | LeafValue::Text(s) | LeafValue::Bytes(s)) => s,
-        Some(LeafValue::Void) => "()".into(),
-        None => "...".into(),
+        ScVal::Map(Some(m)) if !m.is_empty() => m
+            .iter()
+            .map(|e| format!("{}={}", key_path(&e.key), key_path(&e.val)))
+            .collect::<Vec<_>>()
+            .join(","),
+        other => match leaf_value(other) {
+            Some(LeafValue::Address(a)) => a.to_string(),
+            Some(LeafValue::Bool(b)) => b.to_string(),
+            Some(LeafValue::Int(s) | LeafValue::Text(s) | LeafValue::Bytes(s)) => s,
+            Some(LeafValue::Void) => "()".into(),
+            None => "...".into(),
+        },
     }
 }
 
@@ -216,6 +217,22 @@ mod tests {
                 ("Config.fees[1]", &LeafValue::Int("5".into())),
             ]
         );
+    }
+
+    #[test]
+    fn map_shaped_keys_name_their_role() {
+        // the USDC asset admin on mainnet stores roles under keys like {role: pauser}
+        let key = ScVal::Map(Some(ScMap(
+            vec![ScMapEntry {
+                key: sym("role"),
+                val: sym("pauser"),
+            }]
+            .try_into()
+            .unwrap(),
+        )));
+        assert_eq!(key_path(&key), "role=pauser");
+        let nested = ScVal::Vec(Some(ScVec(vec![sym("Grant"), key].try_into().unwrap())));
+        assert_eq!(key_path(&nested), "Grant(role=pauser)");
     }
 
     #[test]

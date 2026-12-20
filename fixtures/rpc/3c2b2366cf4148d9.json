@@ -1,0 +1,77 @@
+{
+  "body": null,
+  "method": "GET",
+  "response": {
+    "_links": {
+      "data": {
+        "href": "https://horizon.stellar.org/accounts/GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA/data/{key}",
+        "templated": true
+      },
+      "effects": {
+        "href": "https://horizon.stellar.org/accounts/GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA/effects{?cursor,limit,order}",
+        "templated": true
+      },
+      "offers": {
+        "href": "https://horizon.stellar.org/accounts/GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA/offers{?cursor,limit,order}",
+        "templated": true
+      },
+      "operations": {
+        "href": "https://horizon.stellar.org/accounts/GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA/operations{?cursor,limit,order}",
+        "templated": true
+      },
+      "payments": {
+        "href": "https://horizon.stellar.org/accounts/GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA/payments{?cursor,limit,order}",
+        "templated": true
+      },
+      "self": {
+        "href": "https://horizon.stellar.org/accounts/GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA"
+      },
+      "trades": {
+        "href": "https://horizon.stellar.org/accounts/GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA/trades{?cursor,limit,order}",
+        "templated": true
+      },
+      "transactions": {
+        "href": "https://horizon.stellar.org/accounts/GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA/transactions{?cursor,limit,order}",
+        "templated": true
+      }
+    },
+    "account_id": "GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA",
+    "balances": [
+      {
+        "asset_type": "native",
+        "balance": "33705.9915802",
+        "buying_liabilities": "0.0000000",
+        "selling_liabilities": "0.0000000"
+      }
+    ],
+    "data": {},
+    "flags": {
+      "auth_clawback_enabled": false,
+      "auth_immutable": false,
+      "auth_required": false,
+      "auth_revocable": false
+    },
+    "home_domain": "aqua.network",
+    "id": "GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA",
+    "last_modified_ledger": 66052920,
+    "last_modified_time": "2026-12-18T01:05:42Z",
+    "num_sponsored": 0,
+    "num_sponsoring": 0,
+    "paging_token": "GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA",
+    "sequence": "151528194254569475",
+    "signers": [
+      {
+        "key": "GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA",
+        "type": "ed25519_public_key",
+        "weight": 0
+      }
+    ],
+    "subentry_count": 0,
+    "thresholds": {
+      "high_threshold": 0,
+      "low_threshold": 0,
+      "med_threshold": 0
+    }
+  },
+  "url": "https://horizon.stellar.org/accounts/GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA"
+}

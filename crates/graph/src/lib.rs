@@ -2,6 +2,8 @@
 
 pub mod account;
 mod address;
+pub mod assets;
+pub mod freeze;
 pub mod holder;
 pub mod instance;
 pub mod report;

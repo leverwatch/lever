@@ -61,6 +61,10 @@ const CONTRACTS: &[(&str, &str)] = &[
         "defindex-strategy-blend-usdc-fixed",
         "CDB2WMKQQNVZMEBY7Q7GZ5C7E7IAFSNMZ7GGVD6WKTCEWK7XOIAVZSAP",
     ),
+    (
+        "usdc-sac-admin",
+        "CCPLJV7AKKFIE4LXFVUWZXDI2HNLEC7U3CQHAMVDLYHQFGMGVTCR4D5W",
+    ),
 ];
 
 type Res<T> = Result<T, Box<dyn std::error::Error>>;

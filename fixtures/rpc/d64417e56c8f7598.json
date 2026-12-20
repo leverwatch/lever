@@ -1,0 +1,30 @@
+{
+  "body": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "method": "getLedgerEntries",
+    "params": {
+      "keys": [
+        "AAAABgAAAAGoqFlsvmMkRZ8lerlDelTApWRwnxX9czpwRZq8W4xuRwAAABQAAAAB"
+      ]
+    }
+  },
+  "method": "POST",
+  "response": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "entries": [
+        {
+          "extXdr": "AAAAAA==",
+          "key": "AAAABgAAAAGoqFlsvmMkRZ8lerlDelTApWRwnxX9czpwRZq8W4xuRwAAABQAAAAB",
+          "lastModifiedLedgerSeq": 64735056,
+          "liveUntilLedgerSeq": 67792362,
+          "xdr": "AAAABgAAAAAAAAABqKhZbL5jJEWfJXq5Q3pUwKVkcJ8V/XM6cEWavFuMbkcAAAAUAAAAAQAAABMAAAAANXzq0M7D7rbLgn1JSloh677I4fu2IBl+oZhTe8JC7U0AAAABAAAABwAAABAAAAABAAAAAQAAAA8AAAAFQWRtaW4AAAAAAAASAAAAAAAAAAAr0oWKHrJeX0w1hthij/qKv7Is8fIcfOqCw8DE8hCv1AAAABAAAAABAAAAAQAAAA8AAAAgRW1BZG1pblRyYW5zZmVyT3duZXJzaGlwRGVhZGxpbmUAAAAFAAAAAAAAAAAAAAAQAAAAAQAAAAEAAAAPAAAADkVtZXJnZW5jeUFkbWluAAAAAAASAAAAAAAAAACNnxOxDRS2h5XPYi90XIMDIKdidWMUisBgrpFvyw/xiwAAABAAAAABAAAAAQAAAA8AAAAURnV0dXJlRW1lcmdlbmN5QWRtaW4AAAASAAAAAAAAAACNnxOxDRS2h5XPYi90XIMDIKdidWMUisBgrpFvyw/xiwAAABAAAAABAAAAAQAAAA8AAAAKRnV0dXJlV0FTTQAAAAAADQAAACA1fOrQzsPutsuCfUlKWiHrvsjh+7YgGX6hmFN7wkLtTQAAABAAAAABAAAAAQAAAA8AAAAFUGxhbmUAAAAAAAASAAAAAYAXaRDA7RMaHB4h/Yq7yUYY5mSDRjSws/py7vBLlyOEAAAAEAAAAAEAAAABAAAADwAAAA9VcGdyYWRlRGVhZGxpbmUAAAAABQAAAAAAAAAA"
+        }
+      ],
+      "latestLedger": 66099391
+    }
+  },
+  "url": "https://rpc.lightsail.network"
+}

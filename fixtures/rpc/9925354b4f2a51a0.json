@@ -1,0 +1,104 @@
+{
+  "body": null,
+  "method": "GET",
+  "response": {
+    "_links": {
+      "data": {
+        "href": "https://horizon.stellar.org/accounts/GAXSGZ2JM3LNWOO4WRGADISNMWO4HQLG4QBGUZRKH5ZHL3EQBGX73ICE/data/{key}",
+        "templated": true
+      },
+      "effects": {
+        "href": "https://horizon.stellar.org/accounts/GAXSGZ2JM3LNWOO4WRGADISNMWO4HQLG4QBGUZRKH5ZHL3EQBGX73ICE/effects{?cursor,limit,order}",
+        "templated": true
+      },
+      "offers": {
+        "href": "https://horizon.stellar.org/accounts/GAXSGZ2JM3LNWOO4WRGADISNMWO4HQLG4QBGUZRKH5ZHL3EQBGX73ICE/offers{?cursor,limit,order}",
+        "templated": true
+      },
+      "operations": {
+        "href": "https://horizon.stellar.org/accounts/GAXSGZ2JM3LNWOO4WRGADISNMWO4HQLG4QBGUZRKH5ZHL3EQBGX73ICE/operations{?cursor,limit,order}",
+        "templated": true
+      },
+      "payments": {
+        "href": "https://horizon.stellar.org/accounts/GAXSGZ2JM3LNWOO4WRGADISNMWO4HQLG4QBGUZRKH5ZHL3EQBGX73ICE/payments{?cursor,limit,order}",
+        "templated": true
+      },
+      "self": {
+        "href": "https://horizon.stellar.org/accounts/GAXSGZ2JM3LNWOO4WRGADISNMWO4HQLG4QBGUZRKH5ZHL3EQBGX73ICE"
+      },
+      "trades": {
+        "href": "https://horizon.stellar.org/accounts/GAXSGZ2JM3LNWOO4WRGADISNMWO4HQLG4QBGUZRKH5ZHL3EQBGX73ICE/trades{?cursor,limit,order}",
+        "templated": true
+      },
+      "transactions": {
+        "href": "https://horizon.stellar.org/accounts/GAXSGZ2JM3LNWOO4WRGADISNMWO4HQLG4QBGUZRKH5ZHL3EQBGX73ICE/transactions{?cursor,limit,order}",
+        "templated": true
+      }
+    },
+    "account_id": "GAXSGZ2JM3LNWOO4WRGADISNMWO4HQLG4QBGUZRKH5ZHL3EQBGX73ICE",
+    "balances": [
+      {
+        "asset_type": "native",
+        "balance": "13039.4604952",
+        "buying_liabilities": "0.0000000",
+        "selling_liabilities": "0.0000000"
+      }
+    ],
+    "data": {},
+    "flags": {
+      "auth_clawback_enabled": true,
+      "auth_immutable": false,
+      "auth_required": true,
+      "auth_revocable": true
+    },
+    "home_domain": "aqua.network",
+    "id": "GAXSGZ2JM3LNWOO4WRGADISNMWO4HQLG4QBGUZRKH5ZHL3EQBGX73ICE",
+    "last_modified_ledger": 66099318,
+    "last_modified_time": "2026-12-20T17:32:48Z",
+    "num_sponsored": 0,
+    "num_sponsoring": 22524,
+    "paging_token": "GAXSGZ2JM3LNWOO4WRGADISNMWO4HQLG4QBGUZRKH5ZHL3EQBGX73ICE",
+    "sequence": "180210372404314184",
+    "sequence_ledger": 63194040,
+    "sequence_time": "1782405631",
+    "signers": [
+      {
+        "key": "GA67YMKGHGTLSGG4XNCR6H57JELC4HTMRVDLS5PVM4U3CYWTG53CHKJJ",
+        "type": "ed25519_public_key",
+        "weight": 10
+      },
+      {
+        "key": "GBDDTFNZM2GMVT5Z5BCELHHI7O4FPQTVCKPFARZWV7F6VV62FHPQZFZQ",
+        "type": "ed25519_public_key",
+        "weight": 10
+      },
+      {
+        "key": "GCQJNA2OAZRULDPN3PE5HIV6KIDUH4YZ7EWNZONZVWJQV43MU7NVM2U7",
+        "type": "ed25519_public_key",
+        "weight": 10
+      },
+      {
+        "key": "GD6LCP4XYGVDVENHPID3KHIU3W3MWZL5MJO4X67RAMYEO4XHLM2IE6EE",
+        "type": "ed25519_public_key",
+        "weight": 1
+      },
+      {
+        "key": "GDOVGQ3DQKPDSFFHFS57SPERSJ5JW4UFSF6ZABYL5WPPAZGUZ6TDTFEX",
+        "type": "ed25519_public_key",
+        "weight": 15
+      },
+      {
+        "key": "GAXSGZ2JM3LNWOO4WRGADISNMWO4HQLG4QBGUZRKH5ZHL3EQBGX73ICE",
+        "type": "ed25519_public_key",
+        "weight": 0
+      }
+    ],
+    "subentry_count": 5,
+    "thresholds": {
+      "high_threshold": 20,
+      "low_threshold": 1,
+      "med_threshold": 15
+    }
+  },
+  "url": "https://horizon.stellar.org/accounts/GAXSGZ2JM3LNWOO4WRGADISNMWO4HQLG4QBGUZRKH5ZHL3EQBGX73ICE"
+}

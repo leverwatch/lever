@@ -10,8 +10,10 @@ use lever_wasm::{Category, WasmFacts};
 use stellar_xdr::{Limits, WriteXdr};
 
 use crate::account::{AccountControl, Control};
+use crate::assets::{self, Balance};
+use crate::freeze::{FreezeView, NetworkFreeze};
 use crate::holder::{CodeSource, ContractKind, Holder, Resolver};
-use crate::{fetch_instance, Address, Error, Executable, LeafValue};
+use crate::{fetch_instance, Address, Error, Executable, Instance, LeafValue};
 
 pub const SCHEMA_VERSION: u32 = 1;
 
@@ -25,8 +27,28 @@ pub struct ContractReport {
     pub switches: Vec<Switch>,
     pub dependencies: Vec<Dependency>,
     pub admin_functions: Vec<AdminFunction>,
+    /// Issuer and asset-contract powers over tokens this contract depends on.
+    pub asset_powers: Vec<AssetPower>,
+    pub network_freeze: FreezeView,
     pub evidence: Vec<Evidence>,
     pub limits: Vec<String>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct AssetPower {
+    pub path: String,
+    pub token: String,
+    pub asset: String,
+    pub issuer: Option<String>,
+    pub issuer_held_by: Option<HeldBy>,
+    /// Issuer has AUTH_REVOCABLE: the SAC admin can deauthorize, freezing a holder's balance.
+    pub can_freeze_balance: bool,
+    /// This contract's own balance entry carries the clawback flag.
+    pub can_claw_back_balance: bool,
+    pub sac_admin: Option<String>,
+    pub sac_admin_held_by: Option<HeldBy>,
+    /// This contract's balance entry, if it has one.
+    pub balance: Option<Balance>,
 }
 
 #[derive(Debug, Serialize)]
@@ -209,6 +231,91 @@ fn holder_address(h: &Holder) -> String {
 }
 
 impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
+    fn resolve_or_gap(&self, a: &Address) -> Holder {
+        self.resolve(a).unwrap_or_else(|e| Holder::Unresolved {
+            address: a.to_string(),
+            reason: e.to_string(),
+        })
+    }
+
+    /// Role-like addresses stored in an instance, each resolved to who holds it.
+    fn roles_in(&self, instance: &Instance) -> Vec<Role> {
+        instance
+            .addresses()
+            .filter(|(path, _)| is_role(path))
+            .map(|(path, a)| Role {
+                path: path.into(),
+                address: a.to_string(),
+                held_by: held_by(&self.resolve_or_gap(a)),
+            })
+            .collect()
+    }
+
+    /// Who holds an address, and for a contract admin, the roles stored inside it.
+    fn admin_view(&self, a: &Address) -> HeldBy {
+        let h = self.resolve_or_gap(a);
+        match (&h, a) {
+            (
+                Holder::Contract {
+                    kind,
+                    can_replace_own_code,
+                    ..
+                },
+                Address::Contract(id),
+            ) if !kind.holds_for_others() => match fetch_instance(self.rpc, id) {
+                Ok(inst) => HeldBy::Contract {
+                    contract_kind: *kind,
+                    can_replace_own_code: *can_replace_own_code,
+                    inner: self.roles_in(&inst),
+                    truncated: false,
+                },
+                Err(e) => HeldBy::Unresolved {
+                    reason: e.to_string(),
+                },
+            },
+            _ => held_by(&h),
+        }
+    }
+
+    fn asset_power(
+        &self,
+        path: &str,
+        token: &str,
+        holder: &Address,
+    ) -> Result<Option<AssetPower>, Error> {
+        let Some(info) = assets::sac_info(self.rpc, path, token, holder)? else {
+            return Ok(None);
+        };
+        let issuer_account = match &info.issuer {
+            Some(i) => self.horizon.account(i)?,
+            None => None,
+        };
+        let can_freeze = issuer_account
+            .as_ref()
+            .is_some_and(|a| a.flags.auth_revocable);
+        Ok(Some(AssetPower {
+            path: info.path,
+            token: info.token,
+            asset: info.asset,
+            issuer_held_by: issuer_account
+                .as_ref()
+                .map(|a| (&crate::account::control(a)).into()),
+            issuer: info.issuer,
+            can_freeze_balance: can_freeze,
+            can_claw_back_balance: info.balance.as_ref().is_some_and(|b| b.clawback),
+            sac_admin_held_by: info.sac_admin.as_ref().map(|a| {
+                let addr = if a.starts_with('C') {
+                    Address::Contract(a.clone())
+                } else {
+                    Address::Account(a.clone())
+                };
+                self.admin_view(&addr)
+            }),
+            sac_admin: info.sac_admin,
+            balance: info.balance,
+        }))
+    }
+
     pub fn report(&self, network: &str, contract: &str) -> Result<ContractReport, Error> {
         let instance = fetch_instance(self.rpc, contract)?;
         let instance_key = keys::contract_instance(&keys::contract_id(contract)?)
@@ -294,14 +401,13 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
         };
 
         let mut dependencies = Vec::new();
+        let mut asset_powers = Vec::new();
         for (path, address) in instance.addresses() {
+            if matches!(address, Address::Other(_)) {
+                continue;
+            }
             if is_role(path) {
-                let h = self
-                    .resolve(address)
-                    .unwrap_or_else(|e| Holder::Unresolved {
-                        address: address.to_string(),
-                        reason: e.to_string(),
-                    });
+                let h = self.resolve_or_gap(address);
                 if let Holder::Account(c) = &h {
                     evidence.push(Evidence {
                         claim: format!("signers and thresholds of {}", c.account),
@@ -318,13 +424,53 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
                     address: address.to_string(),
                     held_by: held_by(&h),
                 });
-            } else if !matches!(address, Address::Other(_)) {
-                dependencies.push(Dependency {
-                    path: path.into(),
-                    address: address.to_string(),
-                });
+                continue;
+            }
+            dependencies.push(Dependency {
+                path: path.into(),
+                address: address.to_string(),
+            });
+            if let Address::Contract(token) = address {
+                match self.asset_power(path, token, &instance.contract) {
+                    Ok(Some(p)) => asset_powers.push(p),
+                    Ok(None) => {}
+                    Err(e) => {
+                        limits.push(format!("Could not read dependency {path} ({token}): {e}"))
+                    }
+                }
             }
         }
+
+        let role_addresses: Vec<Address> = roles
+            .iter()
+            .map(|r| {
+                if r.address.starts_with('C') {
+                    Address::Contract(r.address.clone())
+                } else {
+                    Address::Account(r.address.clone())
+                }
+            })
+            .collect();
+        let network_freeze = match crate::freeze::fetch_freeze(self.rpc) {
+            Ok(f) => {
+                if let Some(l) = f.last_modified_ledger {
+                    evidence.push(Evidence {
+                        claim: format!(
+                            "CAP-77 frozen keys (config setting 17), last changed at ledger {l}"
+                        ),
+                        source: format!(
+                            "getLedgerEntries config settings 17 and 19 via {}",
+                            self.rpc.url()
+                        ),
+                    });
+                }
+                f.view(&instance.contract, &role_addresses)
+            }
+            Err(e) => {
+                limits.push(format!("Could not read CAP-77 freeze settings: {e}"));
+                NetworkFreeze::default().view(&instance.contract, &role_addresses)
+            }
+        };
 
         let switches = instance
             .leaves
@@ -356,6 +502,8 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
             switches,
             dependencies,
             admin_functions,
+            asset_powers,
+            network_freeze,
             evidence,
             limits,
         })

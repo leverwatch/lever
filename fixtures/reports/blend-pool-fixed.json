@@ -95,6 +95,34 @@
       "meaning": "changes settings"
     }
   ],
+  "asset_powers": [
+    {
+      "path": "BLNDTkn",
+      "token": "CD25MNVTZDL4Y3XBCPCJXGXATV5WUHHOWMYFF4YBEGU5FCPGMYTVG5JY",
+      "asset": "BLND:GDJEHTBE6ZHUXSWFI642DCGLUOECLHPF3KSXHPXTSTJ7E3JF6MQ5EZYY",
+      "issuer": "GDJEHTBE6ZHUXSWFI642DCGLUOECLHPF3KSXHPXTSTJ7E3JF6MQ5EZYY",
+      "issuer_held_by": {
+        "kind": "locked",
+        "rewire_needed": null
+      },
+      "can_freeze_balance": false,
+      "can_claw_back_balance": false,
+      "sac_admin": "CCOQM6S7ICIUWA225O5PSJWUBEMXGFSSW2PQFO6FP4DQEKMS5DASRGRR",
+      "sac_admin_held_by": {
+        "kind": "contract",
+        "contract_kind": "unknown",
+        "can_replace_own_code": false,
+        "inner": [],
+        "truncated": false
+      },
+      "balance": null
+    }
+  ],
+  "network_freeze": {
+    "frozen_keys_on_network": 4,
+    "bypass_txs": 0,
+    "touching_this": []
+  },
   "evidence": [
     {
       "claim": "instance storage as of ledger entry last modified at ledger 65838181",
@@ -107,6 +135,10 @@
     {
       "claim": "signers and thresholds of GAX2VVWVHU5YQY5J3NJBXKHI3FFKZN54BE6GRJCWSIKSBZTQWJJNJMPC",
       "source": "https://horizon.stellar.org/accounts/GAX2VVWVHU5YQY5J3NJBXKHI3FFKZN54BE6GRJCWSIKSBZTQWJJNJMPC (last modified at ledger 59037539)"
+    },
+    {
+      "claim": "CAP-77 frozen keys (config setting 17), last changed at ledger 65273932",
+      "source": "getLedgerEntries config settings 17 and 19 via https://rpc.lightsail.network"
     }
   ],
   "limits": [

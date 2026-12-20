@@ -56,6 +56,12 @@
       "meaning": "changes code for contracts it deploys"
     }
   ],
+  "asset_powers": [],
+  "network_freeze": {
+    "frozen_keys_on_network": 4,
+    "bypass_txs": 0,
+    "touching_this": []
+  },
   "evidence": [
     {
       "claim": "instance storage as of ledger entry last modified at ledger 66060265",
@@ -68,6 +74,10 @@
     {
       "claim": "signers and thresholds of GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P",
       "source": "https://horizon.stellar.org/accounts/GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (last modified at ledger 65951214)"
+    },
+    {
+      "claim": "CAP-77 frozen keys (config setting 17), last changed at ledger 65273932",
+      "source": "getLedgerEntries config settings 17 and 19 via https://rpc.lightsail.network"
     }
   ],
   "limits": [

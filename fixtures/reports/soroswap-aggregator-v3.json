@@ -101,6 +101,12 @@
       "meaning": "changes who holds control"
     }
   ],
+  "asset_powers": [],
+  "network_freeze": {
+    "frozen_keys_on_network": 4,
+    "bypass_txs": 0,
+    "touching_this": []
+  },
   "evidence": [
     {
       "claim": "instance storage as of ledger entry last modified at ledger 65628395",
@@ -113,6 +119,10 @@
     {
       "claim": "signers and thresholds of GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER",
       "source": "https://horizon.stellar.org/accounts/GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (last modified at ledger 66060409)"
+    },
+    {
+      "claim": "CAP-77 frozen keys (config setting 17), last changed at ledger 65273932",
+      "source": "getLedgerEntries config settings 17 and 19 via https://rpc.lightsail.network"
     }
   ],
   "limits": [

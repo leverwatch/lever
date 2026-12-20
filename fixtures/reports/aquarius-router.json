@@ -307,6 +307,83 @@
       "meaning": "changes settings"
     }
   ],
+  "asset_powers": [
+    {
+      "path": "InitPoolPaymentToken",
+      "token": "CAUIKL3IYGMERDRUN6YSCLWVAKIFG5Q4YJHUKM4S4NJZQIA3BAS6OJPK",
+      "asset": "AQUA:GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA",
+      "issuer": "GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA",
+      "issuer_held_by": {
+        "kind": "locked",
+        "rewire_needed": null
+      },
+      "can_freeze_balance": false,
+      "can_claw_back_balance": false,
+      "sac_admin": "GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA",
+      "sac_admin_held_by": {
+        "kind": "locked",
+        "rewire_needed": null
+      },
+      "balance": {
+        "amount": "3415087339510669",
+        "authorized": true,
+        "clawback": false
+      }
+    },
+    {
+      "path": "RewardBoostToken",
+      "token": "CARCKZ66U4AI2545NS4RAF47QVEXG3PRRCDA52H4Q3FDRAGSMP4BRU3W",
+      "asset": "ICE\u0000:GAXSGZ2JM3LNWOO4WRGADISNMWO4HQLG4QBGUZRKH5ZHL3EQBGX73ICE",
+      "issuer": "GAXSGZ2JM3LNWOO4WRGADISNMWO4HQLG4QBGUZRKH5ZHL3EQBGX73ICE",
+      "issuer_held_by": {
+        "kind": "keys",
+        "needed": 1,
+        "of": 5,
+        "threshold": 15,
+        "rewire_needed": 2,
+        "other_signers": []
+      },
+      "can_freeze_balance": true,
+      "can_claw_back_balance": false,
+      "sac_admin": "GAXSGZ2JM3LNWOO4WRGADISNMWO4HQLG4QBGUZRKH5ZHL3EQBGX73ICE",
+      "sac_admin_held_by": {
+        "kind": "keys",
+        "needed": 1,
+        "of": 5,
+        "threshold": 15,
+        "rewire_needed": 2,
+        "other_signers": []
+      },
+      "balance": null
+    },
+    {
+      "path": "RewardToken",
+      "token": "CAUIKL3IYGMERDRUN6YSCLWVAKIFG5Q4YJHUKM4S4NJZQIA3BAS6OJPK",
+      "asset": "AQUA:GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA",
+      "issuer": "GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA",
+      "issuer_held_by": {
+        "kind": "locked",
+        "rewire_needed": null
+      },
+      "can_freeze_balance": false,
+      "can_claw_back_balance": false,
+      "sac_admin": "GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA",
+      "sac_admin_held_by": {
+        "kind": "locked",
+        "rewire_needed": null
+      },
+      "balance": {
+        "amount": "3415087339510669",
+        "authorized": true,
+        "clawback": false
+      }
+    }
+  ],
+  "network_freeze": {
+    "frozen_keys_on_network": 4,
+    "bypass_txs": 0,
+    "touching_this": []
+  },
   "evidence": [
     {
       "claim": "instance storage as of ledger entry last modified at ledger 65942664",
@@ -347,6 +424,10 @@
     {
       "claim": "signers and thresholds of GB57YDVGLL2BAVOXHPXYCZR77J4MLPLMGJKFMTUKMHFI2AEGS4SGGW7N",
       "source": "https://horizon.stellar.org/accounts/GB57YDVGLL2BAVOXHPXYCZR77J4MLPLMGJKFMTUKMHFI2AEGS4SGGW7N (last modified at ledger 66052231)"
+    },
+    {
+      "claim": "CAP-77 frozen keys (config setting 17), last changed at ledger 65273932",
+      "source": "getLedgerEntries config settings 17 and 19 via https://rpc.lightsail.network"
     }
   ],
   "limits": [
