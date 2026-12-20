@@ -19,7 +19,68 @@ pub trait CodeSource {
     fn wasm(&self, hash_hex: &str) -> Result<Vec<u8>, Error>;
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// Code straight from the ledger: the ContractCode entry for the hash.
+pub struct RpcCode<'a, T>(pub &'a Rpc<T>);
+
+impl<T: Transport> CodeSource for RpcCode<'_, T> {
+    fn wasm(&self, hash_hex: &str) -> Result<Vec<u8>, Error> {
+        let hash = parse_hash(hash_hex)?;
+        let found = self
+            .0
+            .ledger_entries(&[lever_rpc::keys::contract_code(&hash)])?;
+        match found.first().map(|e| &e.data) {
+            Some(stellar_xdr::LedgerEntryData::ContractCode(c)) => Ok(c.code.to_vec()),
+            _ => Err(Error::Unexpected(format!(
+                "no live code entry for {hash_hex} (archived?)"
+            ))),
+        }
+    }
+}
+
+/// Code from a folder of .wasm files, matched by SHA-256 (the Wasm hash), so
+/// file names do not matter. Used for offline runs.
+pub struct DirCode(std::collections::HashMap<String, std::path::PathBuf>);
+
+impl DirCode {
+    pub fn open(dir: impl AsRef<std::path::Path>) -> std::io::Result<Self> {
+        use sha2::{Digest, Sha256};
+        let mut map = std::collections::HashMap::new();
+        for entry in std::fs::read_dir(dir)? {
+            let path = entry?.path();
+            if path.extension().is_some_and(|e| e == "wasm") {
+                let digest = Sha256::digest(std::fs::read(&path)?);
+                let hex: String = digest.iter().map(|b| format!("{b:02x}")).collect();
+                map.insert(hex, path);
+            }
+        }
+        Ok(Self(map))
+    }
+}
+
+impl CodeSource for DirCode {
+    fn wasm(&self, hash_hex: &str) -> Result<Vec<u8>, Error> {
+        let path = self
+            .0
+            .get(hash_hex)
+            .ok_or_else(|| Error::Unexpected(format!("no local Wasm with hash {hash_hex}")))?;
+        std::fs::read(path).map_err(|e| Error::Unexpected(format!("{}: {e}", path.display())))
+    }
+}
+
+fn parse_hash(hex: &str) -> Result<stellar_xdr::Hash, Error> {
+    let bad = || Error::Unexpected(format!("not a 32-byte hex hash: {hex}"));
+    if hex.len() != 64 {
+        return Err(bad());
+    }
+    let mut out = [0u8; 32];
+    for (i, b) in out.iter_mut().enumerate() {
+        *b = u8::from_str_radix(&hex[i * 2..i * 2 + 2], 16).map_err(|_| bad())?;
+    }
+    Ok(stellar_xdr::Hash(out))
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
 pub enum ContractKind {
     /// Exports `__check_auth`: a smart account or multisig contract.
     CustomAccount,

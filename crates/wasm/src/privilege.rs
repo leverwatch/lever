@@ -6,7 +6,8 @@
 
 use crate::spec::Function;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
 pub enum Category {
     /// Swaps this contract's own code.
     ReplaceCode,

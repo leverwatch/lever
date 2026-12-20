@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "network": "mainnet",
+  "contract": "CCS4AZ5ORM6VLLPJTJUFRNXWBMHOO3L5WHHRPL2ZMILE35ZDMQFHOQMJ",
+  "code": {
+    "kind": "wasm",
+    "hash": "c1f4502a757e25c611f5a159bc1ab0eef64085adac6c68123dca66e87faffbc2",
+    "can_replace_own_code": false,
+    "replace_via": [],
+    "deploys_contracts": false
+  },
+  "roles": [],
+  "switches": [],
+  "dependencies": [
+    {
+      "path": "BLNDTkn",
+      "address": "CD25MNVTZDL4Y3XBCPCJXGXATV5WUHHOWMYFF4YBEGU5FCPGMYTVG5JY"
+    },
+    {
+      "path": "BToken",
+      "address": "CASYAKK3SHDN6S2E6IUOBVRXT3KKPVQCVQO4GNBDTVE6XZQQMW4UMIHE"
+    },
+    {
+      "path": "Emitter",
+      "address": "CCOQM6S7ICIUWA225O5PSJWUBEMXGFSSW2PQFO6FP4DQEKMS5DASRGRR"
+    },
+    {
+      "path": "PoolFact",
+      "address": "CACUXRNBUFV7BFPKUDLVJFQI6H7EHHNSJPOFJSCWJCYUUYMORM6C63AL"
+    },
+    {
+      "path": "USDCTkn",
+      "address": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"
+    }
+  ],
+  "admin_functions": [
+    {
+      "name": "add_reward",
+      "signature": "add_reward(to_add: Address, to_remove: Option<Address>)",
+      "category": "set_parameters",
+      "meaning": "changes settings"
+    },
+    {
+      "name": "remove_reward",
+      "signature": "remove_reward(to_remove: Address)",
+      "category": "set_parameters",
+      "meaning": "changes settings"
+    }
+  ],
+  "evidence": [
+    {
+      "claim": "instance storage as of ledger entry last modified at ledger 64698891",
+      "source": "getLedgerEntries key AAAABgAAAAGlwGeuiz1VremaaFi29gsO5219sc8Xr1liFk33I2QKdwAAABQAAAAB via https://rpc.lightsail.network"
+    },
+    {
+      "claim": "the Wasm imports no host function that replaces the contract's code",
+      "source": "import section of Wasm c1f4502a757e25c611f5a159bc1ab0eef64085adac6c68123dca66e87faffbc2"
+    }
+  ],
+  "limits": [
+    "Admin functions are candidates by name and signature; the spec does not say whose authorization each one checks.",
+    "Roles are storage addresses under role-like names; a role stored under an unusual name is listed as a dependency."
+  ]
+}

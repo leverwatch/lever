@@ -467,6 +467,9 @@ version = "0.1.0"
 dependencies = [
  "lever-rpc",
  "lever-wasm",
+ "serde",
+ "serde_json",
+ "sha2",
  "stellar-strkey",
  "stellar-xdr",
  "thiserror",
@@ -491,6 +494,7 @@ name = "lever-wasm"
 version = "0.1.0"
 dependencies = [
  "lever-rpc",
+ "serde",
  "sha2",
  "stellar-xdr",
  "thiserror",

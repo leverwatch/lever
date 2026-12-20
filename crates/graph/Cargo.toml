@@ -10,6 +10,9 @@ rust-version.workspace = true
 [dependencies]
 lever-rpc = { path = "../rpc" }
 lever-wasm = { path = "../wasm" }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
 stellar-strkey.workspace = true
 stellar-xdr.workspace = true
 thiserror.workspace = true

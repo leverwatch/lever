@@ -52,6 +52,10 @@ impl<T: Transport> Horizon<T> {
         }
     }
 
+    pub fn url(&self) -> &str {
+        &self.url
+    }
+
     /// `Ok(None)` when the account does not exist (never funded, or merged).
     pub fn account(&self, id: &str) -> Result<Option<Account>, Error> {
         stellar_strkey::ed25519::PublicKey::from_string(id)

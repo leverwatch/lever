@@ -4,11 +4,13 @@ pub mod account;
 mod address;
 pub mod holder;
 pub mod instance;
+pub mod report;
 
 pub use account::{AccountControl, Control};
 pub use address::Address;
-pub use holder::{CodeSource, ContractKind, Holder, Resolver};
+pub use holder::{CodeSource, ContractKind, DirCode, Holder, Resolver, RpcCode};
 pub use instance::{fetch_instance, Executable, Instance, Leaf, LeafValue};
+pub use report::{ContractReport, SCHEMA_VERSION};
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
