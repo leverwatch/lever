@@ -1,0 +1,15 @@
+[package]
+name = "lever-cli"
+description = "Who can change, pause or drain a Stellar DeFi protocol, read from the chain"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "lever"
+path = "src/main.rs"
+
+[dependencies]
+clap.workspace = true
