@@ -2,6 +2,7 @@
   "schema": 1,
   "network": "mainnet",
   "contract": "CDKFHFJIET3A73A2YN4KV7NSV32S6YGQMUFH3DNJXLBWL4SKEGVRNFKI",
+  "protocol": null,
   "code": {
     "kind": "wasm",
     "hash": "b0fe36b2b294d0af86846ccc4036279418907b60f6f74dae752847ae9d3bca0e",
@@ -35,25 +36,29 @@
       "name": "set_new_admin",
       "signature": "set_new_admin(new_admin: Address)",
       "category": "change_control",
-      "meaning": "changes who holds control"
+      "meaning": "changes who holds control",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "set_defindex_receiver",
       "signature": "set_defindex_receiver(new_fee_receiver: Address)",
       "category": "set_parameters",
-      "meaning": "changes settings"
+      "meaning": "changes settings",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "set_defindex_fee",
       "signature": "set_defindex_fee(defindex_fee: u32)",
       "category": "set_parameters",
-      "meaning": "changes settings"
+      "meaning": "changes settings",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "set_vault_wasm_hash",
       "signature": "set_vault_wasm_hash(new_vault_wasm_hash: BytesN<32>)",
       "category": "set_deploy_code",
-      "meaning": "changes code for contracts it deploys"
+      "meaning": "changes code for contracts it deploys",
+      "who": "not known: listed by name and signature"
     }
   ],
   "asset_powers": [],
@@ -62,6 +67,8 @@
     "bypass_txs": 0,
     "touching_this": []
   },
+  "delays": [],
+  "notes": [],
   "evidence": [
     {
       "claim": "instance storage as of ledger entry last modified at ledger 66060265",

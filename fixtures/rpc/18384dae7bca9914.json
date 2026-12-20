@@ -1,0 +1,98 @@
+{
+  "body": null,
+  "method": "GET",
+  "response": {
+    "_links": {
+      "data": {
+        "href": "https://horizon.stellar.org/accounts/GA6RXS3WYT5564QBLEBFLUD7VKOQ7U6DLAMIIJH5FFBZVQTFPCFI3PQ3/data/{key}",
+        "templated": true
+      },
+      "effects": {
+        "href": "https://horizon.stellar.org/accounts/GA6RXS3WYT5564QBLEBFLUD7VKOQ7U6DLAMIIJH5FFBZVQTFPCFI3PQ3/effects{?cursor,limit,order}",
+        "templated": true
+      },
+      "offers": {
+        "href": "https://horizon.stellar.org/accounts/GA6RXS3WYT5564QBLEBFLUD7VKOQ7U6DLAMIIJH5FFBZVQTFPCFI3PQ3/offers{?cursor,limit,order}",
+        "templated": true
+      },
+      "operations": {
+        "href": "https://horizon.stellar.org/accounts/GA6RXS3WYT5564QBLEBFLUD7VKOQ7U6DLAMIIJH5FFBZVQTFPCFI3PQ3/operations{?cursor,limit,order}",
+        "templated": true
+      },
+      "payments": {
+        "href": "https://horizon.stellar.org/accounts/GA6RXS3WYT5564QBLEBFLUD7VKOQ7U6DLAMIIJH5FFBZVQTFPCFI3PQ3/payments{?cursor,limit,order}",
+        "templated": true
+      },
+      "self": {
+        "href": "https://horizon.stellar.org/accounts/GA6RXS3WYT5564QBLEBFLUD7VKOQ7U6DLAMIIJH5FFBZVQTFPCFI3PQ3"
+      },
+      "trades": {
+        "href": "https://horizon.stellar.org/accounts/GA6RXS3WYT5564QBLEBFLUD7VKOQ7U6DLAMIIJH5FFBZVQTFPCFI3PQ3/trades{?cursor,limit,order}",
+        "templated": true
+      },
+      "transactions": {
+        "href": "https://horizon.stellar.org/accounts/GA6RXS3WYT5564QBLEBFLUD7VKOQ7U6DLAMIIJH5FFBZVQTFPCFI3PQ3/transactions{?cursor,limit,order}",
+        "templated": true
+      }
+    },
+    "account_id": "GA6RXS3WYT5564QBLEBFLUD7VKOQ7U6DLAMIIJH5FFBZVQTFPCFI3PQ3",
+    "balances": [
+      {
+        "asset_type": "native",
+        "balance": "15.9967603",
+        "buying_liabilities": "0.0000000",
+        "selling_liabilities": "0.0000000"
+      }
+    ],
+    "data": {},
+    "flags": {
+      "auth_clawback_enabled": false,
+      "auth_immutable": false,
+      "auth_required": false,
+      "auth_revocable": false
+    },
+    "id": "GA6RXS3WYT5564QBLEBFLUD7VKOQ7U6DLAMIIJH5FFBZVQTFPCFI3PQ3",
+    "last_modified_ledger": 66055172,
+    "last_modified_time": "2026-12-18T04:13:23Z",
+    "num_sponsored": 0,
+    "num_sponsoring": 0,
+    "paging_token": "GA6RXS3WYT5564QBLEBFLUD7VKOQ7U6DLAMIIJH5FFBZVQTFPCFI3PQ3",
+    "sequence": "266420390488702978",
+    "sequence_ledger": 62313125,
+    "sequence_time": "1777309850",
+    "signers": [
+      {
+        "key": "GA46S5ADZZTIYYJ7FOCQQWI3UMIIJTMK334NT2B7E5O3PRPCGRDTQXYJ",
+        "type": "ed25519_public_key",
+        "weight": 1
+      },
+      {
+        "key": "GBSA5TQFFNABMQZAYM4N6OLUK5YUEEFUKH5I4VLQAQZCQYJDLZNMJ7FZ",
+        "type": "ed25519_public_key",
+        "weight": 1
+      },
+      {
+        "key": "GC3PK2QY6U27ANQHC6JRLWVQX4KEGPGOKJQ6KWL5HEPQYULUKL3KTY3W",
+        "type": "ed25519_public_key",
+        "weight": 1
+      },
+      {
+        "key": "GDZZNDDESPLZ3PHIKWQ46UJC5TNOUK7C7LTS4GJT2GMGBFJ335R5MR6F",
+        "type": "ed25519_public_key",
+        "weight": 1
+      },
+      {
+        "key": "GA6RXS3WYT5564QBLEBFLUD7VKOQ7U6DLAMIIJH5FFBZVQTFPCFI3PQ3",
+        "type": "ed25519_public_key",
+        "weight": 0
+      }
+    ],
+    "subentry_count": 4,
+    "thresholds": {
+      "high_threshold": 2,
+      "low_threshold": 2,
+      "med_threshold": 2
+    }
+  },
+  "url": "https://horizon.stellar.org/accounts/GA6RXS3WYT5564QBLEBFLUD7VKOQ7U6DLAMIIJH5FFBZVQTFPCFI3PQ3"
+}

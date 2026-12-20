@@ -2,6 +2,7 @@
   "schema": 1,
   "network": "mainnet",
   "contract": "CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4",
+  "protocol": null,
   "code": {
     "kind": "wasm",
     "hash": "72138d720c2d89831906a5f6e88dcf832abda02125fa32e9f0ebf1714041901f",
@@ -50,55 +51,64 @@
       "name": "pause",
       "signature": "pause()",
       "category": "pause",
-      "meaning": "pauses or restricts use"
+      "meaning": "pauses or restricts use",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "sweep",
       "signature": "sweep(token: Address)",
       "category": "move_funds",
-      "meaning": "moves funds out"
+      "meaning": "moves funds out",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "unpause",
       "signature": "unpause()",
       "category": "pause",
-      "meaning": "pauses or restricts use"
+      "meaning": "pauses or restricts use",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "upgrade",
       "signature": "upgrade(wasm_hash: BytesN<32>)",
       "category": "replace_code",
-      "meaning": "replaces this contract's code"
+      "meaning": "replaces this contract's code",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "set_fees",
       "signature": "set_fees(protocol_bps: u32, min_partner_bps: u32)",
       "category": "set_parameters",
-      "meaning": "changes settings"
+      "meaning": "changes settings",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "set_routers",
       "signature": "set_routers(soroswap_router: Address, aqua_router: Address)",
       "category": "set_parameters",
-      "meaning": "changes settings"
+      "meaning": "changes settings",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "accept_admin",
       "signature": "accept_admin()",
       "category": "change_control",
-      "meaning": "changes who holds control"
+      "meaning": "changes who holds control",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "set_treasury",
       "signature": "set_treasury(treasury: Address)",
       "category": "set_parameters",
-      "meaning": "changes settings"
+      "meaning": "changes settings",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "transfer_admin",
       "signature": "transfer_admin(new_admin: Address)",
       "category": "change_control",
-      "meaning": "changes who holds control"
+      "meaning": "changes who holds control",
+      "who": "not known: listed by name and signature"
     }
   ],
   "asset_powers": [],
@@ -107,6 +117,8 @@
     "bypass_txs": 0,
     "touching_this": []
   },
+  "delays": [],
+  "notes": [],
   "evidence": [
     {
       "claim": "instance storage as of ledger entry last modified at ledger 65628395",

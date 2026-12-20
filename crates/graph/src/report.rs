@@ -22,6 +22,8 @@ pub struct ContractReport {
     pub schema: u32,
     pub network: String,
     pub contract: String,
+    /// Set when a protocol adapter recognised the contract.
+    pub protocol: Option<String>,
     pub code: Code,
     pub roles: Vec<Role>,
     pub switches: Vec<Switch>,
@@ -30,6 +32,9 @@ pub struct ContractReport {
     /// Issuer and asset-contract powers over tokens this contract depends on.
     pub asset_powers: Vec<AssetPower>,
     pub network_freeze: FreezeView,
+    /// Delays between an admin action and its effect.
+    pub delays: Vec<Note>,
+    pub notes: Vec<Note>,
     pub evidence: Vec<Evidence>,
     pub limits: Vec<String>,
 }
@@ -49,6 +54,7 @@ pub struct AssetPower {
     pub sac_admin_held_by: Option<HeldBy>,
     /// This contract's balance entry, if it has one.
     pub balance: Option<Balance>,
+    pub note: Option<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -121,6 +127,17 @@ pub struct AdminFunction {
     pub signature: String,
     pub category: Category,
     pub meaning: &'static str,
+    /// Who can call it. Without a protocol adapter this is not known from the code.
+    pub who: String,
+}
+
+pub const WHO_UNKNOWN: &str = "not known: listed by name and signature";
+
+/// A protocol-specific fact, with where it was checked.
+#[derive(Debug, Serialize)]
+pub struct Note {
+    pub text: String,
+    pub source: String,
 }
 
 #[derive(Debug, Serialize)]
@@ -277,7 +294,7 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
         }
     }
 
-    fn asset_power(
+    pub(crate) fn asset_power(
         &self,
         path: &str,
         token: &str,
@@ -290,6 +307,7 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
             Some(i) => self.horizon.account(i)?,
             None => None,
         };
+        let native = info.asset == "native";
         let can_freeze = issuer_account
             .as_ref()
             .is_some_and(|a| a.flags.auth_revocable);
@@ -310,6 +328,9 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
                     Address::Account(a.clone())
                 };
                 self.admin_view(&addr)
+            }),
+            note: native.then(|| {
+                "Native XLM has no issuer: only a CAP-77 quorum freeze by tier-1 validators can lock it.".to_string()
             }),
             sac_admin: info.sac_admin,
             balance: info.balance,
@@ -367,6 +388,7 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
                         name: f.name,
                         category,
                         meaning: category.label(),
+                        who: WHO_UNKNOWN.into(),
                     });
                 }
                 Code::Wasm {
@@ -493,10 +515,11 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
             })
             .collect();
 
-        Ok(ContractReport {
+        let mut report = ContractReport {
             schema: SCHEMA_VERSION,
             network: network.into(),
             contract: contract.into(),
+            protocol: None,
             code,
             roles,
             switches,
@@ -504,9 +527,13 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
             admin_functions,
             asset_powers,
             network_freeze,
+            delays: Vec::new(),
+            notes: Vec::new(),
             evidence,
             limits,
-        })
+        };
+        crate::adapters::enrich(self, &instance, &mut report);
+        Ok(report)
     }
 }
 

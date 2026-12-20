@@ -2,6 +2,7 @@
   "schema": 1,
   "network": "mainnet",
   "contract": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+  "protocol": null,
   "code": {
     "kind": "wasm",
     "hash": "b369fb31aea78d4bae7678405b1b46fe6349ea1b9997cf643fb23ffe72865442",
@@ -166,145 +167,169 @@
       "name": "remove_pool",
       "signature": "remove_pool(user: Address, tokens: Vec<Address>, pool_hash: BytesN<32>)",
       "category": "set_parameters",
-      "meaning": "changes settings"
+      "meaning": "changes settings",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "apply_upgrade",
       "signature": "apply_upgrade(admin: Address)",
       "category": "replace_code",
-      "meaning": "replaces this contract's code"
+      "meaning": "replaces this contract's code",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "set_pool_hash",
       "signature": "set_pool_hash(admin: Address, new_hash: BytesN<32>)",
       "category": "set_deploy_code",
-      "meaning": "changes code for contracts it deploys"
+      "meaning": "changes code for contracts it deploys",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "commit_upgrade",
       "signature": "commit_upgrade(admin: Address, new_wasm_hash: BytesN<32>)",
       "category": "replace_code",
-      "meaning": "replaces this contract's code"
+      "meaning": "replaces this contract's code",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "revert_upgrade",
       "signature": "revert_upgrade(admin: Address)",
       "category": "replace_code",
-      "meaning": "replaces this contract's code"
+      "meaning": "replaces this contract's code",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "set_token_hash",
       "signature": "set_token_hash(admin: Address, new_hash: BytesN<32>)",
       "category": "set_deploy_code",
-      "meaning": "changes code for contracts it deploys"
+      "meaning": "changes code for contracts it deploys",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "set_pools_plane",
       "signature": "set_pools_plane(admin: Address, plane: Address)",
       "category": "set_parameters",
-      "meaning": "changes settings"
+      "meaning": "changes settings",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "set_reward_token",
       "signature": "set_reward_token(admin: Address, reward_token: Address)",
       "category": "set_parameters",
-      "meaning": "changes settings"
+      "meaning": "changes settings",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "set_emergency_mode",
       "signature": "set_emergency_mode(emergency_admin: Address, value: bool)",
       "category": "pause",
-      "meaning": "pauses or restricts use"
+      "meaning": "pauses or restricts use",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "config_pool_rewards",
       "signature": "config_pool_rewards(admin: Address, tokens: Vec<Address>, pool_index: BytesN<32>)",
       "category": "set_parameters",
-      "meaning": "changes settings"
+      "meaning": "changes settings",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "init_config_storage",
       "signature": "init_config_storage(admin: Address, config_storage: Address)",
       "category": "set_parameters",
-      "meaning": "changes settings"
+      "meaning": "changes settings",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "set_privileged_addrs",
       "signature": "set_privileged_addrs(admin: Address, rewards_admin: Address, operations_admin: Address, pause_admin: Address, emergency_pause_admins: Vec<Address>, system_fee_admin: Address)",
       "category": "change_control",
-      "meaning": "changes who holds control"
+      "meaning": "changes who holds control",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "config_global_rewards",
       "signature": "config_global_rewards(user: Address, reward_tps: u128, expired_at: u64, tokens_votes: Vec<(Vec<Address>, u32)>)",
       "category": "set_parameters",
-      "meaning": "changes settings"
+      "meaning": "changes settings",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "set_rewards_gauge_hash",
       "signature": "set_rewards_gauge_hash(admin: Address, new_hash: BytesN<32>)",
       "category": "set_deploy_code",
-      "meaning": "changes code for contracts it deploys"
+      "meaning": "changes code for contracts it deploys",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "set_reward_boost_config",
       "signature": "set_reward_boost_config(admin: Address, reward_boost_token: Address, reward_boost_feed: Address)",
       "category": "set_parameters",
-      "meaning": "changes settings"
+      "meaning": "changes settings",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "apply_transfer_ownership",
       "signature": "apply_transfer_ownership(admin: Address, role_name: Symbol)",
       "category": "change_control",
-      "meaning": "changes who holds control"
+      "meaning": "changes who holds control",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "set_liquidity_calculator",
       "signature": "set_liquidity_calculator(admin: Address, calculator: Address)",
       "category": "set_parameters",
-      "meaning": "changes settings"
+      "meaning": "changes settings",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "set_stableswap_pool_hash",
       "signature": "set_stableswap_pool_hash(admin: Address, new_hash: BytesN<32>)",
       "category": "set_deploy_code",
-      "meaning": "changes code for contracts it deploys"
+      "meaning": "changes code for contracts it deploys",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "commit_transfer_ownership",
       "signature": "commit_transfer_ownership(admin: Address, role_name: Symbol, new_address: Address)",
       "category": "change_control",
-      "meaning": "changes who holds control"
+      "meaning": "changes who holds control",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "revert_transfer_ownership",
       "signature": "revert_transfer_ownership(admin: Address, role_name: Symbol)",
       "category": "change_control",
-      "meaning": "changes who holds control"
+      "meaning": "changes who holds control",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "set_protocol_fee_fraction",
       "signature": "set_protocol_fee_fraction(admin: Address, new_fraction: u32)",
       "category": "set_parameters",
-      "meaning": "changes settings"
+      "meaning": "changes settings",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "set_concentrated_pool_hash",
       "signature": "set_concentrated_pool_hash(admin: Address, new_hash: BytesN<32>)",
       "category": "set_deploy_code",
-      "meaning": "changes code for contracts it deploys"
+      "meaning": "changes code for contracts it deploys",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "configure_init_pool_payment",
       "signature": "configure_init_pool_payment(admin: Address, token: Address, standard_pool_amount: u128, stable_pool_amount: u128, concentrated_pool_amount: u128, to: Address)",
       "category": "set_parameters",
-      "meaning": "changes settings"
+      "meaning": "changes settings",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "pool_gauge_set_reward_thresholds",
       "signature": "pool_gauge_set_reward_thresholds(admin: Address, min_reward_equivalent_day: u128, min_duration_seconds: u64)",
       "category": "set_parameters",
-      "meaning": "changes settings"
+      "meaning": "changes settings",
+      "who": "not known: listed by name and signature"
     }
   ],
   "asset_powers": [
@@ -328,7 +353,8 @@
         "amount": "3415087339510669",
         "authorized": true,
         "clawback": false
-      }
+      },
+      "note": null
     },
     {
       "path": "RewardBoostToken",
@@ -354,7 +380,8 @@
         "rewire_needed": 2,
         "other_signers": []
       },
-      "balance": null
+      "balance": null,
+      "note": null
     },
     {
       "path": "RewardToken",
@@ -376,7 +403,8 @@
         "amount": "3415087339510669",
         "authorized": true,
         "clawback": false
-      }
+      },
+      "note": null
     }
   ],
   "network_freeze": {
@@ -384,6 +412,8 @@
     "bypass_txs": 0,
     "touching_this": []
   },
+  "delays": [],
+  "notes": [],
   "evidence": [
     {
       "claim": "instance storage as of ledger entry last modified at ledger 65942664",

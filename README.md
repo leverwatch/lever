@@ -6,6 +6,8 @@ Work in progress. So far: the CLI skeleton, the RPC and Horizon read layer (`cra
 
 Reports also cover powers outside the protocol: for each Stellar asset contract it depends on, the asset, the issuer's signers, whether the issuer can freeze the protocol's balance (AUTH_REVOCABLE) or claw it back (the clawback flag on that balance entry), and who administers the asset contract, following an admin contract's own roles; plus any CAP-77 network freeze that touches the contract or its role accounts.
 
+Protocol adapters add what code alone cannot show, each with where it was checked. The Blend v2 pool adapter marks who can call each admin function (from `require_auth` in Blend's pool source: `update_status` and `set_reserve` are open to anyone), the 7-day queue on reserve changes, the fixed oracle, the pool status, and the asset powers over every reserve the pool holds.
+
 Mainnet Wasm used by the golden tests is not stored here (it belongs to its authors). `fixtures/wasm/SOURCES.tsv` lists each contract and Wasm SHA-256; `cargo run -p lever-wasm --example record_wasm` fetches them by hash, then `cargo test -- --ignored` runs those tests.
 
 ## Build

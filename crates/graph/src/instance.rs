@@ -97,6 +97,30 @@ pub fn fetch_instance<T: Transport>(rpc: &Rpc<T>, contract: &str) -> Result<Inst
     })
 }
 
+/// Reads one persistent entry from a contract's own storage, as leaves under `name`.
+pub fn read_persistent<T: Transport>(
+    rpc: &Rpc<T>,
+    contract: &str,
+    key: ScVal,
+    name: &str,
+) -> Result<Option<Vec<Leaf>>, Error> {
+    let lk = stellar_xdr::LedgerKey::ContractData(stellar_xdr::LedgerKeyContractData {
+        contract: stellar_xdr::ScAddress::Contract(keys::contract_id(contract)?),
+        key,
+        durability: stellar_xdr::ContractDataDurability::Persistent,
+    });
+    let found = rpc.ledger_entries(&[lk])?;
+    let Some(entry) = found.first() else {
+        return Ok(None);
+    };
+    let LedgerEntryData::ContractData(cd) = &entry.data else {
+        return Err(Error::Unexpected(format!("{contract} {name}")));
+    };
+    let mut out = Vec::new();
+    walk(name, &cd.val, &mut out);
+    Ok(Some(out))
+}
+
 fn hex(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }

@@ -2,6 +2,7 @@
   "schema": 1,
   "network": "mainnet",
   "contract": "CCS4AZ5ORM6VLLPJTJUFRNXWBMHOO3L5WHHRPL2ZMILE35ZDMQFHOQMJ",
+  "protocol": null,
   "code": {
     "kind": "wasm",
     "hash": "c1f4502a757e25c611f5a159bc1ab0eef64085adac6c68123dca66e87faffbc2",
@@ -38,13 +39,15 @@
       "name": "add_reward",
       "signature": "add_reward(to_add: Address, to_remove: Option<Address>)",
       "category": "set_parameters",
-      "meaning": "changes settings"
+      "meaning": "changes settings",
+      "who": "not known: listed by name and signature"
     },
     {
       "name": "remove_reward",
       "signature": "remove_reward(to_remove: Address)",
       "category": "set_parameters",
-      "meaning": "changes settings"
+      "meaning": "changes settings",
+      "who": "not known: listed by name and signature"
     }
   ],
   "asset_powers": [
@@ -67,7 +70,8 @@
         "inner": [],
         "truncated": false
       },
-      "balance": null
+      "balance": null,
+      "note": null
     },
     {
       "path": "USDCTkn",
@@ -153,7 +157,8 @@
         ],
         "truncated": false
       },
-      "balance": null
+      "balance": null,
+      "note": null
     }
   ],
   "network_freeze": {
@@ -161,6 +166,8 @@
     "bypass_txs": 0,
     "touching_this": []
   },
+  "delays": [],
+  "notes": [],
   "evidence": [
     {
       "claim": "instance storage as of ledger entry last modified at ledger 64698891",
