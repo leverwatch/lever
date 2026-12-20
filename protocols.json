@@ -1,0 +1,40 @@
+{
+  "note": "Contracts Lever maps by default, with where each address was published. Checked 20 Dec 2026.",
+  "protocols": [
+    {
+      "name": "Blend v2",
+      "source": "https://docs.blend.capital/mainnet-deployments",
+      "contracts": [
+        { "id": "CCS4AZ5ORM6VLLPJTJUFRNXWBMHOO3L5WHHRPL2ZMILE35ZDMQFHOQMJ", "name": "backstop v2.1" },
+        { "id": "CCOQM6S7ICIUWA225O5PSJWUBEMXGFSSW2PQFO6FP4DQEKMS5DASRGRR", "name": "emitter" },
+        { "id": "CACUXRNBUFV7BFPKUDLVJFQI6H7EHHNSJPOFJSCWJCYUUYMORM6C63AL", "name": "pool factory v2.1" },
+        { "id": "CASYAKK3SHDN6S2E6IUOBVRXT3KKPVQCVQO4GNBDTVE6XZQQMW4UMIHE", "name": "Comet BLND:USDC v1.1" },
+        { "id": "CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD", "name": "lending pool \"Fixed\"", "source": "pool address held by DeFindex strategy CDB2WMKQQNVZMEBY7Q7GZ5C7E7IAFSNMZ7GGVD6WKTCEWK7XOIAVZSAP (https://docs.defindex.io/contract-deployments)" }
+      ]
+    },
+    {
+      "name": "Soroswap",
+      "source": "https://docs.soroswap.finance/amm/technical-reference/deployed-addresses",
+      "contracts": [
+        { "id": "CA4HEQTL2WPEUYKYKCDOHCDNIV4QHNJ7EL4J4NQ6VADP7SYHVRYZ7AW2", "name": "factory" },
+        { "id": "CAG5LRYQ5JVEUI5TEID72EYOVX44TTUJT5BQR2J6J77FH65PCCFAJDDH", "name": "router" },
+        { "id": "CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4", "name": "aggregator v3" }
+      ]
+    },
+    {
+      "name": "Aquarius",
+      "source": "https://docs.aqua.network/developers/reference/addresses-and-networks",
+      "contracts": [
+        { "id": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK", "name": "AMM router" }
+      ]
+    },
+    {
+      "name": "DeFindex",
+      "source": "https://docs.defindex.io/contract-deployments",
+      "contracts": [
+        { "id": "CDKFHFJIET3A73A2YN4KV7NSV32S6YGQMUFH3DNJXLBWL4SKEGVRNFKI", "name": "factory" },
+        { "id": "CDB2WMKQQNVZMEBY7Q7GZ5C7E7IAFSNMZ7GGVD6WKTCEWK7XOIAVZSAP", "name": "strategy: Blend autocompound USDC Fixed" }
+      ]
+    }
+  ]
+}

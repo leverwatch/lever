@@ -16,6 +16,17 @@ A protocol can publish a powers manifest: the machine-readable form of the privi
 
 Mainnet Wasm used by the golden tests is not stored here (it belongs to its authors). `fixtures/wasm/SOURCES.tsv` lists each contract and Wasm SHA-256; `cargo run -p lever-wasm --example record_wasm` fetches them by hash, then `cargo test -- --ignored` runs those tests.
 
+## Use
+
+```sh
+lever scan <contract-id>              # who can change, pause or drain it (add --json for the report)
+lever check manifests/examples/blend.json   # verdict per claim; exits 1 if any claim differs
+lever watch                            # one watcher run over protocols.json; writes watch-out/alerts.json and alerts.atom
+lever publish                          # reports for protocols.json under public/data/<version>/, pointer written last
+```
+
+All commands read mainnet live by default. `--offline` replays the responses recorded in `fixtures/rpc` (needs the Wasm cache, see below). The watcher only runs live.
+
 ## Build
 
 Requires Rust 1.96.0 (pinned in `rust-toolchain.toml`).

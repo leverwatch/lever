@@ -3,3 +3,6 @@
 .env.*
 !.env.example
 /fixtures/wasm/cache
+/watch-state.json
+/watch-out
+/public

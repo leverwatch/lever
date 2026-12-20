@@ -1,11 +1,475 @@
-use clap::Parser;
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+
+use clap::{Args, Parser, Subcommand};
+use lever_graph::manifest::{check, Manifest, Verdict};
+use lever_graph::report::ContractReport;
+use lever_graph::watch::{self, Alert, Snapshot};
+use lever_graph::{CodeSource, DirCode, Resolver, RpcCode};
+use lever_rpc::{FixtureTransport, Horizon, HttpTransport, Rpc, Transport};
+use serde_json::Value;
 
 #[derive(Parser)]
 #[command(name = "lever", version, about)]
-struct Cli {}
+struct Cli {
+    #[command(subcommand)]
+    command: Command,
+}
 
-fn main() {
-    let _cli = Cli::parse();
+#[derive(Args, Clone)]
+struct Net {
+    /// mainnet or testnet
+    #[arg(long, default_value = "mainnet")]
+    network: String,
+    #[arg(long)]
+    rpc: Option<String>,
+    #[arg(long)]
+    horizon: Option<String>,
+    /// Replay recorded responses from fixtures/ instead of calling the network.
+    #[arg(long)]
+    offline: bool,
+    /// Folder of recorded responses used with --offline.
+    #[arg(long, default_value = "fixtures/rpc")]
+    fixtures: PathBuf,
+    /// Folder of .wasm files matched by hash; used first, then the ledger.
+    #[arg(long, default_value = "fixtures/wasm/cache")]
+    wasm_dir: PathBuf,
+}
+
+#[derive(Subcommand)]
+enum Command {
+    /// Map who can change, pause or drain one contract.
+    Scan {
+        contract: String,
+        #[command(flatten)]
+        net: Net,
+        /// Print the full JSON report.
+        #[arg(long)]
+        json: bool,
+        /// Skip asking the network who must authorize each admin function.
+        #[arg(long)]
+        no_simulate: bool,
+    },
+    /// Check a powers manifest against the chain. Exits 1 if any claim differs.
+    Check {
+        manifest: PathBuf,
+        #[command(flatten)]
+        net: Net,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Run the watcher once: read events and contracts, update the state file, write alerts.
+    Watch {
+        /// protocols.json, or a file with one contract ID per line
+        #[arg(long, default_value = "protocols.json")]
+        contracts: PathBuf,
+        #[arg(long, default_value = "watch-state.json")]
+        state: PathBuf,
+        /// Folder for alerts.json and alerts.atom
+        #[arg(long, default_value = "watch-out")]
+        out: PathBuf,
+        #[command(flatten)]
+        net: Net,
+    },
+    /// Write a report for every contract in protocols.json under a new versioned folder.
+    Publish {
+        #[arg(long, default_value = "protocols.json")]
+        protocols: PathBuf,
+        #[arg(long, default_value = "public")]
+        out: PathBuf,
+        #[command(flatten)]
+        net: Net,
+    },
+}
+
+const MAINNET_RPC: &str = "https://rpc.lightsail.network";
+const MAINNET_HORIZON: &str = "https://horizon.stellar.org";
+const TESTNET_RPC: &str = "https://soroban-testnet.stellar.org";
+const TESTNET_HORIZON: &str = "https://horizon-testnet.stellar.org";
+
+type Res<T> = Result<T, Box<dyn std::error::Error>>;
+
+struct Conn {
+    network: String,
+    rpc: Rpc<Box<dyn Transport>>,
+    horizon: Horizon<Box<dyn Transport>>,
+}
+
+fn connect(n: &Net) -> Res<Conn> {
+    let (rpc_url, hz_url) = match n.network.as_str() {
+        "mainnet" => (MAINNET_RPC, MAINNET_HORIZON),
+        "testnet" => (TESTNET_RPC, TESTNET_HORIZON),
+        other => return Err(format!("unknown network {other}; use mainnet or testnet").into()),
+    };
+    let make = || -> Box<dyn Transport> {
+        if n.offline {
+            Box::new(FixtureTransport::replay(&n.fixtures))
+        } else {
+            Box::new(HttpTransport::new())
+        }
+    };
+    Ok(Conn {
+        network: n.network.clone(),
+        rpc: Rpc::new(n.rpc.clone().unwrap_or(rpc_url.into()), make()),
+        horizon: Horizon::new(n.horizon.clone().unwrap_or(hz_url.into()), make()),
+    })
+}
+
+/// Local Wasm first (offline runs need it), then the ledger when online.
+struct Code<'a> {
+    dir: Option<DirCode>,
+    live: Option<RpcCode<'a, Box<dyn Transport>>>,
+}
+
+impl CodeSource for Code<'_> {
+    fn wasm(&self, hash: &str) -> Result<Vec<u8>, lever_graph::Error> {
+        if let Some(d) = &self.dir {
+            if let Ok(w) = d.wasm(hash) {
+                return Ok(w);
+            }
+        }
+        match &self.live {
+            Some(l) => l.wasm(hash),
+            None => Err(lever_graph::Error::Unexpected(format!(
+                "Wasm {hash} is not in the local folder; offline runs need `cargo run -p lever-wasm --example record_wasm` first"
+            ))),
+        }
+    }
+}
+
+fn code<'a>(c: &'a Conn, n: &Net) -> Code<'a> {
+    Code {
+        dir: DirCode::open(&n.wasm_dir).ok(),
+        live: (!n.offline).then_some(RpcCode(&c.rpc)),
+    }
+}
+
+fn report(c: &Conn, n: &Net, contract: &str, simulate: bool) -> Res<ContractReport> {
+    let code = code(c, n);
+    let r = Resolver {
+        rpc: &c.rpc,
+        horizon: &c.horizon,
+        code: &code,
+        max_depth: 3,
+        simulate_calls: simulate,
+    };
+    Ok(r.report(&c.network, contract)?)
+}
+
+fn held(h: &Value) -> String {
+    match h["kind"].as_str() {
+        Some("keys") => format!("{} of {} keys", h["needed"], h["of"]),
+        Some("locked") => "locked: no keys can sign".into(),
+        Some("contract") => format!(
+            "contract ({})",
+            h["contract_kind"].as_str().unwrap_or("?").replace('_', " ")
+        ),
+        Some("unresolved") => format!("unresolved: {}", h["reason"].as_str().unwrap_or("")),
+        Some(k) => k.replace('_', " "),
+        None => "?".into(),
+    }
+}
+
+fn print_report(r: &Value) {
+    println!(
+        "{} ({})",
+        r["contract"].as_str().unwrap_or("?"),
+        r["network"].as_str().unwrap_or("?")
+    );
+    if let Some(p) = r["protocol"].as_str() {
+        println!("Protocol: {p}");
+    }
+    let code = &r["code"];
+    match code["kind"].as_str() {
+        Some("wasm") if code["can_replace_own_code"] == true => println!(
+            "Code: CAN be replaced ({})",
+            code["replace_via"]
+                .as_array()
+                .map(|a| a
+                    .iter()
+                    .filter_map(Value::as_str)
+                    .collect::<Vec<_>>()
+                    .join(", "))
+                .unwrap_or_default()
+        ),
+        Some("wasm") => println!("Code: cannot be replaced by this contract"),
+        Some("external_ref") => println!(
+            "Code: set by {} (shared executable)",
+            code["owner"].as_str().unwrap_or("?")
+        ),
+        Some("stellar_asset") => println!("Code: Stellar Asset Contract (fixed)"),
+        _ => {}
+    }
+    let roles = r["roles"].as_array().cloned().unwrap_or_default();
+    if roles.is_empty() {
+        println!("Roles: none stored");
+    } else {
+        println!("Roles:");
+        for x in &roles {
+            println!(
+                "  {:<28} {}  {}",
+                x["path"].as_str().unwrap_or("?"),
+                x["address"].as_str().unwrap_or("?"),
+                held(&x["held_by"])
+            );
+        }
+    }
+    let fns = r["admin_functions"].as_array().cloned().unwrap_or_default();
+    if !fns.is_empty() {
+        println!("Admin functions:");
+        for f in &fns {
+            println!(
+                "  {:<40} {}",
+                f["signature"].as_str().unwrap_or("?"),
+                f["meaning"].as_str().unwrap_or("")
+            );
+            println!("  {:<40} who: {}", "", f["who"].as_str().unwrap_or("?"));
+        }
+    }
+    for a in r["asset_powers"].as_array().cloned().unwrap_or_default() {
+        let bal = a["balance"]["amount"]
+            .as_str()
+            .map(|s| format!(", holds {s} stroops"))
+            .unwrap_or_default();
+        println!(
+            "Asset {}: issuer can freeze this balance: {}; can claw it back: {}{}",
+            a["asset"].as_str().unwrap_or("?"),
+            a["can_freeze_balance"],
+            a["can_claw_back_balance"],
+            bal
+        );
+    }
+    let f = &r["network_freeze"];
+    let touching = f["touching_this"].as_array().map_or(0, Vec::len);
+    println!(
+        "CAP-77: {} keys frozen on the network, {} touch this contract or its roles",
+        f["frozen_keys_on_network"], touching
+    );
+    for d in r["delays"].as_array().cloned().unwrap_or_default() {
+        println!("Delay: {}", d["text"].as_str().unwrap_or(""));
+    }
+    for d in r["notes"].as_array().cloned().unwrap_or_default() {
+        println!("Note: {}", d["text"].as_str().unwrap_or(""));
+    }
+    for l in r["limits"].as_array().cloned().unwrap_or_default() {
+        println!("Limit: {}", l.as_str().unwrap_or(""));
+    }
+}
+
+fn contract_ids(path: &Path) -> Res<Vec<String>> {
+    let text = std::fs::read_to_string(path)?;
+    if let Ok(v) = serde_json::from_str::<Value>(&text) {
+        let ids = v["protocols"]
+            .as_array()
+            .ok_or("protocols.json has no protocols list")?
+            .iter()
+            .flat_map(|p| p["contracts"].as_array().cloned().unwrap_or_default())
+            .filter_map(|c| c["id"].as_str().map(str::to_string))
+            .collect();
+        return Ok(ids);
+    }
+    Ok(text
+        .lines()
+        .map(str::trim)
+        .filter(|l| l.starts_with('C'))
+        .map(str::to_string)
+        .collect())
+}
+
+/// RFC 3339 UTC time for the system clock, without pulling in a date crate.
+fn now_rfc3339() -> String {
+    let secs = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs()) as i64;
+    let (days, rem) = (secs.div_euclid(86_400), secs.rem_euclid(86_400));
+    // civil-from-days, Howard Hinnant's algorithm
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+    format!(
+        "{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z",
+        rem / 3600,
+        rem % 3600 / 60,
+        rem % 60
+    )
+}
+
+fn write_atomically(path: &Path, text: &str) -> Res<()> {
+    let tmp = path.with_extension("tmp");
+    std::fs::write(&tmp, text)?;
+    std::fs::rename(&tmp, path)?;
+    Ok(())
+}
+
+fn run(cli: Cli) -> Res<ExitCode> {
+    match cli.command {
+        Command::Scan {
+            contract,
+            net,
+            json,
+            no_simulate,
+        } => {
+            let c = connect(&net)?;
+            let r = report(&c, &net, &contract, !no_simulate)?;
+            if json {
+                println!("{}", serde_json::to_string_pretty(&r)?);
+            } else {
+                print_report(&serde_json::to_value(&r)?);
+            }
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Check {
+            manifest,
+            net,
+            json,
+        } => {
+            let m: Manifest = serde_json::from_str(&std::fs::read_to_string(&manifest)?)?;
+            let c = connect(&net)?;
+            let mut reports = HashMap::new();
+            for k in &m.contracts {
+                match report(&c, &net, &k.id, true) {
+                    Ok(r) => {
+                        reports.insert(k.id.clone(), serde_json::to_value(&r)?);
+                    }
+                    Err(e) => eprintln!("could not read {}: {e}", k.id),
+                }
+            }
+            let result = check(&m, &reports);
+            if json {
+                println!("{}", serde_json::to_string_pretty(&result)?);
+            } else {
+                println!("{} (manifest by: {})", result.protocol, result.author);
+                for x in &result.results {
+                    let mark = match x.verdict {
+                        Verdict::Matches => "matches     ",
+                        Verdict::Differs => "DIFFERS     ",
+                        Verdict::CannotCheck => "cannot check",
+                    };
+                    println!(
+                        "  {mark}  {}: {}\n                observed: {}",
+                        x.contract, x.claim, x.observed
+                    );
+                }
+                if !result.unclaimed.is_empty() {
+                    println!("Seen on chain but not in the manifest:");
+                    for u in &result.unclaimed {
+                        println!("  {u}");
+                    }
+                }
+            }
+            let differs = result.results.iter().any(|x| x.verdict == Verdict::Differs);
+            Ok(if differs {
+                ExitCode::from(1)
+            } else {
+                ExitCode::SUCCESS
+            })
+        }
+        Command::Watch {
+            contracts,
+            state,
+            out,
+            net,
+        } => {
+            let c = connect(&net)?;
+            let ids = contract_ids(&contracts)?;
+            let previous: Snapshot = match std::fs::read_to_string(&state) {
+                Ok(t) => serde_json::from_str(&t)?,
+                Err(_) => Snapshot::default(),
+            };
+            let (alerts, next) = watch::run(&c.rpc, &ids, &previous)?;
+            std::fs::create_dir_all(&out)?;
+            // keep a bounded history so the feed never grows without limit
+            let history_path = out.join("alerts.json");
+            let mut history: Vec<Alert> = std::fs::read_to_string(&history_path)
+                .ok()
+                .and_then(|t| serde_json::from_str(&t).ok())
+                .unwrap_or_default();
+            history.extend(alerts.iter().cloned());
+            history.sort_by_key(|a| std::cmp::Reverse(a.ledger));
+            history.truncate(500);
+            write_atomically(&history_path, &serde_json::to_string_pretty(&history)?)?;
+            let feed = watch::atom("Lever alerts", "urn:lever:alerts", &now_rfc3339(), &history);
+            write_atomically(&out.join("alerts.atom"), &feed)?;
+            write_atomically(&state, &serde_json::to_string_pretty(&next)?)?;
+            println!(
+                "{} contracts read at ledger {}; {} new alerts",
+                next.contracts.len(),
+                next.last_ledger,
+                alerts.len()
+            );
+            for a in &alerts {
+                println!("  {} {:?}: {}", a.contract, a.kind, a.detail);
+            }
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Publish {
+            protocols,
+            out,
+            net,
+        } => {
+            let c = connect(&net)?;
+            let doc: Value = serde_json::from_str(&std::fs::read_to_string(&protocols)?)?;
+            let stamp = now_rfc3339().replace([':', '-'], "");
+            let version_dir = out.join("data").join(&stamp);
+            std::fs::create_dir_all(version_dir.join("reports"))?;
+            let mut index = Vec::new();
+            for p in doc["protocols"].as_array().ok_or("no protocols list")? {
+                for k in p["contracts"].as_array().cloned().unwrap_or_default() {
+                    let id = k["id"].as_str().ok_or("contract without id")?;
+                    match report(&c, &net, id, true) {
+                        Ok(r) => {
+                            std::fs::write(
+                                version_dir.join("reports").join(format!("{id}.json")),
+                                serde_json::to_string_pretty(&r)?,
+                            )?;
+                            index.push(serde_json::json!({ "protocol": p["name"], "name": k["name"], "id": id, "ok": true }));
+                        }
+                        Err(e) => {
+                            // the site shows the gap instead of silently dropping the contract
+                            index.push(serde_json::json!({ "protocol": p["name"], "name": k["name"], "id": id, "ok": false, "error": e.to_string() }));
+                        }
+                    }
+                }
+            }
+            std::fs::write(
+                version_dir.join("index.json"),
+                serde_json::to_string_pretty(
+                    &serde_json::json!({ "generated": now_rfc3339(), "network": net.network, "contracts": index }),
+                )?,
+            )?;
+            // written last, so a reader never sees a version that is still being written
+            write_atomically(
+                &out.join("data").join("latest.json"),
+                &serde_json::to_string_pretty(
+                    &serde_json::json!({ "version": stamp, "path": format!("data/{stamp}/index.json") }),
+                )?,
+            )?;
+            let failed = index.iter().filter(|c| c["ok"] == false).count();
+            println!(
+                "wrote {} reports to {} ({failed} could not be read; listed in index.json with the reason)",
+                index.len() - failed,
+                version_dir.display()
+            );
+            Ok(ExitCode::SUCCESS)
+        }
+    }
+}
+
+fn main() -> ExitCode {
+    match run(Cli::parse()) {
+        Ok(code) => code,
+        Err(e) => {
+            eprintln!("error: {e}");
+            ExitCode::from(2)
+        }
+    }
 }
 
 #[cfg(test)]
@@ -16,5 +480,12 @@ mod tests {
     #[test]
     fn cli_definition_is_valid() {
         Cli::command().debug_assert();
+    }
+
+    #[test]
+    fn rfc3339_shape() {
+        let t = now_rfc3339();
+        assert_eq!(t.len(), 20, "{t}");
+        assert!(t.starts_with("20") && t.ends_with('Z'));
     }
 }

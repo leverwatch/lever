@@ -21,6 +21,15 @@ impl<T: Transport + ?Sized> Transport for &T {
     }
 }
 
+impl<T: Transport + ?Sized> Transport for Box<T> {
+    fn post(&self, url: &str, body: &Value) -> Result<Value, Error> {
+        (**self).post(url, body)
+    }
+    fn get(&self, url: &str) -> Result<Option<Value>, Error> {
+        (**self).get(url)
+    }
+}
+
 pub struct HttpTransport {
     agent: ureq::Agent,
     attempts: u32,

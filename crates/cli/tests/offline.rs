@@ -1,0 +1,95 @@
+//! The CLI end to end against recorded mainnet responses (20 Dec 2026).
+
+use std::process::Command;
+
+const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
+
+fn lever(args: &[&str]) -> std::process::Output {
+    Command::new(env!("CARGO_BIN_EXE_lever"))
+        .args(args)
+        .args([
+            "--offline",
+            "--fixtures",
+            &format!("{ROOT}/fixtures/rpc"),
+            "--wasm-dir",
+            &format!("{ROOT}/fixtures/wasm/upg"),
+        ])
+        .current_dir(ROOT)
+        .output()
+        .unwrap()
+}
+
+#[test]
+fn scan_without_the_wasm_cache_says_how_to_get_it() {
+    // offline runs need the mainnet Wasm; with only our own test Wasm the error must explain
+    let out = lever(&[
+        "scan",
+        "CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4",
+    ]);
+    assert_eq!(out.status.code(), Some(2));
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(err.contains("record_wasm"), "{err}");
+}
+
+#[test]
+fn unknown_network_is_rejected() {
+    let out = lever(&[
+        "scan",
+        "CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4",
+        "--network",
+        "futurenet",
+    ]);
+    assert_eq!(out.status.code(), Some(2));
+}
+
+fn lever_cached(args: &[&str]) -> std::process::Output {
+    Command::new(env!("CARGO_BIN_EXE_lever"))
+        .args(args)
+        .args([
+            "--offline",
+            "--fixtures",
+            &format!("{ROOT}/fixtures/rpc"),
+            "--wasm-dir",
+            &format!("{ROOT}/fixtures/wasm/cache"),
+        ])
+        .current_dir(ROOT)
+        .output()
+        .unwrap()
+}
+
+#[test]
+#[ignore = "needs fixtures/wasm/cache: cargo run -p lever-wasm --example record_wasm"]
+fn scan_json_and_manifest_checks() {
+    let out = lever_cached(&[
+        "scan",
+        "CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4",
+        "--json",
+    ]);
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let v: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(v["schema"], 1);
+    assert_eq!(v["roles"][0]["held_by"]["needed"], 1);
+
+    let ok = lever_cached(&["check", "manifests/examples/soroswap.json"]);
+    assert!(ok.status.success());
+    assert!(String::from_utf8_lossy(&ok.stdout).contains("code can be replaced"));
+
+    let bad = std::env::temp_dir().join("lever-false-manifest.json");
+    std::fs::write(
+        &bad,
+        r#"{"manifest":1,"protocol":"test","author":"test fixture","network":"mainnet","contracts":[
+            {"id":"CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4","name":"aggregator",
+             "claims":[{"kind":"replaceable_code","value":false,"source":null}]}]}"#,
+    )
+    .unwrap();
+    let out = lever_cached(&["check", bad.to_str().unwrap()]);
+    assert_eq!(
+        out.status.code(),
+        Some(1),
+        "a differing claim must fail the check"
+    );
+}

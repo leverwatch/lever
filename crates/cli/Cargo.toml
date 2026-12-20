@@ -13,3 +13,6 @@ path = "src/main.rs"
 
 [dependencies]
 clap.workspace = true
+lever-graph = { path = "../graph" }
+lever-rpc = { path = "../rpc" }
+serde_json.workspace = true

@@ -19,6 +19,12 @@ pub trait CodeSource {
     fn wasm(&self, hash_hex: &str) -> Result<Vec<u8>, Error>;
 }
 
+impl<C: CodeSource + ?Sized> CodeSource for Box<C> {
+    fn wasm(&self, hash_hex: &str) -> Result<Vec<u8>, Error> {
+        (**self).wasm(hash_hex)
+    }
+}
+
 /// Code straight from the ledger: the ContractCode entry for the hash.
 pub struct RpcCode<'a, T>(pub &'a Rpc<T>);
 
