@@ -1,8 +1,10 @@
 //! The map of who can change, pause or drain a contract.
 
+pub mod account;
 mod address;
 pub mod instance;
 
+pub use account::{AccountControl, Control};
 pub use address::Address;
 pub use instance::{fetch_instance, Executable, Instance, Leaf, LeafValue};
 
