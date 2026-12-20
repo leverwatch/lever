@@ -1,0 +1,14 @@
+[package]
+name = "lever-graph"
+description = "Builds the map of who can change, pause or drain a Stellar contract"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+lever-rpc = { path = "../rpc" }
+stellar-strkey.workspace = true
+stellar-xdr.workspace = true
+thiserror.workspace = true
