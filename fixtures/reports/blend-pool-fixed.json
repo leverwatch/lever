@@ -93,7 +93,7 @@
           "GAX2VVWVHU5YQY5J3NJBXKHI3FFKZN54BE6GRJCWSIKSBZTQWJJNJMPC (Admin)"
         ],
         "error": null,
-        "ledger": 66100008
+        "ledger": 66100108
       }
     },
     {
@@ -142,7 +142,7 @@
         "succeeded": true,
         "needs_auth_from": [],
         "error": null,
-        "ledger": 66100009
+        "ledger": 66100108
       }
     },
     {
@@ -170,7 +170,7 @@
           "GAX2VVWVHU5YQY5J3NJBXKHI3FFKZN54BE6GRJCWSIKSBZTQWJJNJMPC (Admin)"
         ],
         "error": null,
-        "ledger": 66100009
+        "ledger": 66100108
       }
     }
   ],
@@ -299,7 +299,7 @@
         "truncated": false
       },
       "balance": {
-        "amount": "109556080299253",
+        "amount": "109555700763613",
         "authorized": true,
         "clawback": false
       },
@@ -436,7 +436,7 @@
       "source": "getLedgerEntries config settings 17 and 19 via https://rpc.lightsail.network"
     },
     {
-      "claim": "callers of admin functions checked with simulateTransaction against ledger 66100009; nothing was signed or submitted",
+      "claim": "callers of admin functions checked with simulateTransaction against ledger 66100108; nothing was signed or submitted",
       "source": "simulateTransaction via https://rpc.lightsail.network"
     }
   ],

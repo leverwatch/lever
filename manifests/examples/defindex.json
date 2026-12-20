@@ -1,0 +1,15 @@
+{
+  "manifest": 1,
+  "protocol": "DeFindex",
+  "author": "Drafted by Lever from DeFindex's public docs on 20 Dec 2026. Not published by DeFindex. The docs do not say who the factory admin is or how many keys it needs.",
+  "network": "mainnet",
+  "contracts": [
+    {
+      "id": "CDKFHFJIET3A73A2YN4KV7NSV32S6YGQMUFH3DNJXLBWL4SKEGVRNFKI",
+      "name": "factory",
+      "claims": [
+        { "kind": "role", "path": "Admin", "address": null, "keys_needed": null, "of": null, "source": { "quote": "the factory admin can change that default for future vaults with `set_defindex_fee`.", "url": "https://docs.defindex.io/advanced-documentation/direct-contract-calls/factory-methods" } }
+      ]
+    }
+  ]
+}

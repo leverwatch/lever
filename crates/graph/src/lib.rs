@@ -8,6 +8,7 @@ pub mod callers;
 pub mod freeze;
 pub mod holder;
 pub mod instance;
+pub mod manifest;
 pub mod report;
 
 pub use account::{AccountControl, Control};

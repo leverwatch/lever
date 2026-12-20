@@ -1,0 +1,9 @@
+{
+  "manifest": 1,
+  "protocol": "Aquarius AMM",
+  "author": "Drafted by Lever on 20 Dec 2026. The Aquarius docs pages read that day state no claim about the router's admin roles, upgrades or delays, so this manifest has no claims and everything observed shows as unclaimed.",
+  "network": "mainnet",
+  "contracts": [
+    { "id": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK", "name": "router", "claims": [] }
+  ]
+}

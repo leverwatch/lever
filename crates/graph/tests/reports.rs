@@ -82,6 +82,14 @@ fn reports_match_reviewed_golden_files() {
             "blend-backstop-v2.1",
             "CCS4AZ5ORM6VLLPJTJUFRNXWBMHOO3L5WHHRPL2ZMILE35ZDMQFHOQMJ",
         ),
+        (
+            "blend-emitter",
+            "CCOQM6S7ICIUWA225O5PSJWUBEMXGFSSW2PQFO6FP4DQEKMS5DASRGRR",
+        ),
+        (
+            "blend-pool-factory-v2.1",
+            "CACUXRNBUFV7BFPKUDLVJFQI6H7EHHNSJPOFJSCWJCYUUYMORM6C63AL",
+        ),
     ] {
         let want: serde_json::Value = serde_json::from_str(
             &std::fs::read_to_string(format!("{ROOT}/reports/{label}.json")).unwrap(),

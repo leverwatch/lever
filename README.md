@@ -10,6 +10,8 @@ For each candidate admin function, Lever asks the network who must authorize it:
 
 Protocol adapters add what code alone cannot show, each with where it was checked. The Blend v2 pool adapter marks who can call each admin function (from `require_auth` in Blend's pool source: `update_status` and `set_reserve` are open to anyone), the 7-day queue on reserve changes, the fixed oracle, the pool status, and the asset powers over every reserve the pool holds.
 
+A protocol can publish a powers manifest: the machine-readable form of the privileged roles and upgrade paths SDF's DeFi security standards ask protocols to disclose. `lever_graph::manifest::check` gives each claim a verdict (matches, differs, cannot check) and lists powers seen on chain that the manifest does not mention. `manifests/examples` has four manifests drafted from Blend, Soroswap, DeFindex and Aquarius public docs, each claim with its quote and URL; none was written or approved by those protocols.
+
 Mainnet Wasm used by the golden tests is not stored here (it belongs to its authors). `fixtures/wasm/SOURCES.tsv` lists each contract and Wasm SHA-256; `cargo run -p lever-wasm --example record_wasm` fetches them by hash, then `cargo test -- --ignored` runs those tests.
 
 ## Build

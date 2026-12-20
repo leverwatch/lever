@@ -1,0 +1,40 @@
+{
+  "manifest": 1,
+  "protocol": "Blend v2",
+  "author": "Drafted by Lever from Blend's public docs on 20 Dec 2026. Not published by Blend.",
+  "network": "mainnet",
+  "contracts": [
+    {
+      "id": "CCS4AZ5ORM6VLLPJTJUFRNXWBMHOO3L5WHHRPL2ZMILE35ZDMQFHOQMJ",
+      "name": "backstop v2.1",
+      "claims": [
+        { "kind": "replaceable_code", "value": false, "source": { "quote": "Blend is segmented into 4 immutable core contracts", "url": "https://docs.blend.capital/tech-docs/core-contracts" } },
+        { "kind": "no_active_roles", "source": null }
+      ]
+    },
+    {
+      "id": "CCOQM6S7ICIUWA225O5PSJWUBEMXGFSSW2PQFO6FP4DQEKMS5DASRGRR",
+      "name": "emitter",
+      "claims": [
+        { "kind": "replaceable_code", "value": false, "source": { "quote": "Blend is segmented into 4 immutable core contracts", "url": "https://docs.blend.capital/tech-docs/core-contracts" } },
+        { "kind": "delay", "what": "swapping the backstop the emitter pays", "seconds": 2678400, "source": { "quote": "takes 31 days", "url": "https://docs.blend.capital/tech-docs/core-contracts/emitter/backstop-management" } }
+      ]
+    },
+    {
+      "id": "CACUXRNBUFV7BFPKUDLVJFQI6H7EHHNSJPOFJSCWJCYUUYMORM6C63AL",
+      "name": "pool factory v2.1",
+      "claims": [
+        { "kind": "replaceable_code", "value": false, "source": { "quote": "Blend is segmented into 4 immutable core contracts", "url": "https://docs.blend.capital/tech-docs/core-contracts" } }
+      ]
+    },
+    {
+      "id": "CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD",
+      "name": "lending pool \"Fixed\"",
+      "claims": [
+        { "kind": "replaceable_code", "value": false, "source": { "quote": "Blend is segmented into 4 immutable core contracts", "url": "https://docs.blend.capital/tech-docs/core-contracts" } },
+        { "kind": "role", "path": "Admin", "address": null, "keys_needed": null, "of": null, "source": { "quote": "Pools may set a designated admin that has the authority to change pool status or update asset risk/interest rate parameters.", "url": "https://docs.blend.capital/pool-creators/pool-management" } },
+        { "kind": "delay", "what": "reserve changes between queue_set_reserve and set_reserve", "seconds": 604800, "source": { "quote": "After 7 days have passed the admin calls `set_reserve()`", "url": "https://docs.blend.capital/tech-docs/core-contracts/lending-pool/pool-management" } }
+      ]
+    }
+  ]
+}

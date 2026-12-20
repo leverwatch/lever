@@ -194,14 +194,14 @@
       "signature": "set_pool_hash(admin: Address, new_hash: BytesN<32>)",
       "category": "set_deploy_code",
       "meaning": "changes code for contracts it deploys",
-      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100005)",
+      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100105)",
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
           "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
         ],
         "error": null,
-        "ledger": 66100005
+        "ledger": 66100105
       }
     },
     {
@@ -209,14 +209,14 @@
       "signature": "commit_upgrade(admin: Address, new_wasm_hash: BytesN<32>)",
       "category": "replace_code",
       "meaning": "replaces this contract's code",
-      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100005)",
+      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100105)",
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
           "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
         ],
         "error": null,
-        "ledger": 66100005
+        "ledger": 66100105
       }
     },
     {
@@ -237,14 +237,14 @@
       "signature": "set_token_hash(admin: Address, new_hash: BytesN<32>)",
       "category": "set_deploy_code",
       "meaning": "changes code for contracts it deploys",
-      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100006)",
+      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100105)",
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
           "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
         ],
         "error": null,
-        "ledger": 66100006
+        "ledger": 66100105
       }
     },
     {
@@ -252,14 +252,14 @@
       "signature": "set_pools_plane(admin: Address, plane: Address)",
       "category": "set_parameters",
       "meaning": "changes settings",
-      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100006)",
+      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100105)",
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
           "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
         ],
         "error": null,
-        "ledger": 66100006
+        "ledger": 66100105
       }
     },
     {
@@ -280,14 +280,14 @@
       "signature": "set_emergency_mode(emergency_admin: Address, value: bool)",
       "category": "pause",
       "meaning": "pauses or restricts use",
-      "who": "authorization from GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM (EmergencyAdmin, FutureEmergencyAdmin) (simulated at ledger 66100006)",
+      "who": "authorization from GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM (EmergencyAdmin, FutureEmergencyAdmin) (simulated at ledger 66100105)",
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
           "GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM (EmergencyAdmin, FutureEmergencyAdmin)"
         ],
         "error": null,
-        "ledger": 66100006
+        "ledger": 66100105
       }
     },
     {
@@ -321,14 +321,14 @@
       "signature": "set_privileged_addrs(admin: Address, rewards_admin: Address, operations_admin: Address, pause_admin: Address, emergency_pause_admins: Vec<Address>, system_fee_admin: Address)",
       "category": "change_control",
       "meaning": "changes who holds control",
-      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100007)",
+      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100106)",
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
           "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
         ],
         "error": null,
-        "ledger": 66100007
+        "ledger": 66100106
       }
     },
     {
@@ -336,14 +336,14 @@
       "signature": "config_global_rewards(user: Address, reward_tps: u128, expired_at: u64, tokens_votes: Vec<(Vec<Address>, u32)>)",
       "category": "set_parameters",
       "meaning": "changes settings",
-      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100007)",
+      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100106)",
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
           "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
         ],
         "error": null,
-        "ledger": 66100007
+        "ledger": 66100106
       }
     },
     {
@@ -351,14 +351,14 @@
       "signature": "set_rewards_gauge_hash(admin: Address, new_hash: BytesN<32>)",
       "category": "set_deploy_code",
       "meaning": "changes code for contracts it deploys",
-      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100007)",
+      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100106)",
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
           "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
         ],
         "error": null,
-        "ledger": 66100007
+        "ledger": 66100106
       }
     },
     {
@@ -366,14 +366,14 @@
       "signature": "set_reward_boost_config(admin: Address, reward_boost_token: Address, reward_boost_feed: Address)",
       "category": "set_parameters",
       "meaning": "changes settings",
-      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100007)",
+      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100106)",
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
           "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
         ],
         "error": null,
-        "ledger": 66100007
+        "ledger": 66100106
       }
     },
     {
@@ -394,14 +394,14 @@
       "signature": "set_liquidity_calculator(admin: Address, calculator: Address)",
       "category": "set_parameters",
       "meaning": "changes settings",
-      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100007)",
+      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100106)",
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
           "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
         ],
         "error": null,
-        "ledger": 66100007
+        "ledger": 66100106
       }
     },
     {
@@ -409,14 +409,14 @@
       "signature": "set_stableswap_pool_hash(admin: Address, new_hash: BytesN<32>)",
       "category": "set_deploy_code",
       "meaning": "changes code for contracts it deploys",
-      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100007)",
+      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100107)",
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
           "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
         ],
         "error": null,
-        "ledger": 66100007
+        "ledger": 66100107
       }
     },
     {
@@ -450,14 +450,14 @@
       "signature": "set_protocol_fee_fraction(admin: Address, new_fraction: u32)",
       "category": "set_parameters",
       "meaning": "changes settings",
-      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100008)",
+      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100107)",
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
           "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
         ],
         "error": null,
-        "ledger": 66100008
+        "ledger": 66100107
       }
     },
     {
@@ -465,14 +465,14 @@
       "signature": "set_concentrated_pool_hash(admin: Address, new_hash: BytesN<32>)",
       "category": "set_deploy_code",
       "meaning": "changes code for contracts it deploys",
-      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100008)",
+      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100107)",
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
           "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
         ],
         "error": null,
-        "ledger": 66100008
+        "ledger": 66100107
       }
     },
     {
@@ -480,14 +480,14 @@
       "signature": "configure_init_pool_payment(admin: Address, token: Address, standard_pool_amount: u128, stable_pool_amount: u128, concentrated_pool_amount: u128, to: Address)",
       "category": "set_parameters",
       "meaning": "changes settings",
-      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100008)",
+      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100107)",
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
           "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
         ],
         "error": null,
-        "ledger": 66100008
+        "ledger": 66100107
       }
     },
     {
@@ -495,14 +495,14 @@
       "signature": "pool_gauge_set_reward_thresholds(admin: Address, min_reward_equivalent_day: u128, min_duration_seconds: u64)",
       "category": "set_parameters",
       "meaning": "changes settings",
-      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100008)",
+      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100107)",
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
           "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
         ],
         "error": null,
-        "ledger": 66100008
+        "ledger": 66100107
       }
     }
   ],
@@ -634,7 +634,7 @@
       "source": "getLedgerEntries config settings 17 and 19 via https://rpc.lightsail.network"
     },
     {
-      "claim": "callers of admin functions checked with simulateTransaction against ledger 66100008; nothing was signed or submitted",
+      "claim": "callers of admin functions checked with simulateTransaction against ledger 66100107; nothing was signed or submitted",
       "source": "simulateTransaction via https://rpc.lightsail.network"
     }
   ],
