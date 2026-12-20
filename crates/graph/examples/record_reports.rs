@@ -49,6 +49,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         horizon: &horizon,
         code: &code,
         max_depth: 3,
+        simulate_calls: true,
     };
     for id in CONTRACTS {
         let rep = r.report("mainnet", id)?;

@@ -153,6 +153,8 @@ pub struct Resolver<'a, T, C> {
     pub horizon: &'a Horizon<T>,
     pub code: &'a C,
     pub max_depth: usize,
+    /// Check who can call each admin function with simulateTransaction.
+    pub simulate_calls: bool,
 }
 
 impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {

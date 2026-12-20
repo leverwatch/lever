@@ -160,3 +160,44 @@ mod tests {
         assert!(matches!(err, Error::Rpc { code: -32602, .. }), "{err}");
     }
 }
+
+/// What simulateTransaction reported for a single host function call.
+#[derive(Debug, Clone)]
+pub struct Simulation {
+    /// SorobanAuthorizationEntry values the call needs, as base64 XDR.
+    pub auth: Vec<String>,
+    /// Return value as base64 XDR when the call succeeded.
+    pub result: Option<String>,
+    /// The host's error text when it did not.
+    pub error: Option<String>,
+    pub latest_ledger: u32,
+}
+
+impl<T: Transport> Rpc<T> {
+    /// Runs a transaction against current ledger state without submitting it.
+    /// Nothing is signed and nothing changes on chain.
+    pub fn simulate(&self, envelope_b64: &str) -> Result<Simulation, Error> {
+        let r = self.call(
+            "simulateTransaction",
+            json!({ "transaction": envelope_b64 }),
+        )?;
+        let first = r.get("results").and_then(|x| x.get(0));
+        Ok(Simulation {
+            auth: first
+                .and_then(|x| x.get("auth"))
+                .and_then(Value::as_array)
+                .map(|a| {
+                    a.iter()
+                        .filter_map(|s| s.as_str().map(str::to_string))
+                        .collect()
+                })
+                .unwrap_or_default(),
+            result: first
+                .and_then(|x| x.get("xdr"))
+                .and_then(Value::as_str)
+                .map(str::to_string),
+            error: r.get("error").and_then(Value::as_str).map(str::to_string),
+            latest_ledger: r.get("latestLedger").and_then(Value::as_u64).unwrap_or(0) as u32,
+        })
+    }
+}

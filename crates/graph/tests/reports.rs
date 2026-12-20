@@ -28,6 +28,7 @@ fn report_json<C: CodeSource>(code: &C, contract: &str) -> serde_json::Value {
         horizon: &horizon,
         code,
         max_depth: 3,
+        simulate_calls: true,
     };
     serde_json::to_value(r.report("mainnet", contract).unwrap()).unwrap()
 }

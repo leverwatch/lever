@@ -1,0 +1,41 @@
+{
+  "body": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "method": "simulateTransaction",
+    "params": {
+      "transaction": "AAAAAgAAAAAvqtbVPTuIY6nbUhuo6NlKrLe8CTxopFaSFSDmcLJS1AAAAGQAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAYAAAAAAAAAAESnMjMYzbx/bvcwPOYNDTDzbhf2eqFaXo3gtMY2HSlgAAAABRzZXRfZW1pc3Npb25zX2NvbmZpZwAAAAEAAAAQAAAAAQAAAAAAAAAAAAAAAAAAAAA="
+    }
+  },
+  "method": "POST",
+  "response": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "events": [
+        "AAAAAQAAAAAAAAAAAAAAAgAAAAAAAAADAAAADwAAAAdmbl9jYWxsAAAAAA0AAAAgEpzIzGM28f273MDzmDQ0w824X9nqhWl6N4LTGNh0pYAAAAAPAAAAFHNldF9lbWlzc2lvbnNfY29uZmlnAAAAEAAAAAEAAAAA",
+        "AAAAAQAAAAAAAAABEpzIzGM28f273MDzmDQ0w824X9nqhWl6N4LTGNh0pYAAAAACAAAAAAAAAAIAAAAPAAAACWZuX3JldHVybgAAAAAAAA8AAAAUc2V0X2VtaXNzaW9uc19jb25maWcAAAAB"
+      ],
+      "latestLedger": 66100009,
+      "minResourceFee": "180079",
+      "results": [
+        {
+          "auth": [
+            "AAAAAAAAAAAAAAABEpzIzGM28f273MDzmDQ0w824X9nqhWl6N4LTGNh0pYAAAAAUc2V0X2VtaXNzaW9uc19jb25maWcAAAABAAAAEAAAAAEAAAAAAAAAAA=="
+          ],
+          "xdr": "AAAAAQ=="
+        }
+      ],
+      "stateChanges": [
+        {
+          "after": "A1/iOgAAAAYAAAAAAAAAARKcyMxjNvH9u9zA85g0NMPNuF/Z6oVpejeC0xjYdKWAAAAADwAAAAhQb29sRW1pcwAAAAEAAAARAAAAAQAAAAAAAAAA",
+          "before": null,
+          "key": "AAAABgAAAAESnMjMYzbx/bvcwPOYNDTDzbhf2eqFaXo3gtMY2HSlgAAAAA8AAAAIUG9vbEVtaXMAAAAB",
+          "type": "created"
+        }
+      ],
+      "transactionData": "AAAAAQAAAAEAAAAAAAAAAwAAAAYAAAABEpzIzGM28f273MDzmDQ0w824X9nqhWl6N4LTGNh0pYAAAAAPAAAAB1Jlc0xpc3QAAAAAAQAAAAYAAAABEpzIzGM28f273MDzmDQ0w824X9nqhWl6N4LTGNh0pYAAAAAUAAAAAQAAAAekH8U9Z1O2wE6xWwIcVQUjZqTI4OIbxycA9GEmTsE1DgAAAAEAAAAGAAAAARKcyMxjNvH9u9zA85g0NMPNuF/Z6oVpejeC0xjYdKWAAAAADwAAAAhQb29sRW1pcwAAAAEADT1FAAAAkAAAAFQAAAAAAAK/bw=="
+    }
+  },
+  "url": "https://rpc.lightsail.network"
+}

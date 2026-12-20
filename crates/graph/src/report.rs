@@ -127,8 +127,19 @@ pub struct AdminFunction {
     pub signature: String,
     pub category: Category,
     pub meaning: &'static str,
-    /// Who can call it. Without a protocol adapter this is not known from the code.
+    /// Who can call it. Without a protocol adapter or a successful simulation this is not known.
     pub who: String,
+    /// What simulateTransaction said when the call was tried against current state.
+    pub simulation: Option<SimulatedCall>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct SimulatedCall {
+    pub succeeded: bool,
+    /// Each address the call needed authorization from, with the role it holds here.
+    pub needs_auth_from: Vec<String>,
+    pub error: Option<String>,
+    pub ledger: u32,
 }
 
 pub const WHO_UNKNOWN: &str = "not known: listed by name and signature";
@@ -356,6 +367,7 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
 
         let mut admin_functions = Vec::new();
         let mut roles = Vec::new();
+        let mut privileged_fns: Vec<lever_wasm::Function> = Vec::new();
         let code = match &instance.executable {
             Executable::Wasm { hash } => {
                 let facts: WasmFacts = lever_wasm::analyze(&self.code.wasm(hash)?)
@@ -383,12 +395,14 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
                         .iter()
                         .map(|i| format!("{}: {}", i.name, i.ty))
                         .collect();
+                    privileged_fns.push(f.clone());
                     admin_functions.push(AdminFunction {
                         signature: format!("{}({})", f.name, args.join(", ")),
                         name: f.name,
                         category,
                         meaning: category.label(),
                         who: WHO_UNKNOWN.into(),
+                        simulation: None,
                     });
                 }
                 Code::Wasm {
@@ -514,6 +528,72 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
                 })
             })
             .collect();
+
+        if self.simulate_calls && !privileged_fns.is_empty() {
+            let wasm_hash = match &instance.executable {
+                Executable::Wasm { hash } => Some(hash.as_str()),
+                _ => None,
+            };
+            let candidates: Vec<(String, Address)> = roles
+                .iter()
+                .map(|r| {
+                    let a = if r.address.starts_with('C') {
+                        Address::Contract(r.address.clone())
+                    } else {
+                        Address::Account(r.address.clone())
+                    };
+                    (r.path.clone(), a)
+                })
+                .collect();
+            let role_of = |addr: &str| -> String {
+                let paths: Vec<&str> = roles
+                    .iter()
+                    .filter(|r| r.address == addr)
+                    .map(|r| r.path.as_str())
+                    .collect();
+                if paths.is_empty() {
+                    addr.to_string()
+                } else {
+                    format!("{addr} ({})", paths.join(", "))
+                }
+            };
+            let mut sim_ledger = None;
+            for (f, out) in privileged_fns.iter().zip(admin_functions.iter_mut()) {
+                match crate::callers::who_can_call(self.rpc, &instance, f, wasm_hash, &candidates) {
+                    Ok(Some(c)) => {
+                        sim_ledger = Some(c.ledger);
+                        let needs: Vec<String> =
+                            c.needs_auth_from.iter().map(|a| role_of(a)).collect();
+                        if c.succeeded && out.who == WHO_UNKNOWN {
+                            out.who = if needs.is_empty() {
+                                format!("anyone: the simulated call needed no authorization (ledger {})", c.ledger)
+                            } else {
+                                format!(
+                                    "authorization from {} (simulated at ledger {})",
+                                    needs.join(" and "),
+                                    c.ledger
+                                )
+                            };
+                        }
+                        out.simulation = Some(SimulatedCall {
+                            succeeded: c.succeeded,
+                            needs_auth_from: needs,
+                            error: c.error,
+                            ledger: c.ledger,
+                        });
+                    }
+                    Ok(None) => {}
+                    Err(e) => limits.push(format!("Could not simulate {}: {e}", f.name)),
+                }
+            }
+            if let Some(l) = sim_ledger {
+                evidence.push(Evidence {
+                    claim: format!("callers of admin functions checked with simulateTransaction against ledger {l}; nothing was signed or submitted"),
+                    source: format!("simulateTransaction via {}", self.rpc.url()),
+                });
+            }
+            limits.push("A simulation that fails (for example, nothing pending to accept) leaves that function's caller unconfirmed; arguments are current storage values or placeholders, so a call that only fails for those arguments is not proof of who may call it.".into());
+        }
 
         let mut report = ContractReport {
             schema: SCHEMA_VERSION,

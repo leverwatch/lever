@@ -168,168 +168,342 @@
       "signature": "remove_pool(user: Address, tokens: Vec<Address>, pool_hash: BytesN<32>)",
       "category": "set_parameters",
       "meaning": "changes settings",
-      "who": "not known: listed by name and signature"
+      "who": "not known: listed by name and signature",
+      "simulation": {
+        "succeeded": false,
+        "needs_auth_from": [],
+        "error": "HostError: Error(Contract, #102)",
+        "ledger": 66100005
+      }
     },
     {
       "name": "apply_upgrade",
       "signature": "apply_upgrade(admin: Address)",
       "category": "replace_code",
       "meaning": "replaces this contract's code",
-      "who": "not known: listed by name and signature"
+      "who": "not known: listed by name and signature",
+      "simulation": {
+        "succeeded": false,
+        "needs_auth_from": [],
+        "error": "HostError: Error(Contract, #102)",
+        "ledger": 66100005
+      }
     },
     {
       "name": "set_pool_hash",
       "signature": "set_pool_hash(admin: Address, new_hash: BytesN<32>)",
       "category": "set_deploy_code",
       "meaning": "changes code for contracts it deploys",
-      "who": "not known: listed by name and signature"
+      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100005)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "error": null,
+        "ledger": 66100005
+      }
     },
     {
       "name": "commit_upgrade",
       "signature": "commit_upgrade(admin: Address, new_wasm_hash: BytesN<32>)",
       "category": "replace_code",
       "meaning": "replaces this contract's code",
-      "who": "not known: listed by name and signature"
+      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100005)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "error": null,
+        "ledger": 66100005
+      }
     },
     {
       "name": "revert_upgrade",
       "signature": "revert_upgrade(admin: Address)",
       "category": "replace_code",
       "meaning": "replaces this contract's code",
-      "who": "not known: listed by name and signature"
+      "who": "not known: listed by name and signature",
+      "simulation": {
+        "succeeded": false,
+        "needs_auth_from": [],
+        "error": "HostError: Error(Contract, #102)",
+        "ledger": 66100005
+      }
     },
     {
       "name": "set_token_hash",
       "signature": "set_token_hash(admin: Address, new_hash: BytesN<32>)",
       "category": "set_deploy_code",
       "meaning": "changes code for contracts it deploys",
-      "who": "not known: listed by name and signature"
+      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100006)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "error": null,
+        "ledger": 66100006
+      }
     },
     {
       "name": "set_pools_plane",
       "signature": "set_pools_plane(admin: Address, plane: Address)",
       "category": "set_parameters",
       "meaning": "changes settings",
-      "who": "not known: listed by name and signature"
+      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100006)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "error": null,
+        "ledger": 66100006
+      }
     },
     {
       "name": "set_reward_token",
       "signature": "set_reward_token(admin: Address, reward_token: Address)",
       "category": "set_parameters",
       "meaning": "changes settings",
-      "who": "not known: listed by name and signature"
+      "who": "not known: listed by name and signature",
+      "simulation": {
+        "succeeded": false,
+        "needs_auth_from": [],
+        "error": "HostError: Error(Contract, #102)",
+        "ledger": 66100006
+      }
     },
     {
       "name": "set_emergency_mode",
       "signature": "set_emergency_mode(emergency_admin: Address, value: bool)",
       "category": "pause",
       "meaning": "pauses or restricts use",
-      "who": "not known: listed by name and signature"
+      "who": "authorization from GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM (EmergencyAdmin, FutureEmergencyAdmin) (simulated at ledger 66100006)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM (EmergencyAdmin, FutureEmergencyAdmin)"
+        ],
+        "error": null,
+        "ledger": 66100006
+      }
     },
     {
       "name": "config_pool_rewards",
       "signature": "config_pool_rewards(admin: Address, tokens: Vec<Address>, pool_index: BytesN<32>)",
       "category": "set_parameters",
       "meaning": "changes settings",
-      "who": "not known: listed by name and signature"
+      "who": "not known: listed by name and signature",
+      "simulation": {
+        "succeeded": false,
+        "needs_auth_from": [],
+        "error": "HostError: Error(Contract, #102)",
+        "ledger": 66100006
+      }
     },
     {
       "name": "init_config_storage",
       "signature": "init_config_storage(admin: Address, config_storage: Address)",
       "category": "set_parameters",
       "meaning": "changes settings",
-      "who": "not known: listed by name and signature"
+      "who": "not known: listed by name and signature",
+      "simulation": {
+        "succeeded": false,
+        "needs_auth_from": [],
+        "error": "HostError: Error(Contract, #102)",
+        "ledger": 66100007
+      }
     },
     {
       "name": "set_privileged_addrs",
       "signature": "set_privileged_addrs(admin: Address, rewards_admin: Address, operations_admin: Address, pause_admin: Address, emergency_pause_admins: Vec<Address>, system_fee_admin: Address)",
       "category": "change_control",
       "meaning": "changes who holds control",
-      "who": "not known: listed by name and signature"
+      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100007)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "error": null,
+        "ledger": 66100007
+      }
     },
     {
       "name": "config_global_rewards",
       "signature": "config_global_rewards(user: Address, reward_tps: u128, expired_at: u64, tokens_votes: Vec<(Vec<Address>, u32)>)",
       "category": "set_parameters",
       "meaning": "changes settings",
-      "who": "not known: listed by name and signature"
+      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100007)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "error": null,
+        "ledger": 66100007
+      }
     },
     {
       "name": "set_rewards_gauge_hash",
       "signature": "set_rewards_gauge_hash(admin: Address, new_hash: BytesN<32>)",
       "category": "set_deploy_code",
       "meaning": "changes code for contracts it deploys",
-      "who": "not known: listed by name and signature"
+      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100007)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "error": null,
+        "ledger": 66100007
+      }
     },
     {
       "name": "set_reward_boost_config",
       "signature": "set_reward_boost_config(admin: Address, reward_boost_token: Address, reward_boost_feed: Address)",
       "category": "set_parameters",
       "meaning": "changes settings",
-      "who": "not known: listed by name and signature"
+      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100007)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "error": null,
+        "ledger": 66100007
+      }
     },
     {
       "name": "apply_transfer_ownership",
       "signature": "apply_transfer_ownership(admin: Address, role_name: Symbol)",
       "category": "change_control",
       "meaning": "changes who holds control",
-      "who": "not known: listed by name and signature"
+      "who": "not known: listed by name and signature",
+      "simulation": {
+        "succeeded": false,
+        "needs_auth_from": [],
+        "error": "HostError: Error(Contract, #102)",
+        "ledger": 66100007
+      }
     },
     {
       "name": "set_liquidity_calculator",
       "signature": "set_liquidity_calculator(admin: Address, calculator: Address)",
       "category": "set_parameters",
       "meaning": "changes settings",
-      "who": "not known: listed by name and signature"
+      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100007)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "error": null,
+        "ledger": 66100007
+      }
     },
     {
       "name": "set_stableswap_pool_hash",
       "signature": "set_stableswap_pool_hash(admin: Address, new_hash: BytesN<32>)",
       "category": "set_deploy_code",
       "meaning": "changes code for contracts it deploys",
-      "who": "not known: listed by name and signature"
+      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100007)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "error": null,
+        "ledger": 66100007
+      }
     },
     {
       "name": "commit_transfer_ownership",
       "signature": "commit_transfer_ownership(admin: Address, role_name: Symbol, new_address: Address)",
       "category": "change_control",
       "meaning": "changes who holds control",
-      "who": "not known: listed by name and signature"
+      "who": "not known: listed by name and signature",
+      "simulation": {
+        "succeeded": false,
+        "needs_auth_from": [],
+        "error": "HostError: Error(Contract, #102)",
+        "ledger": 66100007
+      }
     },
     {
       "name": "revert_transfer_ownership",
       "signature": "revert_transfer_ownership(admin: Address, role_name: Symbol)",
       "category": "change_control",
       "meaning": "changes who holds control",
-      "who": "not known: listed by name and signature"
+      "who": "not known: listed by name and signature",
+      "simulation": {
+        "succeeded": false,
+        "needs_auth_from": [],
+        "error": "HostError: Error(Contract, #102)",
+        "ledger": 66100008
+      }
     },
     {
       "name": "set_protocol_fee_fraction",
       "signature": "set_protocol_fee_fraction(admin: Address, new_fraction: u32)",
       "category": "set_parameters",
       "meaning": "changes settings",
-      "who": "not known: listed by name and signature"
+      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100008)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "error": null,
+        "ledger": 66100008
+      }
     },
     {
       "name": "set_concentrated_pool_hash",
       "signature": "set_concentrated_pool_hash(admin: Address, new_hash: BytesN<32>)",
       "category": "set_deploy_code",
       "meaning": "changes code for contracts it deploys",
-      "who": "not known: listed by name and signature"
+      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100008)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "error": null,
+        "ledger": 66100008
+      }
     },
     {
       "name": "configure_init_pool_payment",
       "signature": "configure_init_pool_payment(admin: Address, token: Address, standard_pool_amount: u128, stable_pool_amount: u128, concentrated_pool_amount: u128, to: Address)",
       "category": "set_parameters",
       "meaning": "changes settings",
-      "who": "not known: listed by name and signature"
+      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100008)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "error": null,
+        "ledger": 66100008
+      }
     },
     {
       "name": "pool_gauge_set_reward_thresholds",
       "signature": "pool_gauge_set_reward_thresholds(admin: Address, min_reward_equivalent_day: u128, min_duration_seconds: u64)",
       "category": "set_parameters",
       "meaning": "changes settings",
-      "who": "not known: listed by name and signature"
+      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66100008)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "error": null,
+        "ledger": 66100008
+      }
     }
   ],
   "asset_powers": [
@@ -458,10 +632,15 @@
     {
       "claim": "CAP-77 frozen keys (config setting 17), last changed at ledger 65273932",
       "source": "getLedgerEntries config settings 17 and 19 via https://rpc.lightsail.network"
+    },
+    {
+      "claim": "callers of admin functions checked with simulateTransaction against ledger 66100008; nothing was signed or submitted",
+      "source": "simulateTransaction via https://rpc.lightsail.network"
     }
   ],
   "limits": [
     "Admin functions are candidates by name and signature; the spec does not say whose authorization each one checks.",
-    "Roles are storage addresses under role-like names; a role stored under an unusual name is listed as a dependency."
+    "Roles are storage addresses under role-like names; a role stored under an unusual name is listed as a dependency.",
+    "A simulation that fails (for example, nothing pending to accept) leaves that function's caller unconfirmed; arguments are current storage values or placeholders, so a call that only fails for those arguments is not proof of who may call it."
   ]
 }

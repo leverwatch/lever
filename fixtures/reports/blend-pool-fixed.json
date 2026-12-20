@@ -58,63 +58,120 @@
       "signature": "propose_admin(new_admin: Address)",
       "category": "change_control",
       "meaning": "changes who holds control",
-      "who": "the pool Admin (blend-contracts-v2 pool/src/contract.rs (require_auth per function))"
+      "who": "the pool Admin (blend-contracts-v2 pool/src/contract.rs (require_auth per function))",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAX2VVWVHU5YQY5J3NJBXKHI3FFKZN54BE6GRJCWSIKSBZTQWJJNJMPC (Admin)"
+        ],
+        "error": null,
+        "ledger": 66100008
+      }
     },
     {
       "name": "accept_admin",
       "signature": "accept_admin()",
       "category": "change_control",
       "meaning": "changes who holds control",
-      "who": "the proposed admin, after propose_admin (blend-contracts-v2 pool/src/contract.rs (require_auth per function))"
+      "who": "the proposed admin, after propose_admin (blend-contracts-v2 pool/src/contract.rs (require_auth per function))",
+      "simulation": {
+        "succeeded": false,
+        "needs_auth_from": [],
+        "error": "HostError: Error(Contract, #1200)",
+        "ledger": 66100008
+      }
     },
     {
       "name": "update_pool",
       "signature": "update_pool(backstop_take_rate: u32, max_positions: u32, min_collateral: i128)",
       "category": "set_parameters",
       "meaning": "changes settings",
-      "who": "the pool Admin (blend-contracts-v2 pool/src/contract.rs (require_auth per function))"
+      "who": "the pool Admin (blend-contracts-v2 pool/src/contract.rs (require_auth per function))",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAX2VVWVHU5YQY5J3NJBXKHI3FFKZN54BE6GRJCWSIKSBZTQWJJNJMPC (Admin)"
+        ],
+        "error": null,
+        "ledger": 66100008
+      }
     },
     {
       "name": "queue_set_reserve",
       "signature": "queue_set_reserve(asset: Address, metadata: ReserveConfig)",
       "category": "set_parameters",
       "meaning": "changes settings",
-      "who": "the pool Admin (blend-contracts-v2 pool/src/contract.rs (require_auth per function))"
+      "who": "the pool Admin (blend-contracts-v2 pool/src/contract.rs (require_auth per function))",
+      "simulation": null
     },
     {
       "name": "cancel_set_reserve",
       "signature": "cancel_set_reserve(asset: Address)",
       "category": "set_parameters",
       "meaning": "changes settings",
-      "who": "the pool Admin (blend-contracts-v2 pool/src/contract.rs (require_auth per function))"
+      "who": "the pool Admin (blend-contracts-v2 pool/src/contract.rs (require_auth per function))",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAX2VVWVHU5YQY5J3NJBXKHI3FFKZN54BE6GRJCWSIKSBZTQWJJNJMPC (Admin)"
+        ],
+        "error": null,
+        "ledger": 66100008
+      }
     },
     {
       "name": "set_reserve",
       "signature": "set_reserve(asset: Address)",
       "category": "set_parameters",
       "meaning": "changes settings",
-      "who": "anyone, once a change the Admin queued is unlocked (7 days) (blend-contracts-v2 pool/src/contract.rs (require_auth per function))"
+      "who": "anyone, once a change the Admin queued is unlocked (7 days) (blend-contracts-v2 pool/src/contract.rs (require_auth per function))",
+      "simulation": {
+        "succeeded": false,
+        "needs_auth_from": [],
+        "error": "HostError: Error(WasmVm, InvalidAction)",
+        "ledger": 66100008
+      }
     },
     {
       "name": "update_status",
       "signature": "update_status()",
       "category": "set_parameters",
       "meaning": "changes settings",
-      "who": "anyone: it sets the status from the backstop's health (blend-contracts-v2 pool/src/contract.rs (require_auth per function))"
+      "who": "anyone: it sets the status from the backstop's health (blend-contracts-v2 pool/src/contract.rs (require_auth per function))",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [],
+        "error": null,
+        "ledger": 66100009
+      }
     },
     {
       "name": "set_status",
       "signature": "set_status(pool_status: u32)",
       "category": "pause",
       "meaning": "pauses or restricts use",
-      "who": "the pool Admin (blend-contracts-v2 pool/src/contract.rs (require_auth per function))"
+      "who": "the pool Admin (blend-contracts-v2 pool/src/contract.rs (require_auth per function))",
+      "simulation": {
+        "succeeded": false,
+        "needs_auth_from": [],
+        "error": "HostError: Error(Contract, #1204)",
+        "ledger": 66100009
+      }
     },
     {
       "name": "set_emissions_config",
       "signature": "set_emissions_config(res_emission_metadata: Vec<ReserveEmissionMetadata>)",
       "category": "set_parameters",
       "meaning": "changes settings",
-      "who": "the pool Admin (blend-contracts-v2 pool/src/contract.rs (require_auth per function))"
+      "who": "the pool Admin (blend-contracts-v2 pool/src/contract.rs (require_auth per function))",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAX2VVWVHU5YQY5J3NJBXKHI3FFKZN54BE6GRJCWSIKSBZTQWJJNJMPC (Admin)"
+        ],
+        "error": null,
+        "ledger": 66100009
+      }
     }
   ],
   "asset_powers": [
@@ -242,7 +299,7 @@
         "truncated": false
       },
       "balance": {
-        "amount": "109657469607197",
+        "amount": "109556080299253",
         "authorized": true,
         "clawback": false
       },
@@ -377,10 +434,15 @@
     {
       "claim": "CAP-77 frozen keys (config setting 17), last changed at ledger 65273932",
       "source": "getLedgerEntries config settings 17 and 19 via https://rpc.lightsail.network"
+    },
+    {
+      "claim": "callers of admin functions checked with simulateTransaction against ledger 66100009; nothing was signed or submitted",
+      "source": "simulateTransaction via https://rpc.lightsail.network"
     }
   ],
   "limits": [
     "Admin functions are candidates by name and signature; the spec does not say whose authorization each one checks.",
-    "Roles are storage addresses under role-like names; a role stored under an unusual name is listed as a dependency."
+    "Roles are storage addresses under role-like names; a role stored under an unusual name is listed as a dependency.",
+    "A simulation that fails (for example, nothing pending to accept) leaves that function's caller unconfirmed; arguments are current storage values or placeholders, so a call that only fails for those arguments is not proof of who may call it."
   ]
 }

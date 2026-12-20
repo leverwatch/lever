@@ -60,7 +60,7 @@ fn sym(s: &str) -> ScVal {
     ScVal::Symbol(ScSymbol(s.try_into().expect("short symbol")))
 }
 
-fn sc_address(a: &Address) -> Result<ScAddress, Error> {
+pub(crate) fn sc_address(a: &Address) -> Result<ScAddress, Error> {
     match a {
         Address::Contract(c) => Ok(ScAddress::Contract(keys::contract_id(c)?)),
         Address::Account(g) => {

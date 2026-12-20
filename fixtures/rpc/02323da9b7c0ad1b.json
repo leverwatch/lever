@@ -1,0 +1,24 @@
+{
+  "body": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "method": "simulateTransaction",
+    "params": {
+      "transaction": "AAAAAgAAAAAvqtbVPTuIY6nbUhuo6NlKrLe8CTxopFaSFSDmcLJS1AAAAGQAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAYAAAAAAAAAAFgM7QlDnBOMU+wZJc9GF25IsrgvScrpb/xmqxXDxKsLwAAAAtyZW1vdmVfcG9vbAAAAAADAAAAEgAAAAAAAAAAK9KFih6yXl9MNYbYYo/6ir+yLPHyHHzqgsPAxPIQr9QAAAAQAAAAAQAAAAAAAAANAAAAILNp+zGup41LrnZ4QFsbRv5jSeobmZfPZD+yP/5yhlRCAAAAAAAAAAAAAAAA"
+    }
+  },
+  "method": "POST",
+  "response": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "error": "HostError: Error(WasmVm, InvalidAction)",
+      "events": [
+        "AAAAAAAAAAAAAAAAAAAAAgAAAAAAAAADAAAADwAAAAdmbl9jYWxsAAAAAA0AAAAgYDO0JQ5wTjFPsGSXPRhduSLK4L0nK6W/8ZqsVw8SrC8AAAAPAAAAC3JlbW92ZV9wb29sAAAAABAAAAABAAAAAwAAABIAAAAAAAAAACvShYoesl5fTDWG2GKP+oq/sizx8hx86oLDwMTyEK/UAAAAEAAAAAEAAAAAAAAADQAAACCzafsxrqeNS652eEBbG0b+Y0nqG5mXz2Q/sj/+coZUQg==",
+        "AAAAAAAAAAAAAAABYDO0JQ5wTjFPsGSXPRhduSLK4L0nK6W/8ZqsVw8SrC8AAAACAAAAAAAAAAIAAAAPAAAABWVycm9yAAAAAAAAAgAAAAEAAAAGAAAAEAAAAAEAAAACAAAADgAAACdWTSBjYWxsIHRyYXBwZWQ6IFVucmVhY2hhYmxlQ29kZVJlYWNoZWQAAAAADwAAAAtyZW1vdmVfcG9vbAA="
+      ],
+      "latestLedger": 66100005
+    }
+  },
+  "url": "https://rpc.lightsail.network"
+}
