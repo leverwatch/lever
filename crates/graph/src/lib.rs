@@ -2,10 +2,12 @@
 
 pub mod account;
 mod address;
+pub mod holder;
 pub mod instance;
 
 pub use account::{AccountControl, Control};
 pub use address::Address;
+pub use holder::{CodeSource, ContractKind, Holder, Resolver};
 pub use instance::{fetch_instance, Executable, Instance, Leaf, LeafValue};
 
 #[derive(Debug, thiserror::Error)]

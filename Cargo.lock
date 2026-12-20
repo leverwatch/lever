@@ -466,9 +466,11 @@ name = "lever-graph"
 version = "0.1.0"
 dependencies = [
  "lever-rpc",
+ "lever-wasm",
  "stellar-strkey",
  "stellar-xdr",
  "thiserror",
+ "wat",
 ]
 
 [[package]]
