@@ -8,11 +8,11 @@ repository.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+stellar-xdr.workspace = true
 thiserror.workspace = true
 wasmparser.workspace = true
 
 [dev-dependencies]
 lever-rpc = { path = "../rpc" }
 sha2.workspace = true
-stellar-xdr.workspace = true
 wat = "1"

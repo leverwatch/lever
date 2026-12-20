@@ -1,0 +1,13 @@
+__constructor
+admin
+create_defindex_vault
+create_defindex_vault_deposit
+defindex_fee
+defindex_receiver
+get_vault_by_index
+set_defindex_fee
+set_defindex_receiver
+set_new_admin
+set_vault_wasm_hash
+total_vaults
+vault_wasm_hash

@@ -6,8 +6,12 @@
 //! call into it can replace that executable.
 
 mod host;
+pub mod privilege;
+pub mod spec;
 
 pub use host::{HostFn, Power, HOST_FNS};
+pub use privilege::Category;
+pub use spec::Function;
 
 use wasmparser::{Parser, Payload, TypeRef};
 
@@ -15,6 +19,8 @@ use wasmparser::{Parser, Payload, TypeRef};
 pub enum Error {
     #[error("not a valid wasm module: {0}")]
     Parse(String),
+    #[error("unreadable contract spec: {0}")]
+    Spec(String),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -33,6 +39,8 @@ pub struct WasmFacts {
     pub exports: Vec<String>,
     /// Names of custom sections, e.g. contractspecv0, contractmetav0.
     pub custom_sections: Vec<String>,
+    /// Raw contractspecv0 bytes, if the contract ships a spec.
+    pub spec: Option<Vec<u8>>,
 }
 
 impl WasmFacts {
@@ -48,6 +56,24 @@ impl WasmFacts {
     pub fn custom_section(&self, name: &str) -> bool {
         self.custom_sections.iter().any(|s| s == name)
     }
+
+    /// Functions the spec declares. Empty when there is no spec.
+    pub fn functions(&self) -> Result<Vec<Function>, Error> {
+        match &self.spec {
+            Some(bytes) => spec::functions(bytes),
+            None => Ok(Vec::new()),
+        }
+    }
+
+    /// Declared functions that look like admin actions, with their category.
+    pub fn privileged(&self) -> Result<Vec<(Function, Category)>, Error> {
+        let replace = self.can_replace_own_code();
+        Ok(self
+            .functions()?
+            .into_iter()
+            .filter_map(|f| privilege::classify(&f, replace).map(|c| (f, c)))
+            .collect())
+    }
 }
 
 pub fn analyze(wasm: &[u8]) -> Result<WasmFacts, Error> {
@@ -56,6 +82,7 @@ pub fn analyze(wasm: &[u8]) -> Result<WasmFacts, Error> {
         host_fns: Vec::new(),
         exports: Vec::new(),
         custom_sections: Vec::new(),
+        spec: None,
     };
     for payload in Parser::new(0).parse_all(wasm) {
         match payload.map_err(|e| Error::Parse(e.to_string()))? {
@@ -83,6 +110,13 @@ pub fn analyze(wasm: &[u8]) -> Result<WasmFacts, Error> {
                 }
             }
             Payload::CustomSection(section) => {
+                // a module may carry several spec sections; they concatenate
+                if section.name() == "contractspecv0" {
+                    facts
+                        .spec
+                        .get_or_insert_with(Vec::new)
+                        .extend_from_slice(section.data());
+                }
                 facts.custom_sections.push(section.name().to_string());
             }
             _ => {}

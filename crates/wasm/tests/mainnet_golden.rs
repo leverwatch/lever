@@ -112,3 +112,87 @@ fn mainnet_contracts_match_independent_parse() {
         assert!(f.custom_section("contractspecv0"), "{} has a spec", e.label);
     }
 }
+
+const LABELS: &[&str] = &[
+    "aquarius-router",
+    "blend-backstop-v2.1",
+    "blend-comet-v1.1",
+    "blend-emitter",
+    "blend-pool-factory-v2.1",
+    "blend-pool-fixed",
+    "defindex-factory",
+    "defindex-strategy-blend-usdc-fixed",
+    "soroswap-aggregator-v3",
+    "soroswap-factory",
+    "soroswap-router",
+];
+
+fn cached(label: &str) -> lever_wasm::WasmFacts {
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../fixtures/wasm/cache");
+    let bytes = std::fs::read(format!("{dir}/{label}.wasm"))
+        .unwrap_or_else(|err| panic!("{label}: {err} (run the record_wasm example)"));
+    analyze(&bytes).unwrap()
+}
+
+#[test]
+#[ignore = "needs fixtures/wasm/cache: cargo run -p lever-wasm --example record_wasm"]
+fn spec_function_names_match_stellar_cli() {
+    // fixtures/wasm/interface/*.txt: `stellar contract info interface` (CLI 30.0.1), names only
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../fixtures/wasm/interface");
+    for label in LABELS {
+        let expected: Vec<String> = std::fs::read_to_string(format!("{dir}/{label}.txt"))
+            .unwrap()
+            .lines()
+            .map(str::to_string)
+            .collect();
+        let mut got: Vec<String> = cached(label)
+            .functions()
+            .unwrap()
+            .into_iter()
+            .map(|f| f.name)
+            .collect();
+        got.sort();
+        assert_eq!(got, expected, "{label}");
+    }
+}
+
+#[test]
+#[ignore = "needs fixtures/wasm/cache: cargo run -p lever-wasm --example record_wasm"]
+fn aggregator_candidate_admin_functions() {
+    use lever_wasm::Category::*;
+    let mut got: Vec<(String, lever_wasm::Category)> = cached("soroswap-aggregator-v3")
+        .privileged()
+        .unwrap()
+        .into_iter()
+        .map(|(f, c)| (f.name, c))
+        .collect();
+    got.sort();
+    let want = [
+        ("accept_admin", ChangeControl),
+        ("pause", Pause),
+        ("set_fees", SetParameters),
+        ("set_routers", SetParameters),
+        ("set_treasury", SetParameters),
+        ("sweep", MoveFunds),
+        ("transfer_admin", ChangeControl),
+        ("unpause", Pause),
+        ("upgrade", ReplaceCode),
+    ];
+    let want: Vec<(String, lever_wasm::Category)> =
+        want.iter().map(|(n, c)| (n.to_string(), *c)).collect();
+    assert_eq!(got, want);
+}
+
+#[test]
+#[ignore = "needs fixtures/wasm/cache: cargo run -p lever-wasm --example record_wasm"]
+fn upgrade_named_functions_only_replace_code_where_the_wasm_can() {
+    for label in LABELS {
+        let f = cached(label);
+        let replaces = f
+            .privileged()
+            .unwrap()
+            .iter()
+            .any(|(_, c)| *c == lever_wasm::Category::ReplaceCode);
+        assert!(!replaces || f.can_replace_own_code(), "{label}");
+    }
+}
