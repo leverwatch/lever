@@ -1,0 +1,6 @@
+target
+.git
+fixtures/wasm/cache
+public
+watch-out
+watch-state.json

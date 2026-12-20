@@ -16,3 +16,4 @@ clap.workspace = true
 lever-graph = { path = "../graph" }
 lever-rpc = { path = "../rpc" }
 serde_json.workspace = true
+sha2.workspace = true

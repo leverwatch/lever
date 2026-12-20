@@ -72,6 +72,15 @@ enum Command {
         #[command(flatten)]
         net: Net,
     },
+    /// Download the mainnet Wasm listed in SOURCES.tsv by hash, refusing any whose SHA-256 differs.
+    FetchWasm {
+        #[arg(long, default_value = "fixtures/wasm/SOURCES.tsv")]
+        sources: PathBuf,
+        #[arg(long, default_value = "fixtures/wasm/cache")]
+        out: PathBuf,
+        #[arg(long, default_value = MAINNET_RPC)]
+        rpc: String,
+    },
     /// Write a report for every contract in protocols.json under a new versioned folder.
     Publish {
         #[arg(long, default_value = "protocols.json")]
@@ -407,6 +416,36 @@ fn run(cli: Cli) -> Res<ExitCode> {
             for a in &alerts {
                 println!("  {} {:?}: {}", a.contract, a.kind, a.detail);
             }
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::FetchWasm { sources, out, rpc } => {
+            use sha2::{Digest, Sha256};
+            let hex = |b: &[u8]| b.iter().map(|x| format!("{x:02x}")).collect::<String>();
+            let rpc = Rpc::new(rpc, Box::new(HttpTransport::new()) as Box<dyn Transport>);
+            let live = RpcCode(&rpc);
+            std::fs::create_dir_all(&out)?;
+            let (mut fetched, mut kept) = (0, 0);
+            for line in std::fs::read_to_string(&sources)?.lines().skip(1) {
+                let cols: Vec<&str> = line.split('\t').collect();
+                let [label, _contract, hash, ..] = cols.as_slice() else {
+                    continue;
+                };
+                let path = out.join(format!("{label}.wasm"));
+                if std::fs::read(&path).is_ok_and(|b| hex(&Sha256::digest(&b)) == *hash) {
+                    kept += 1;
+                    continue;
+                }
+                let code = live.wasm(hash)?;
+                let got = hex(&Sha256::digest(&code));
+                if got != *hash {
+                    return Err(
+                        format!("{label}: SHA-256 {got} does not match {hash}; not saved").into(),
+                    );
+                }
+                std::fs::write(&path, &code)?;
+                fetched += 1;
+            }
+            println!("{fetched} fetched, {kept} already present, all checked by SHA-256");
             Ok(ExitCode::SUCCESS)
         }
         Command::Publish {
