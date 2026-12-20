@@ -1,0 +1,18 @@
+[package]
+name = "lever-wasm"
+description = "Reads what a Soroban contract's wasm can do: host functions it imports, functions it exports, metadata it carries"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+thiserror.workspace = true
+wasmparser.workspace = true
+
+[dev-dependencies]
+lever-rpc = { path = "../rpc" }
+sha2.workspace = true
+stellar-xdr.workspace = true
+wat = "1"

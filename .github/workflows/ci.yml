@@ -20,3 +20,5 @@ jobs:
       - run: cargo fmt --all -- --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
+      - run: cargo run --locked -p lever-wasm --example record_wasm
+      - run: cargo test --workspace --locked -- --ignored

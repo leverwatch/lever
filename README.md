@@ -2,7 +2,9 @@
 
 Who can change, pause or drain a Stellar DeFi protocol, read from the chain instead of taken on faith.
 
-Work in progress. So far: the CLI skeleton and the RPC and Horizon read layer (`crates/rpc`), tested offline against mainnet responses recorded on 20 Dec 2026 (`fixtures/rpc`).
+Work in progress. So far: the CLI skeleton, the RPC and Horizon read layer (`crates/rpc`), tested offline against mainnet responses recorded on 20 Dec 2026 (`fixtures/rpc`), and the Wasm reader (`crates/wasm`) that tells from a contract's imports whether it can replace its own code.
+
+Mainnet Wasm used by the golden tests is not stored here (it belongs to its authors). `fixtures/wasm/SOURCES.tsv` lists each contract and Wasm SHA-256; `cargo run -p lever-wasm --example record_wasm` fetches them by hash, then `cargo test -- --ignored` runs those tests.
 
 ## Build
 
