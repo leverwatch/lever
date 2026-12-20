@@ -12,6 +12,8 @@ Protocol adapters add what code alone cannot show, each with where it was checke
 
 A protocol can publish a powers manifest: the machine-readable form of the privileged roles and upgrade paths SDF's DeFi security standards ask protocols to disclose. `lever_graph::manifest::check` gives each claim a verdict (matches, differs, cannot check) and lists powers seen on chain that the manifest does not mention. `manifests/examples` has four manifests drafted from Blend, Soroswap, DeFindex and Aquarius public docs, each claim with its quote and URL; none was written or approved by those protocols.
 
+`lever_graph::watch` watches contracts two ways: `executable_update` system events (emitted whenever a contract replaces its code; RPC keeps about 7 days of them) and a snapshot diff of each contract's code, role addresses and switches, which also catches changes made while nothing was watching. Alerts come out as JSON and as an Atom feed. A contract that cannot be read keeps its last snapshot and raises an "unreadable" alert instead of being forgotten.
+
 Mainnet Wasm used by the golden tests is not stored here (it belongs to its authors). `fixtures/wasm/SOURCES.tsv` lists each contract and Wasm SHA-256; `cargo run -p lever-wasm --example record_wasm` fetches them by hash, then `cargo test -- --ignored` runs those tests.
 
 ## Build

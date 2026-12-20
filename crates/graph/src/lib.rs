@@ -10,6 +10,7 @@ pub mod holder;
 pub mod instance;
 pub mod manifest;
 pub mod report;
+pub mod watch;
 
 pub use account::{AccountControl, Control};
 pub use address::Address;

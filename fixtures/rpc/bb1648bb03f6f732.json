@@ -1,0 +1,52 @@
+{
+  "body": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "method": "getEvents",
+    "params": {
+      "filters": [
+        {
+          "contractIds": [
+            "CCQWCWPQGLMNYENWCM7OC2XPVY4QOCAPBB46M44O6K57HIDOVFT4X6AW"
+          ],
+          "type": "system"
+        }
+      ],
+      "pagination": {
+        "limit": 100
+      },
+      "startLedger": 6352200
+    }
+  },
+  "method": "POST",
+  "response": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "cursor": "0027289109802254335-4294967295",
+      "events": [
+        {
+          "contractId": "CCQWCWPQGLMNYENWCM7OC2XPVY4QOCAPBB46M44O6K57HIDOVFT4X6AW",
+          "id": "0027282882099716096-0000000000",
+          "ledger": 6352291,
+          "ledgerClosedAt": "2026-12-20T16:45:11Z",
+          "operationIndex": 0,
+          "topic": [
+            "AAAADwAAABFleGVjdXRhYmxlX3VwZGF0ZQAAAA==",
+            "AAAAEAAAAAEAAAACAAAADwAAAARXYXNtAAAADQAAACD+6/pfsXEtocdDcdgSgzpV2E/OjSaXd77nYVZNc8wV/A==",
+            "AAAAEAAAAAEAAAACAAAADwAAAARXYXNtAAAADQAAACAM5Q++gszCHE4tfj8NYXCdiuAeRxnAQXs2vU87RseppA=="
+          ],
+          "transactionIndex": 10,
+          "txHash": "8ce881112b7af42fd3c5d448022ad74a68237746f8d4aa09f656fa8a51ae9e2b",
+          "type": "system",
+          "value": "AAAAEAAAAAEAAAAA"
+        }
+      ],
+      "latestLedger": 6353740,
+      "latestLedgerCloseTime": "1797792356",
+      "oldestLedger": 6232781,
+      "oldestLedgerCloseTime": "1797187557"
+    }
+  },
+  "url": "https://soroban-testnet.stellar.org"
+}

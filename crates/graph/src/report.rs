@@ -175,7 +175,7 @@ const ROLE_WORDS: &[&str] = &[
     "signer",
     "role",
 ];
-const SWITCH_WORDS: &[&str] = &[
+pub(crate) const SWITCH_WORDS: &[&str] = &[
     "pause",
     "emergency",
     "frozen",
@@ -185,14 +185,14 @@ const SWITCH_WORDS: &[&str] = &[
     "enabled",
 ];
 
-fn last_segment(path: &str) -> String {
+pub(crate) fn last_segment(path: &str) -> String {
     path.rsplit(['.', '['])
         .next()
         .unwrap_or(path)
         .to_ascii_lowercase()
 }
 
-fn is_role(path: &str) -> bool {
+pub(crate) fn is_role(path: &str) -> bool {
     let p = path.to_ascii_lowercase();
     ROLE_WORDS.iter().any(|w| p.contains(w))
 }

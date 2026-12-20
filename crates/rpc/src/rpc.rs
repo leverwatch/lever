@@ -201,3 +201,70 @@ impl<T: Transport> Rpc<T> {
         })
     }
 }
+
+/// One event from getEvents. Topics and value stay base64 XDR for the caller to decode.
+#[derive(Debug, Clone, Deserialize)]
+pub struct Event {
+    #[serde(rename = "type")]
+    pub kind: String,
+    pub ledger: u32,
+    #[serde(rename = "contractId", default)]
+    pub contract: String,
+    #[serde(rename = "txHash", default)]
+    pub tx_hash: String,
+    #[serde(rename = "topic", default)]
+    pub topics: Vec<String>,
+    #[serde(default)]
+    pub value: String,
+    pub id: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct EventPage {
+    pub events: Vec<Event>,
+    pub cursor: Option<String>,
+    pub latest_ledger: u32,
+    /// Oldest ledger this RPC still holds events for.
+    pub oldest_ledger: Option<u32>,
+}
+
+impl<T: Transport> Rpc<T> {
+    /// System events (contract code replacements) for up to 25 contracts,
+    /// starting at `start_ledger`, or after `cursor` to continue a page.
+    pub fn system_events(
+        &self,
+        contracts: &[String],
+        start_ledger: Option<u32>,
+        cursor: Option<&str>,
+        limit: u32,
+    ) -> Result<EventPage, Error> {
+        // the RPC accepts at most 5 filters of at most 5 contract IDs each
+        let filters: Vec<Value> = contracts
+            .chunks(5)
+            .take(5)
+            .map(|c| json!({ "type": "system", "contractIds": c }))
+            .collect();
+        let mut params = json!({ "filters": filters, "pagination": { "limit": limit } });
+        match cursor {
+            Some(c) => params["pagination"]["cursor"] = json!(c),
+            None => params["startLedger"] = json!(start_ledger.unwrap_or(0)),
+        }
+        let r = self.call("getEvents", params)?;
+        let events: Vec<Event> =
+            serde_json::from_value(r.get("events").cloned().unwrap_or(json!([]))).map_err(|e| {
+                Error::Json {
+                    url: self.url.clone(),
+                    message: e.to_string(),
+                }
+            })?;
+        Ok(EventPage {
+            events,
+            cursor: r.get("cursor").and_then(Value::as_str).map(str::to_string),
+            latest_ledger: r.get("latestLedger").and_then(Value::as_u64).unwrap_or(0) as u32,
+            oldest_ledger: r
+                .get("oldestLedger")
+                .and_then(Value::as_u64)
+                .map(|l| l as u32),
+        })
+    }
+}
