@@ -1,0 +1,102 @@
+{
+  "body": null,
+  "method": "GET",
+  "response": {
+    "_links": {
+      "data": {
+        "href": "https://horizon.stellar.org/accounts/GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER/data/{key}",
+        "templated": true
+      },
+      "effects": {
+        "href": "https://horizon.stellar.org/accounts/GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER/effects{?cursor,limit,order}",
+        "templated": true
+      },
+      "offers": {
+        "href": "https://horizon.stellar.org/accounts/GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER/offers{?cursor,limit,order}",
+        "templated": true
+      },
+      "operations": {
+        "href": "https://horizon.stellar.org/accounts/GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER/operations{?cursor,limit,order}",
+        "templated": true
+      },
+      "payments": {
+        "href": "https://horizon.stellar.org/accounts/GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER/payments{?cursor,limit,order}",
+        "templated": true
+      },
+      "self": {
+        "href": "https://horizon.stellar.org/accounts/GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER"
+      },
+      "trades": {
+        "href": "https://horizon.stellar.org/accounts/GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER/trades{?cursor,limit,order}",
+        "templated": true
+      },
+      "transactions": {
+        "href": "https://horizon.stellar.org/accounts/GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER/transactions{?cursor,limit,order}",
+        "templated": true
+      }
+    },
+    "account_id": "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER",
+    "balances": [
+      {
+        "asset_code": "BLND",
+        "asset_issuer": "GDJEHTBE6ZHUXSWFI642DCGLUOECLHPF3KSXHPXTSTJ7E3JF6MQ5EZYY",
+        "asset_type": "credit_alphanum4",
+        "balance": "105.9379433",
+        "buying_liabilities": "0.0000000",
+        "is_authorized": true,
+        "is_authorized_to_maintain_liabilities": true,
+        "last_modified_ledger": 64426360,
+        "limit": "922337203685.4775807",
+        "selling_liabilities": "0.0000000"
+      },
+      {
+        "asset_code": "USDC",
+        "asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+        "asset_type": "credit_alphanum4",
+        "balance": "39.7583024",
+        "buying_liabilities": "0.0000000",
+        "is_authorized": true,
+        "is_authorized_to_maintain_liabilities": true,
+        "last_modified_ledger": 66060409,
+        "limit": "922337203685.4775807",
+        "selling_liabilities": "0.0000000"
+      },
+      {
+        "asset_type": "native",
+        "balance": "107.5533537",
+        "buying_liabilities": "0.0000000",
+        "selling_liabilities": "0.0000000"
+      }
+    ],
+    "data": {},
+    "flags": {
+      "auth_clawback_enabled": false,
+      "auth_immutable": false,
+      "auth_required": false,
+      "auth_revocable": false
+    },
+    "id": "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER",
+    "last_modified_ledger": 66060409,
+    "last_modified_time": "2026-12-18T11:29:53Z",
+    "num_sponsored": 0,
+    "num_sponsoring": 0,
+    "paging_token": "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER",
+    "sequence": "276511987381305951",
+    "sequence_ledger": 66060409,
+    "sequence_time": "1797593393",
+    "signers": [
+      {
+        "key": "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER",
+        "type": "ed25519_public_key",
+        "weight": 1
+      }
+    ],
+    "subentry_count": 2,
+    "thresholds": {
+      "high_threshold": 0,
+      "low_threshold": 0,
+      "med_threshold": 0
+    }
+  },
+  "url": "https://horizon.stellar.org/accounts/GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER"
+}

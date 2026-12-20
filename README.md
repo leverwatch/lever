@@ -2,7 +2,7 @@
 
 Who can change, pause or drain a Stellar DeFi protocol, read from the chain instead of taken on faith.
 
-Work in progress. Nothing below the CLI skeleton exists yet.
+Work in progress. So far: the CLI skeleton and the RPC and Horizon read layer (`crates/rpc`), tested offline against mainnet responses recorded on 20 Dec 2026 (`fixtures/rpc`).
 
 ## Build
 

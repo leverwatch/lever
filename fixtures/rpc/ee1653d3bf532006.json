@@ -1,0 +1,196 @@
+{
+  "body": null,
+  "method": "GET",
+  "response": {
+    "_links": {
+      "data": {
+        "href": "https://horizon.stellar.org/accounts/GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS/data/{key}",
+        "templated": true
+      },
+      "effects": {
+        "href": "https://horizon.stellar.org/accounts/GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS/effects{?cursor,limit,order}",
+        "templated": true
+      },
+      "offers": {
+        "href": "https://horizon.stellar.org/accounts/GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS/offers{?cursor,limit,order}",
+        "templated": true
+      },
+      "operations": {
+        "href": "https://horizon.stellar.org/accounts/GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS/operations{?cursor,limit,order}",
+        "templated": true
+      },
+      "payments": {
+        "href": "https://horizon.stellar.org/accounts/GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS/payments{?cursor,limit,order}",
+        "templated": true
+      },
+      "self": {
+        "href": "https://horizon.stellar.org/accounts/GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS"
+      },
+      "trades": {
+        "href": "https://horizon.stellar.org/accounts/GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS/trades{?cursor,limit,order}",
+        "templated": true
+      },
+      "transactions": {
+        "href": "https://horizon.stellar.org/accounts/GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS/transactions{?cursor,limit,order}",
+        "templated": true
+      }
+    },
+    "account_id": "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS",
+    "balances": [
+      {
+        "asset_code": "aeUSDC",
+        "asset_issuer": "GALLBRBQHAPW5FOVXXHYWR6J4ZDAQ35BMSNADYGBW25VOUHUYRZM4XIL",
+        "asset_type": "credit_alphanum12",
+        "balance": "0.5143441",
+        "buying_liabilities": "0.0000000",
+        "is_authorized": true,
+        "is_authorized_to_maintain_liabilities": true,
+        "last_modified_ledger": 52728310,
+        "limit": "922337203685.4775807",
+        "selling_liabilities": "0.0000000"
+      },
+      {
+        "asset_code": "AFR",
+        "asset_issuer": "GBX6YI45VU7WNAAKA3RBFDR3I3UKNFHTJPQ5F6KOOKSGYIAM4TRQN54W",
+        "asset_type": "credit_alphanum4",
+        "balance": "670.2074864",
+        "buying_liabilities": "0.0000000",
+        "is_authorized": true,
+        "is_authorized_to_maintain_liabilities": true,
+        "last_modified_ledger": 52728291,
+        "limit": "922337203685.4775807",
+        "selling_liabilities": "0.0000000"
+      },
+      {
+        "asset_code": "apUSDC",
+        "asset_issuer": "GALLBRBQHAPW5FOVXXHYWR6J4ZDAQ35BMSNADYGBW25VOUHUYRZM4XIL",
+        "asset_type": "credit_alphanum12",
+        "balance": "0.5142290",
+        "buying_liabilities": "0.0000000",
+        "is_authorized": true,
+        "is_authorized_to_maintain_liabilities": true,
+        "last_modified_ledger": 52728310,
+        "limit": "922337203685.4775807",
+        "selling_liabilities": "0.0000000"
+      },
+      {
+        "asset_code": "AQUA",
+        "asset_issuer": "GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA",
+        "asset_type": "credit_alphanum4",
+        "balance": "130.3771892",
+        "buying_liabilities": "0.0000000",
+        "is_authorized": true,
+        "is_authorized_to_maintain_liabilities": true,
+        "last_modified_ledger": 52728699,
+        "limit": "922337203685.4775807",
+        "selling_liabilities": "0.0000000"
+      },
+      {
+        "asset_code": "asUSDC",
+        "asset_issuer": "GALLBRBQHAPW5FOVXXHYWR6J4ZDAQ35BMSNADYGBW25VOUHUYRZM4XIL",
+        "asset_type": "credit_alphanum12",
+        "balance": "0.5112673",
+        "buying_liabilities": "0.0000000",
+        "is_authorized": true,
+        "is_authorized_to_maintain_liabilities": true,
+        "last_modified_ledger": 52699294,
+        "limit": "922337203685.4775807",
+        "selling_liabilities": "0.0000000"
+      },
+      {
+        "asset_code": "Q",
+        "asset_issuer": "GCJHKZF7XZSGSUEALQFX7BDTH5QPN5RFNEYNBZYIRY2KI3ZC7UOECWQG",
+        "asset_type": "credit_alphanum4",
+        "balance": "984909.9820745",
+        "buying_liabilities": "0.0000000",
+        "is_authorized": true,
+        "is_authorized_to_maintain_liabilities": true,
+        "last_modified_ledger": 51288896,
+        "limit": "922337203685.4775807",
+        "selling_liabilities": "0.0000000"
+      },
+      {
+        "asset_code": "USDC",
+        "asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+        "asset_type": "credit_alphanum4",
+        "balance": "3.2061820",
+        "buying_liabilities": "0.0000000",
+        "is_authorized": true,
+        "is_authorized_to_maintain_liabilities": true,
+        "last_modified_ledger": 52728310,
+        "limit": "922337203685.4775807",
+        "selling_liabilities": "0.0000000"
+      },
+      {
+        "asset_code": "yUSDC",
+        "asset_issuer": "GDGTVWSM4MGS4T7Z6W4RPWOCHE2I6RDFCIFZGS3DOA63LWQTRNZNTTFF",
+        "asset_type": "credit_alphanum12",
+        "balance": "0.5898530",
+        "buying_liabilities": "0.0000000",
+        "is_authorized": true,
+        "is_authorized_to_maintain_liabilities": true,
+        "last_modified_ledger": 66094644,
+        "limit": "922337203685.4775807",
+        "selling_liabilities": "0.0000000"
+      },
+      {
+        "asset_code": "Z",
+        "asset_issuer": "GCJHKZF7XZSGSUEALQFX7BDTH5QPN5RFNEYNBZYIRY2KI3ZC7UOECWQG",
+        "asset_type": "credit_alphanum4",
+        "balance": "986077.8860913",
+        "buying_liabilities": "0.0000000",
+        "is_authorized": true,
+        "is_authorized_to_maintain_liabilities": true,
+        "last_modified_ledger": 51288896,
+        "limit": "922337203685.4775807",
+        "selling_liabilities": "0.0000000"
+      },
+      {
+        "asset_type": "native",
+        "balance": "833.3116319",
+        "buying_liabilities": "0.0000000",
+        "selling_liabilities": "0.0000000"
+      }
+    ],
+    "data": {},
+    "flags": {
+      "auth_clawback_enabled": false,
+      "auth_immutable": false,
+      "auth_required": false,
+      "auth_revocable": false
+    },
+    "id": "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS",
+    "last_modified_ledger": 66053206,
+    "last_modified_time": "2026-12-18T01:29:32Z",
+    "num_sponsored": 0,
+    "num_sponsoring": 0,
+    "paging_token": "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS",
+    "sequence": "217267809795704013",
+    "sequence_ledger": 65889203,
+    "sequence_time": "1796737260",
+    "signers": [
+      {
+        "key": "GA2YKNLNRAMQ6WXF6D2PD6FKTHFADDYFLJ5N3QGSYG752YFSCGV4I5N7",
+        "type": "ed25519_public_key",
+        "weight": 1
+      },
+      {
+        "key": "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS",
+        "type": "ed25519_public_key",
+        "weight": 1
+      },
+      {
+        "key": "GDDILLHDLKEB4A7NASCSAJ65V3XAIIEZQK5I6MAJQ3FTVYQYFQGBHXJH",
+        "type": "ed25519_public_key",
+        "weight": 1
+      }
+    ],
+    "subentry_count": 11,
+    "thresholds": {
+      "high_threshold": 2,
+      "low_threshold": 2,
+      "med_threshold": 2
+    }
+  },
+  "url": "https://horizon.stellar.org/accounts/GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS"
+}

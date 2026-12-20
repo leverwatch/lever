@@ -1,0 +1,162 @@
+use serde::Deserialize;
+use serde_json::{json, Value};
+use stellar_xdr::{LedgerEntryData, LedgerKey, Limits, ReadXdr, WriteXdr};
+
+use crate::{Error, Transport};
+
+/// Documented limit for getLedgerEntries.
+pub const MAX_KEYS_PER_REQUEST: usize = 200;
+
+#[derive(Debug, Clone)]
+pub struct Entry {
+    pub key: LedgerKey,
+    pub data: LedgerEntryData,
+    pub last_modified_ledger: u32,
+    pub live_until_ledger: Option<u32>,
+}
+
+pub struct Rpc<T> {
+    url: String,
+    transport: T,
+}
+
+#[derive(Deserialize)]
+struct RawEntry {
+    key: String,
+    xdr: String,
+    #[serde(rename = "lastModifiedLedgerSeq")]
+    last_modified: u32,
+    #[serde(rename = "liveUntilLedgerSeq")]
+    live_until: Option<u32>,
+}
+
+impl<T: Transport> Rpc<T> {
+    pub fn new(url: impl Into<String>, transport: T) -> Self {
+        Self {
+            url: url.into(),
+            transport,
+        }
+    }
+
+    pub fn url(&self) -> &str {
+        &self.url
+    }
+
+    fn call(&self, method: &str, params: Value) -> Result<Value, Error> {
+        let body = json!({ "jsonrpc": "2.0", "id": 1, "method": method, "params": params });
+        let resp = self.transport.post(&self.url, &body)?;
+        if let Some(err) = resp.get("error") {
+            return Err(Error::Rpc {
+                code: err.get("code").and_then(Value::as_i64).unwrap_or(0),
+                message: err
+                    .get("message")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .to_string(),
+            });
+        }
+        resp.get("result").cloned().ok_or_else(|| Error::Json {
+            url: self.url.clone(),
+            message: format!("{method}: response has neither result nor error"),
+        })
+    }
+
+    pub fn latest_ledger(&self) -> Result<u32, Error> {
+        let r = self.call("getLatestLedger", json!({}))?;
+        r.get("sequence")
+            .and_then(Value::as_u64)
+            .map(|s| s as u32)
+            .ok_or_else(|| Error::Json {
+                url: self.url.clone(),
+                message: "no sequence".into(),
+            })
+    }
+
+    /// Fetches entries in batches of [`MAX_KEYS_PER_REQUEST`]. Keys with no
+    /// live entry (never created, or archived) are simply absent from the result.
+    pub fn ledger_entries(&self, keys: &[LedgerKey]) -> Result<Vec<Entry>, Error> {
+        let mut out = Vec::new();
+        for chunk in keys.chunks(MAX_KEYS_PER_REQUEST) {
+            let encoded = chunk
+                .iter()
+                .map(|k| k.to_xdr_base64(Limits::none()))
+                .collect::<Result<Vec<_>, _>>()
+                .map_err(|e| Error::Xdr(e.to_string()))?;
+            let r = self.call("getLedgerEntries", json!({ "keys": encoded }))?;
+            let raw: Vec<RawEntry> = match r.get("entries") {
+                None | Some(Value::Null) => Vec::new(),
+                Some(v) => serde_json::from_value(v.clone()).map_err(|e| Error::Json {
+                    url: self.url.clone(),
+                    message: e.to_string(),
+                })?,
+            };
+            for e in raw {
+                out.push(Entry {
+                    key: LedgerKey::from_xdr_base64(&e.key, Limits::none())
+                        .map_err(|err| Error::Xdr(err.to_string()))?,
+                    data: LedgerEntryData::from_xdr_base64(&e.xdr, Limits::none())
+                        .map_err(|err| Error::Xdr(err.to_string()))?,
+                    last_modified_ledger: e.last_modified,
+                    live_until_ledger: e.live_until,
+                });
+            }
+        }
+        Ok(out)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::keys;
+    use std::cell::RefCell;
+    use stellar_xdr::ConfigSettingId;
+
+    struct Counting {
+        batches: RefCell<Vec<usize>>,
+        reply: Value,
+    }
+
+    impl Transport for Counting {
+        fn post(&self, _url: &str, body: &Value) -> Result<Value, Error> {
+            let n = body["params"]["keys"].as_array().map_or(0, Vec::len);
+            self.batches.borrow_mut().push(n);
+            Ok(self.reply.clone())
+        }
+        fn get(&self, _url: &str) -> Result<Option<Value>, Error> {
+            unreachable!()
+        }
+    }
+
+    #[test]
+    fn splits_keys_into_documented_batches() {
+        let t = Counting {
+            batches: RefCell::new(vec![]),
+            reply: json!({"result": {"entries": null}}),
+        };
+        let rpc = Rpc::new("http://rpc", &t);
+        let keys = vec![keys::config_setting(ConfigSettingId::FrozenLedgerKeys); 450];
+        assert!(rpc.ledger_entries(&keys).unwrap().is_empty());
+        assert_eq!(*t.batches.borrow(), vec![200, 200, 50]);
+    }
+
+    #[test]
+    fn no_request_for_no_keys() {
+        let t = Counting {
+            batches: RefCell::new(vec![]),
+            reply: json!({}),
+        };
+        Rpc::new("http://rpc", &t).ledger_entries(&[]).unwrap();
+        assert!(t.batches.borrow().is_empty());
+    }
+
+    #[test]
+    fn surfaces_rpc_errors() {
+        let t = Counting {
+            batches: RefCell::new(vec![]),
+            reply: json!({"error": {"code": -32602, "message": "bad keys"}}),
+        };
+        let err = Rpc::new("http://rpc", &t).latest_ledger().unwrap_err();
+        assert!(matches!(err, Error::Rpc { code: -32602, .. }), "{err}");
+    }
+}
