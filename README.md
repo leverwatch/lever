@@ -30,6 +30,14 @@ Or with Rust 1.96.0: `cargo build --release && ./demo.sh`.
 
 The demo downloads the contracts' code from mainnet by hash (each checked by SHA-256), then shows: who controls the Soroswap aggregator and a Blend lending pool, three protocols' documented claims checked against the chain, a manifest declared on chain by the admin of Lever's testnet demo protocol, and one live read of the aggregator as it is now. Steps 1 to 4 replay responses recorded on 20 and 22 Dec 2026, so they give the same answer every run; step 5 is live.
 
+## Independent validation
+
+`scripts/validate.py` re-checks every report in `fixtures/reports` without any Lever code: it fetches each contract's Wasm with the Stellar CLI and parses the import section itself, reads instance storage with `stellar contract read` and finds each role at the reported path, recomputes signer thresholds from raw Horizon responses, and compares Lever's host-function table with `env.json` from soroban-env-common 30.0.1. `--self-test` plants errors in a report and fails unless they are caught. Run on 22 Dec 2026: all 8 reports agreed and the self-test caught every planted error. It reads mainnet live, so a later mismatch can also mean the chain changed.
+
+```sh
+python3 scripts/validate.py --self-test && python3 scripts/validate.py   # needs Stellar CLI 30+ on PATH
+```
+
 ## Use
 
 ```sh
