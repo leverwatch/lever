@@ -230,6 +230,20 @@ pub fn code_events<T: Transport>(
     Ok((alerts, latest))
 }
 
+/// The retention edge moves every ledger and RPC nodes disagree by a ledger or two, so a
+/// start exactly at the oldest ledger is often refused. Stay this far inside it.
+pub const RETENTION_MARGIN: u32 = 120;
+
+/// First ledger to read events from, and the first one skipped, if the ledgers wanted have
+/// already left (or nearly left) the RPC's retention window.
+pub fn event_window(wanted: u32, oldest: u32) -> (u32, Option<u32>) {
+    if wanted >= oldest.saturating_add(RETENTION_MARGIN) {
+        (wanted, None)
+    } else {
+        (oldest.saturating_add(RETENTION_MARGIN), Some(wanted))
+    }
+}
+
 pub struct Run {
     pub alerts: Vec<Alert>,
     pub snapshot: Snapshot,
@@ -253,8 +267,7 @@ pub fn run<T: Transport>(
     } else {
         previous.last_ledger + 1
     };
-    let start = wanted.max(oldest);
-    let events_missed_from = (wanted < start).then_some(wanted);
+    let (start, events_missed_from) = event_window(wanted, oldest);
     let (mut alerts, seen) = code_events(rpc, contracts, start)?;
     let mut next = Snapshot {
         last_ledger: seen.max(latest),
@@ -323,6 +336,21 @@ pub fn atom(title: &str, feed_id: &str, updated: &str, alerts: &[Alert]) -> Stri
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn event_scans_start_inside_the_retention_edge() {
+        // well inside retention: read from where the last run stopped
+        assert_eq!(event_window(66_100_000, 66_000_000), (66_100_000, None));
+        // gone or at the very edge: start a margin inside it and record what was skipped
+        assert_eq!(
+            event_window(66_000_000, 66_016_548),
+            (66_016_668, Some(66_000_000))
+        );
+        assert_eq!(
+            event_window(66_016_548, 66_016_548),
+            (66_016_668, Some(66_016_548))
+        );
+    }
 
     #[test]
     fn cursor_points_at_its_ledger() {
