@@ -93,3 +93,51 @@ fn scan_json_and_manifest_checks() {
         "a differing claim must fail the check"
     );
 }
+
+fn lever_demo(manifest: &str) -> std::process::Output {
+    Command::new(env!("CARGO_BIN_EXE_lever"))
+        .args(["check", manifest, "--network", "testnet", "--offline"])
+        .args([
+            "--fixtures",
+            &format!("{ROOT}/fixtures/rpc"),
+            "--wasm-dir",
+            &format!("{ROOT}/fixtures/wasm/own"),
+        ])
+        .current_dir(ROOT)
+        .output()
+        .unwrap()
+}
+
+#[test]
+fn demo_manifest_is_declared_by_the_contracts_admin() {
+    // recorded on testnet on 22 Dec 2026: the demo protocol's admin declared this exact file
+    let out = lever_demo("manifests/demo-protocol.json");
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        out.status.success(),
+        "{text}{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(!text.contains("DIFFERS"), "{text}");
+    assert!(
+        text.contains("(Config.admin) at ledger 6382807; hash matches this file"),
+        "{text}"
+    );
+}
+
+#[test]
+fn edited_manifest_no_longer_matches_its_declaration() {
+    let original = std::fs::read_to_string(format!("{ROOT}/manifests/demo-protocol.json")).unwrap();
+    let edited = std::env::temp_dir().join("lever-demo-manifest-edited.json");
+    std::fs::write(
+        &edited,
+        original.replace(
+            "Lever demo protocol (testnet)",
+            "Lever demo protocol (edited)",
+        ),
+    )
+    .unwrap();
+    let out = lever_demo(edited.to_str().unwrap());
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(text.contains("does NOT match this file"), "{text}");
+}

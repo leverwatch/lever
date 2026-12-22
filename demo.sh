@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 # Lever demo: who can change, pause or drain real Stellar DeFi contracts.
-# Steps 1 to 3 replay mainnet responses recorded on 20 Dec 2026 (fixtures/rpc), so they
-# give the same answer every time. Step 4 reads mainnet live, so it shows today's state.
+# Steps 1 to 4 replay responses recorded on 20 and 22 Dec 2026 (fixtures/rpc), so they
+# give the same answer every time. Step 5 reads mainnet live, so it shows today's state.
 set -e
 LEVER="${LEVER:-lever}"
 command -v "$LEVER" >/dev/null 2>&1 || LEVER=./target/release/lever
@@ -22,6 +22,9 @@ section "3. What protocols say vs what the chain shows (manifests drafted from p
 "$LEVER" check manifests/examples/soroswap.json --offline
 "$LEVER" check manifests/examples/aquarius.json --offline
 
-section "4. Live: the aggregator right now"
+section "4. A manifest signed on chain by the contract's own admin (Lever's testnet demo protocol)"
+"$LEVER" check manifests/demo-protocol.json --network testnet --offline --wasm-dir fixtures/wasm/own
+
+section "5. Live: the aggregator right now"
 "$LEVER" scan CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4 --no-simulate \
   || echo "Live read failed (network or RPC limits); the recorded results above still stand."

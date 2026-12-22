@@ -5,6 +5,7 @@ mod adapters;
 mod address;
 pub mod assets;
 pub mod callers;
+pub mod declarations;
 pub mod freeze;
 pub mod holder;
 pub mod instance;

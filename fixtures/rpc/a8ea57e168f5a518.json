@@ -1,0 +1,30 @@
+{
+  "body": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "method": "getLedgerEntries",
+    "params": {
+      "keys": [
+        "AAAABgAAAAFHmA7Pf0yB0W5xAve1fRldXxhjKdcdfrOFjXpyWNdUwAAAABAAAAABAAAAAwAAAA8AAAAITWFuaWZlc3QAAAASAAAAAchXOIZLAV7ewz3VJZMQTezog3NH6mUYSAwy+zW34+MIAAAAEgAAAAAAAAAAiBuuXBRqvA6rDGCnwpdNhbxXwmc6LUy60hXYz807FIsAAAAB"
+      ]
+    }
+  },
+  "method": "POST",
+  "response": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "entries": [
+        {
+          "extXdr": "AAAAAA==",
+          "key": "AAAABgAAAAFHmA7Pf0yB0W5xAve1fRldXxhjKdcdfrOFjXpyWNdUwAAAABAAAAABAAAAAwAAAA8AAAAITWFuaWZlc3QAAAASAAAAAchXOIZLAV7ewz3VJZMQTezog3NH6mUYSAwy+zW34+MIAAAAEgAAAAAAAAAAiBuuXBRqvA6rDGCnwpdNhbxXwmc6LUy60hXYz807FIsAAAAB",
+          "lastModifiedLedgerSeq": 6382807,
+          "liveUntilLedgerSeq": 9493206,
+          "xdr": "AAAABgAAAAAAAAABR5gOz39MgdFucQL3tX0ZXV8YYynXHX6zhY16cljXVMAAAAAQAAAAAQAAAAMAAAAPAAAACE1hbmlmZXN0AAAAEgAAAAHIVziGSwFe3sM91SWTEE3s6INzR+plGEgMMvs1t+PjCAAAABIAAAAAAAAAAIgbrlwUarwOqwxgp8KXTYW8V8JnOi1MutIV2M/NOxSLAAAAAQAAABEAAAABAAAAAwAAAA8AAAAPZGVjbGFyZWRfbGVkZ2VyAAAAAAMAYWTXAAAADwAAAA1tYW5pZmVzdF9oYXNoAAAAAAAADQAAACDxckxuflzuOVbwMUtnSRF/KURjZJeUZ9K8jBkGWTSD+gAAAA8AAAADdXJpAAAAAA4AAABKaHR0cHM6Ly9naXRodWIuY29tL2xldmVyd2F0Y2gvbGV2ZXIvYmxvYi9tYWluL21hbmlmZXN0cy9kZW1vLXByb3RvY29sLmpzb24AAA=="
+        }
+      ],
+      "latestLedger": 6382822
+    }
+  },
+  "url": "https://soroban-testnet.stellar.org"
+}

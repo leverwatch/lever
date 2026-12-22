@@ -1,0 +1,17 @@
+{
+  "manifest": 1,
+  "protocol": "Lever demo protocol (testnet)",
+  "author": "The demo protocol's admin, which is Lever's testnet deployer. Declared on the Lever registry by that admin.",
+  "network": "testnet",
+  "contracts": [
+    {
+      "id": "CDEFOOEGJMAV5XWDHXKSLEYQJXWORA3TI7VGKGCIBQZPWNNX4PRQQE3Z",
+      "name": "demo protocol",
+      "claims": [
+        { "kind": "replaceable_code", "value": true, "source": { "quote": "env.deployer().update_current_contract(ContractExecutable::Wasm(wasm_hash))", "url": "https://github.com/leverwatch/lever-contracts/blob/main/contracts/demo-protocol/src/lib.rs" } },
+        { "kind": "pausable", "value": true, "source": null },
+        { "kind": "role", "path": "Config.admin", "address": "GCEBXLS4CRVLYDVLBRQKPQUXJWC3YV6CM45C2TF22IK5RT6NHMKIXNPE", "keys_needed": 1, "of": 1, "source": null }
+      ]
+    }
+  ]
+}

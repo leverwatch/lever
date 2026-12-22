@@ -1,0 +1,30 @@
+{
+  "body": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "method": "getLedgerEntries",
+    "params": {
+      "keys": [
+        "AAAABgAAAAHIVziGSwFe3sM91SWTEE3s6INzR+plGEgMMvs1t+PjCAAAABQAAAAB"
+      ]
+    }
+  },
+  "method": "POST",
+  "response": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "entries": [
+        {
+          "extXdr": "AAAAAA==",
+          "key": "AAAABgAAAAHIVziGSwFe3sM91SWTEE3s6INzR+plGEgMMvs1t+PjCAAAABQAAAAB",
+          "lastModifiedLedgerSeq": 6382733,
+          "liveUntilLedgerSeq": 6503692,
+          "xdr": "AAAABgAAAAAAAAAByFc4hksBXt7DPdUlkxBN7OiDc0fqZRhIDDL7Nbfj4wgAAAAUAAAAAQAAABMAAAAA3NoouZgfy1MPz2KiPvKsCPL7clynhH6IEnqjv64STecAAAABAAAAAQAAABAAAAABAAAAAQAAAA8AAAAGQ29uZmlnAAAAAAARAAAAAQAAAAMAAAAPAAAABWFkbWluAAAAAAAAEgAAAAAAAAAAiBuuXBRqvA6rDGCnwpdNhbxXwmc6LUy60hXYz807FIsAAAAPAAAAB2ZlZV9icHMAAAAAAwAAAB4AAAAPAAAABnBhdXNlZAAAAAAAAAAAAAA="
+        }
+      ],
+      "latestLedger": 6382821
+    }
+  },
+  "url": "https://soroban-testnet.stellar.org"
+}

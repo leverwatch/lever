@@ -32,6 +32,9 @@ struct Net {
     /// Folder of recorded responses used with --offline.
     #[arg(long, default_value = "fixtures/rpc")]
     fixtures: PathBuf,
+    /// Save every response read live into this folder, for later --offline runs.
+    #[arg(long, conflicts_with = "offline")]
+    record: Option<PathBuf>,
     /// Folder of .wasm files matched by hash; used first, then the ledger.
     #[arg(long, default_value = "fixtures/wasm/cache")]
     wasm_dir: PathBuf,
@@ -51,13 +54,20 @@ enum Command {
         #[arg(long)]
         no_simulate: bool,
     },
-    /// Check a powers manifest against the chain. Exits 1 if any claim differs.
+    /// Check a powers manifest against the chain, and look for its declaration on the Lever
+    /// registry by an address that holds a role. Exits 1 if any claim differs.
     Check {
         manifest: PathBuf,
         #[command(flatten)]
         net: Net,
         #[arg(long)]
         json: bool,
+        /// Lever registry contract holding manifest declarations.
+        #[arg(long, default_value = lever_graph::declarations::TESTNET_REGISTRY)]
+        registry: String,
+        /// Network the registry lives on.
+        #[arg(long, default_value = "testnet")]
+        registry_network: String,
     },
     /// Run the watcher once: read events and contracts, update the state file, write alerts.
     Watch {
@@ -114,6 +124,8 @@ fn connect(n: &Net) -> Res<Conn> {
     let make = || -> Box<dyn Transport> {
         if n.offline {
             Box::new(FixtureTransport::replay(&n.fixtures))
+        } else if let Some(dir) = &n.record {
+            Box::new(FixtureTransport::record(dir, HttpTransport::new()))
         } else {
             Box::new(HttpTransport::new())
         }
@@ -338,6 +350,8 @@ fn run(cli: Cli) -> Res<ExitCode> {
             manifest,
             net,
             json,
+            registry,
+            registry_network,
         } => {
             let m: Manifest = serde_json::from_str(&std::fs::read_to_string(&manifest)?)?;
             let c = connect(&net)?;
@@ -351,8 +365,69 @@ fn run(cli: Cli) -> Res<ExitCode> {
                 }
             }
             let result = check(&m, &reports);
+
+            // declarations on the registry, looked up only for role holders
+            use sha2::{Digest, Sha256};
+            let file_hash: String = Sha256::digest(std::fs::read(&manifest)?)
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect();
+            let reg_net = Net {
+                network: registry_network.clone(),
+                rpc: None,
+                horizon: None,
+                ..net.clone()
+            };
+            let reg = connect(&reg_net)?;
+            let mut declarations = serde_json::Map::new();
+            for k in &m.contracts {
+                let Some(r) = reports.get(&k.id) else {
+                    continue;
+                };
+                let roles: Vec<(String, lever_graph::Address)> = r["roles"]
+                    .as_array()
+                    .cloned()
+                    .unwrap_or_default()
+                    .iter()
+                    .filter_map(|x| {
+                        let a = x["address"].as_str()?;
+                        let addr = if a.starts_with('C') {
+                            lever_graph::Address::Contract(a.into())
+                        } else {
+                            lever_graph::Address::Account(a.into())
+                        };
+                        Some((x["path"].as_str()?.to_string(), addr))
+                    })
+                    .collect();
+                let found = if roles.is_empty() {
+                    Ok(Vec::new())
+                } else {
+                    lever_graph::declarations::read(
+                        &reg.rpc,
+                        &registry,
+                        &lever_graph::Address::Contract(k.id.clone()),
+                        &roles,
+                        &file_hash,
+                    )
+                };
+                match found {
+                    Ok(d) => {
+                        declarations.insert(k.id.clone(), serde_json::to_value(d)?);
+                    }
+                    Err(e) => eprintln!("could not read declarations for {}: {e}", k.id),
+                }
+            }
+
             if json {
-                println!("{}", serde_json::to_string_pretty(&result)?);
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&serde_json::json!({
+                        "check": result,
+                        "manifest_sha256": file_hash,
+                        "registry": { "contract": registry, "network": registry_network },
+                        "declarations": declarations,
+                    }))?
+                );
             } else {
                 println!("{} (manifest by: {})", result.protocol, result.author);
                 for x in &result.results {
@@ -371,6 +446,30 @@ fn run(cli: Cli) -> Res<ExitCode> {
                     for u in &result.unclaimed {
                         println!("  {u}");
                     }
+                }
+                println!("Declarations on the Lever registry ({registry_network} {registry}) by role holders:");
+                let mut any = false;
+                for (id, ds) in &declarations {
+                    for d in ds.as_array().cloned().unwrap_or_default() {
+                        any = true;
+                        println!(
+                            "  {id}: declared by {} ({}) at ledger {}; {}",
+                            d["signer"].as_str().unwrap_or("?"),
+                            d["role"].as_str().unwrap_or("?"),
+                            d["declared_ledger"],
+                            if d["matches_file"] == true {
+                                "hash matches this file".to_string()
+                            } else {
+                                format!(
+                                    "hash {} does NOT match this file",
+                                    d["manifest_hash"].as_str().unwrap_or("?")
+                                )
+                            }
+                        );
+                    }
+                }
+                if !any {
+                    println!("  none: no address holding a role has declared a manifest for these contracts");
                 }
             }
             let differs = result.results.iter().any(|x| x.verdict == Verdict::Differs);
