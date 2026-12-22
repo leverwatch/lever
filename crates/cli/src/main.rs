@@ -456,7 +456,9 @@ fn check_manifest(
         }
     }
 
+    let manifest_json: Value = serde_json::from_str(&std::fs::read_to_string(manifest)?)?;
     let json = serde_json::json!({
+        "manifest": manifest_json,
         "check": result,
         "manifest_sha256": file_hash,
         "registry": { "contract": registry, "network": registry_network },
