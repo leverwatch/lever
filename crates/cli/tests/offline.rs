@@ -126,6 +126,37 @@ fn demo_manifest_is_declared_by_the_contracts_admin() {
 }
 
 #[test]
+#[ignore = "needs fixtures/wasm/cache: cargo run -p lever-wasm --example record_wasm"]
+fn scan_text_says_not_read_when_the_freeze_settings_could_not_be_read() {
+    // the recorded responses minus the CAP-77 settings read, so that read fails
+    let dir = std::env::temp_dir().join(format!("lever-cli-nofreeze-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    for e in std::fs::read_dir(format!("{ROOT}/fixtures/rpc")).unwrap() {
+        let p = e.unwrap().path();
+        let text = std::fs::read_to_string(&p).unwrap();
+        if !text.contains("AAAACAAAABE=") {
+            std::fs::write(dir.join(p.file_name().unwrap()), text).unwrap();
+        }
+    }
+    let out = Command::new(env!("CARGO_BIN_EXE_lever"))
+        .args([
+            "scan",
+            "CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4",
+            "--offline",
+            "--fixtures",
+        ])
+        .arg(&dir)
+        .args(["--wasm-dir", &format!("{ROOT}/fixtures/wasm/cache")])
+        .current_dir(ROOT)
+        .output()
+        .unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(text.contains("CAP-77: not read"), "{text}");
+    assert!(!text.contains("keys frozen on the network"), "{text}");
+}
+
+#[test]
 fn a_failed_registry_lookup_is_not_reported_as_no_declaration() {
     // the superseded registry: no lookup in it was recorded, so it fails offline
     let out = Command::new(env!("CARGO_BIN_EXE_lever"))

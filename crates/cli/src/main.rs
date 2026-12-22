@@ -303,6 +303,13 @@ fn print_report(r: &Value) {
         }
     }
     for a in r["asset_powers"].as_array().cloned().unwrap_or_default() {
+        if let Some(reason) = a["unresolved"].as_str() {
+            println!(
+                "Asset at {}: not read ({reason})",
+                a["path"].as_str().unwrap_or("?")
+            );
+            continue;
+        }
         let bal = a["balance"]["amount"]
             .as_str()
             .map(|s| format!(", holds {s} stroops"))
@@ -317,10 +324,17 @@ fn print_report(r: &Value) {
     }
     let f = &r["network_freeze"];
     let touching = f["touching_this"].as_array().map_or(0, Vec::len);
-    println!(
-        "CAP-77: {} keys frozen on the network, {} touch this contract or its roles",
-        f["frozen_keys_on_network"], touching
-    );
+    if f["read"] == false {
+        println!(
+            "CAP-77: not read ({})",
+            f["error"].as_str().unwrap_or("unknown error")
+        );
+    } else {
+        println!(
+            "CAP-77: {} keys frozen on the network, {} touch this contract or its roles",
+            f["frozen_keys_on_network"], touching
+        );
+    }
     for d in r["delays"].as_array().cloned().unwrap_or_default() {
         println!("Delay: {}", d["text"].as_str().unwrap_or(""));
     }
