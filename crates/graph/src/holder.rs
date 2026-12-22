@@ -94,6 +94,8 @@ pub enum ContractKind {
     TimelockLike,
     /// Has propose and vote entry points.
     GovernanceLike,
+    /// Controlled by an owner address (transfer_ownership, get_owner and the like).
+    Ownable,
     /// Built-in Stellar Asset Contract.
     StellarAsset,
     /// None of the above; its role cannot be read from the code.
@@ -105,7 +107,7 @@ impl ContractKind {
     pub fn holds_for_others(self) -> bool {
         matches!(
             self,
-            Self::CustomAccount | Self::TimelockLike | Self::GovernanceLike
+            Self::CustomAccount | Self::TimelockLike | Self::GovernanceLike | Self::Ownable
         )
     }
 }
@@ -124,6 +126,8 @@ pub fn kind_of(facts: &WasmFacts) -> ContractKind {
         ContractKind::GovernanceLike
     } else if any(&["schedule", "queue"]) && any(&["execute"]) {
         ContractKind::TimelockLike
+    } else if any(&["transfer_ownership", "get_owner", "renounce_ownership"]) {
+        ContractKind::Ownable
     } else {
         ContractKind::Unknown
     }
@@ -139,6 +143,8 @@ pub enum Holder {
         kind: ContractKind,
         executable: Executable,
         can_replace_own_code: Option<bool>,
+        /// Its exported entry points, so a reader can see what it is able to do.
+        functions: Vec<String>,
         /// Accounts and contracts stored inside a contract that holds power for others.
         inner: Vec<(String, Holder)>,
         /// Stopped here because of the depth limit or a cycle.
@@ -183,19 +189,35 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
             Address::Contract(id) => {
                 let first_visit = seen.insert(id.clone());
                 let instance = fetch_instance(self.rpc, id)?;
-                let (kind, can_replace) = match &instance.executable {
+                let (kind, can_replace, functions) = match &instance.executable {
                     Executable::Wasm { hash } => {
                         let facts = lever_wasm::analyze(&self.code.wasm(hash)?)
                             .map_err(|e| Error::Unexpected(format!("{id}: {e}")))?;
-                        (kind_of(&facts), Some(facts.can_replace_own_code()))
+                        let functions = facts
+                            .exports
+                            .iter()
+                            .filter(|e| !e.starts_with('_'))
+                            .cloned()
+                            .collect();
+                        (
+                            kind_of(&facts),
+                            Some(facts.can_replace_own_code()),
+                            functions,
+                        )
                     }
-                    Executable::StellarAsset => (ContractKind::StellarAsset, Some(false)),
-                    Executable::ExternalRef { .. } => (ContractKind::Unknown, None),
+                    Executable::StellarAsset => {
+                        (ContractKind::StellarAsset, Some(false), Vec::new())
+                    }
+                    Executable::ExternalRef { .. } => (ContractKind::Unknown, None, Vec::new()),
                 };
                 let follow = kind.holds_for_others() && first_visit && depth < self.max_depth;
                 let mut inner = Vec::new();
                 if follow {
                     for (path, a) in instance.addresses() {
+                        // an owner-controlled contract also stores tokens and routers; follow only its roles
+                        if kind == ContractKind::Ownable && !crate::report::is_role(path) {
+                            continue;
+                        }
                         if matches!(a, Address::Account(_) | Address::Contract(_)) {
                             let h = self.walk(a, depth + 1, seen).unwrap_or_else(|e| {
                                 Holder::Unresolved {
@@ -212,6 +234,7 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
                     kind,
                     executable: instance.executable,
                     can_replace_own_code: can_replace,
+                    functions,
                     inner,
                     truncated: kind.holds_for_others() && !follow,
                 })
@@ -258,6 +281,21 @@ mod tests {
             kind_of(&facts(&["propose", "vote", "queue", "execute"])),
             ContractKind::GovernanceLike
         );
+    }
+
+    #[test]
+    fn owner_controlled_contracts_are_followed() {
+        // the admin of Blend's "Fixed v2.1" pool on mainnet exposes exactly these
+        let k = kind_of(&facts(&[
+            "get_owner",
+            "set_status",
+            "accept_admin",
+            "accept_ownership",
+            "renounce_ownership",
+            "transfer_ownership",
+        ]));
+        assert_eq!(k, ContractKind::Ownable);
+        assert!(k.holds_for_others());
     }
 
     #[test]

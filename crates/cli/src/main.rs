@@ -182,10 +182,47 @@ fn held(h: &Value) -> String {
     match h["kind"].as_str() {
         Some("keys") => format!("{} of {} keys", h["needed"], h["of"]),
         Some("locked") => "locked: no keys can sign".into(),
-        Some("contract") => format!(
-            "contract ({})",
-            h["contract_kind"].as_str().unwrap_or("?").replace('_', " ")
-        ),
+        Some("contract") => {
+            let inner: Vec<String> = h["inner"]
+                .as_array()
+                .cloned()
+                .unwrap_or_default()
+                .iter()
+                .map(|i| {
+                    format!(
+                        "{} {} ({})",
+                        i["path"].as_str().unwrap_or("?"),
+                        i["address"].as_str().unwrap_or("?"),
+                        held(&i["held_by"])
+                    )
+                })
+                .collect();
+            let fns = h["functions"]
+                .as_array()
+                .map(|a| {
+                    a.iter()
+                        .filter_map(Value::as_str)
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                })
+                .unwrap_or_default();
+            let mut s = format!(
+                "contract ({})",
+                h["contract_kind"].as_str().unwrap_or("?").replace('_', " ")
+            );
+            if h["can_replace_own_code"] == false {
+                s.push_str(", cannot replace its code");
+            } else if h["can_replace_own_code"] == true {
+                s.push_str(", CAN replace its code");
+            }
+            if !fns.is_empty() {
+                s.push_str(&format!("; can call: {fns}"));
+            }
+            if !inner.is_empty() {
+                s.push_str(&format!("; held by {}", inner.join("; ")));
+            }
+            s
+        }
         Some("unresolved") => format!("unresolved: {}", h["reason"].as_str().unwrap_or("")),
         Some(k) => k.replace('_', " "),
         None => "?".into(),

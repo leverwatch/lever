@@ -44,6 +44,17 @@
         "kind": "contract",
         "contract_kind": "unknown",
         "can_replace_own_code": false,
+        "functions": [
+          "initialize",
+          "distribute",
+          "get_last_distro",
+          "get_backstop",
+          "queue_swap_backstop",
+          "get_queued_swap",
+          "cancel_swap_backstop",
+          "swap_backstop",
+          "drop"
+        ],
         "inner": [],
         "truncated": false
       },

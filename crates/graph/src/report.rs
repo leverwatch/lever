@@ -100,6 +100,7 @@ pub enum HeldBy {
     Contract {
         contract_kind: ContractKind,
         can_replace_own_code: Option<bool>,
+        functions: Vec<String>,
         inner: Vec<Role>,
         truncated: bool,
     },
@@ -227,12 +228,14 @@ fn held_by(h: &Holder) -> HeldBy {
         Holder::Contract {
             kind,
             can_replace_own_code,
+            functions,
             inner,
             truncated,
             ..
         } => HeldBy::Contract {
             contract_kind: *kind,
             can_replace_own_code: *can_replace_own_code,
+            functions: functions.clone(),
             inner: inner
                 .iter()
                 .map(|(path, h)| Role {
@@ -287,6 +290,7 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
                 Holder::Contract {
                     kind,
                     can_replace_own_code,
+                    functions,
                     ..
                 },
                 Address::Contract(id),
@@ -294,6 +298,7 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
                 Ok(inst) => HeldBy::Contract {
                     contract_kind: *kind,
                     can_replace_own_code: *can_replace_own_code,
+                    functions: functions.clone(),
                     inner: self.roles_in(&inst),
                     truncated: false,
                 },
