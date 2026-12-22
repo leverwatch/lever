@@ -83,6 +83,10 @@ fn reports_match_reviewed_golden_files() {
             "CCS4AZ5ORM6VLLPJTJUFRNXWBMHOO3L5WHHRPL2ZMILE35ZDMQFHOQMJ",
         ),
         (
+            "blend-pool-fixed-v2.1",
+            "CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO",
+        ),
+        (
             "blend-emitter",
             "CCOQM6S7ICIUWA225O5PSJWUBEMXGFSSW2PQFO6FP4DQEKMS5DASRGRR",
         ),

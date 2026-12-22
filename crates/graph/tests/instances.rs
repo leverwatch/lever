@@ -124,10 +124,10 @@ fn blend_backstop_holds_only_contract_addresses() {
 #[test]
 fn unknown_contract_is_a_clear_error() {
     let t = FixtureTransport::replay(DIR);
-    // the Soroswap factory is never recorded, so replay fails before any network call
+    // Lever's testnet test contract is never requested from the mainnet RPC, so replay fails before any network call
     let err = fetch_instance(
         &Rpc::new(RPC, &t),
-        "CA4HEQTL2WPEUYKYKCDOHCDNIV4QHNJ7EL4J4NQ6VADP7SYHVRYZ7AW2",
+        "CCQWCWPQGLMNYENWCM7OC2XPVY4QOCAPBB46M44O6K57HIDOVFT4X6AW",
     )
     .unwrap_err();
     assert!(err.to_string().contains("no recorded response"), "{err}");

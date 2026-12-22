@@ -65,6 +65,14 @@ const CONTRACTS: &[(&str, &str)] = &[
         "usdc-sac-admin",
         "CCPLJV7AKKFIE4LXFVUWZXDI2HNLEC7U3CQHAMVDLYHQFGMGVTCR4D5W",
     ),
+    (
+        "eurc-sac-admin",
+        "CDCGJQS74ZKTL6TSP6JCXLEKOFO7RSA76QQCJD7PIIRZ2RLKPRZRHLRP",
+    ),
+    (
+        "blend-pool-fixed-v2.1-admin",
+        "CDGQFAOSQXRZEEVAXL4CIWNJZJINYOHYRGFRUCWSNIMW2LBOVLUC3CPK",
+    ),
 ];
 
 type Res<T> = Result<T, Box<dyn std::error::Error>>;

@@ -53,17 +53,17 @@
         "asset_code": "USDC",
         "asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
         "asset_type": "credit_alphanum4",
-        "balance": "39.7583024",
+        "balance": "28.7583024",
         "buying_liabilities": "0.0000000",
         "is_authorized": true,
         "is_authorized_to_maintain_liabilities": true,
-        "last_modified_ledger": 66060409,
+        "last_modified_ledger": 66114264,
         "limit": "922337203685.4775807",
         "selling_liabilities": "0.0000000"
       },
       {
         "asset_type": "native",
-        "balance": "107.5533537",
+        "balance": "107.5111505",
         "buying_liabilities": "0.0000000",
         "selling_liabilities": "0.0000000"
       }
@@ -76,14 +76,14 @@
       "auth_revocable": false
     },
     "id": "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER",
-    "last_modified_ledger": 66060409,
-    "last_modified_time": "2026-12-18T11:29:53Z",
+    "last_modified_ledger": 66114264,
+    "last_modified_time": "2026-12-21T14:18:27Z",
     "num_sponsored": 0,
     "num_sponsoring": 0,
     "paging_token": "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER",
-    "sequence": "276511987381305951",
-    "sequence_ledger": 66060409,
-    "sequence_time": "1797593393",
+    "sequence": "276511987381305957",
+    "sequence_ledger": 66114264,
+    "sequence_time": "1797862707",
     "signers": [
       {
         "key": "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER",

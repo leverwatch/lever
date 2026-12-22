@@ -51,7 +51,7 @@
       },
       {
         "asset_type": "native",
-        "balance": "1028.4214932",
+        "balance": "868.8637885",
         "buying_liabilities": "0.0000000",
         "selling_liabilities": "0.0000000"
       }
@@ -64,14 +64,14 @@
       "auth_revocable": false
     },
     "id": "GCXYKA3BM574WC6TWESEDUGUJTNQ5SVCFMHWLQ634H5FTE7FYPV3JH3X",
-    "last_modified_ledger": 66098241,
-    "last_modified_time": "2026-12-20T16:03:02Z",
+    "last_modified_ledger": 66124834,
+    "last_modified_time": "2026-12-22T04:59:24Z",
     "num_sponsored": 0,
     "num_sponsoring": 0,
     "paging_token": "GCXYKA3BM574WC6TWESEDUGUJTNQ5SVCFMHWLQ634H5FTE7FYPV3JH3X",
-    "sequence": "227167391585468301",
-    "sequence_ledger": 66098241,
-    "sequence_time": "1797782582",
+    "sequence": "227167391585468399",
+    "sequence_ledger": 66124156,
+    "sequence_time": "1797912174",
     "signers": [
       {
         "key": "GCXYKA3BM574WC6TWESEDUGUJTNQ5SVCFMHWLQ634H5FTE7FYPV3JH3X",

@@ -39,7 +39,7 @@
     "balances": [
       {
         "asset_type": "native",
-        "balance": "33705.9915802",
+        "balance": "33705.9915804",
         "buying_liabilities": "0.0000000",
         "selling_liabilities": "0.0000000"
       }
@@ -53,8 +53,8 @@
     },
     "home_domain": "aqua.network",
     "id": "GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA",
-    "last_modified_ledger": 66052920,
-    "last_modified_time": "2026-12-18T01:05:42Z",
+    "last_modified_ledger": 66122238,
+    "last_modified_time": "2026-12-22T01:23:03Z",
     "num_sponsored": 0,
     "num_sponsoring": 0,
     "paging_token": "GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA",

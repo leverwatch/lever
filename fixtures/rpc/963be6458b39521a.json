@@ -41,17 +41,17 @@
         "asset_code": "USDCAllow",
         "asset_issuer": "GDIEKKIQWMIZ4LD3RP3ABPN7X5KEAEWYMR634BRHB7EULIMEVREWLF3G",
         "asset_type": "credit_alphanum12",
-        "balance": "27349426428.1748755",
-        "buying_liabilities": "894987777257.3027052",
+        "balance": "27803327751.9100635",
+        "buying_liabilities": "894533875933.5675172",
         "is_authorized": true,
         "is_authorized_to_maintain_liabilities": true,
-        "last_modified_ledger": 66089149,
+        "last_modified_ledger": 66127328,
         "limit": "922337203685.4775807",
         "selling_liabilities": "0.0000000"
       },
       {
         "asset_type": "native",
-        "balance": "32122.3642851",
+        "balance": "32122.3643095",
         "buying_liabilities": "0.0000000",
         "selling_liabilities": "0.0000000"
       }
@@ -65,8 +65,8 @@
     },
     "home_domain": "circle.com",
     "id": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
-    "last_modified_ledger": 66053314,
-    "last_modified_time": "2026-12-18T01:38:32Z",
+    "last_modified_ledger": 66128181,
+    "last_modified_time": "2026-12-22T09:38:22Z",
     "num_sponsored": 0,
     "num_sponsoring": 0,
     "paging_token": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",

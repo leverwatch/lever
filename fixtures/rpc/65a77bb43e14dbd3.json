@@ -39,7 +39,7 @@
     "balances": [
       {
         "asset_type": "native",
-        "balance": "14.9957884",
+        "balance": "14.9957886",
         "buying_liabilities": "0.0000000",
         "selling_liabilities": "0.0000000"
       }
@@ -52,8 +52,8 @@
       "auth_revocable": false
     },
     "id": "GBEWBMSCUHAVNGJVIEWHOXMJR7IJLJQVUR75TQ62NENNMS7UHRL3MZCF",
-    "last_modified_ledger": 66056234,
-    "last_modified_time": "2026-12-18T05:41:54Z",
+    "last_modified_ledger": 66125375,
+    "last_modified_time": "2026-12-22T05:44:30Z",
     "num_sponsored": 0,
     "num_sponsoring": 0,
     "paging_token": "GBEWBMSCUHAVNGJVIEWHOXMJR7IJLJQVUR75TQ62NENNMS7UHRL3MZCF",

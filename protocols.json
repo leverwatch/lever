@@ -1,5 +1,5 @@
 {
-  "note": "Contracts Lever maps by default, with where each address was published. Checked 20 Dec 2026.",
+  "note": "Contracts Lever maps by default, with where each address was published. Checked 20 and 22 Dec 2026. The v2 backstop's reward zone was empty on 22 Dec.",
   "protocols": [
     {
       "name": "Blend v2",
@@ -9,6 +9,7 @@
         { "id": "CCOQM6S7ICIUWA225O5PSJWUBEMXGFSSW2PQFO6FP4DQEKMS5DASRGRR", "name": "emitter" },
         { "id": "CACUXRNBUFV7BFPKUDLVJFQI6H7EHHNSJPOFJSCWJCYUUYMORM6C63AL", "name": "pool factory v2.1" },
         { "id": "CASYAKK3SHDN6S2E6IUOBVRXT3KKPVQCVQO4GNBDTVE6XZQQMW4UMIHE", "name": "Comet BLND:USDC v1.1" },
+        { "id": "CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO", "name": "lending pool \"Fixed v2.1\"", "source": "the only pool in the v2.1 backstop's reward zone (persistent key RZ, read 22 Dec 2026)" },
         { "id": "CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD", "name": "lending pool \"Fixed\"", "source": "pool address held by DeFindex strategy CDB2WMKQQNVZMEBY7Q7GZ5C7E7IAFSNMZ7GGVD6WKTCEWK7XOIAVZSAP (https://docs.defindex.io/contract-deployments)" }
       ]
     },

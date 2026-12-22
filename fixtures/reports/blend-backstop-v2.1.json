@@ -45,7 +45,7 @@
         "succeeded": false,
         "needs_auth_from": [],
         "error": "HostError: Error(Contract, #1002)",
-        "ledger": 66100011
+        "ledger": 66129467
       }
     },
     {
@@ -58,7 +58,7 @@
         "succeeded": false,
         "needs_auth_from": [],
         "error": "HostError: Error(Contract, #1002)",
-        "ledger": 66100011
+        "ledger": 66129467
       }
     }
   ],
@@ -233,7 +233,7 @@
       "source": "getLedgerEntries config settings 17 and 19 via https://rpc.lightsail.network"
     },
     {
-      "claim": "callers of admin functions checked with simulateTransaction against ledger 66100011; nothing was signed or submitted",
+      "claim": "callers of admin functions checked with simulateTransaction against ledger 66129467; nothing was signed or submitted",
       "source": "simulateTransaction via https://rpc.lightsail.network"
     }
   ],

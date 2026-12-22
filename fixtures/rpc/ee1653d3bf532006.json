@@ -125,11 +125,11 @@
         "asset_code": "yUSDC",
         "asset_issuer": "GDGTVWSM4MGS4T7Z6W4RPWOCHE2I6RDFCIFZGS3DOA63LWQTRNZNTTFF",
         "asset_type": "credit_alphanum12",
-        "balance": "0.5898530",
+        "balance": "0.5900146",
         "buying_liabilities": "0.0000000",
         "is_authorized": true,
         "is_authorized_to_maintain_liabilities": true,
-        "last_modified_ledger": 66094644,
+        "last_modified_ledger": 66129190,
         "limit": "922337203685.4775807",
         "selling_liabilities": "0.0000000"
       },
@@ -147,7 +147,7 @@
       },
       {
         "asset_type": "native",
-        "balance": "833.3116319",
+        "balance": "833.3116321",
         "buying_liabilities": "0.0000000",
         "selling_liabilities": "0.0000000"
       }
@@ -160,8 +160,8 @@
       "auth_revocable": false
     },
     "id": "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS",
-    "last_modified_ledger": 66053206,
-    "last_modified_time": "2026-12-18T01:29:32Z",
+    "last_modified_ledger": 66122428,
+    "last_modified_time": "2026-12-22T01:38:53Z",
     "num_sponsored": 0,
     "num_sponsoring": 0,
     "paging_token": "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS",

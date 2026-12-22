@@ -113,6 +113,8 @@ struct Conn {
     network: String,
     rpc: Rpc<Box<dyn Transport>>,
     horizon: Horizon<Box<dyn Transport>>,
+    /// Never recorded: contract code belongs to its authors and must not land in fixtures.
+    code_rpc: Rpc<Box<dyn Transport>>,
 }
 
 fn connect(n: &Net) -> Res<Conn> {
@@ -130,10 +132,15 @@ fn connect(n: &Net) -> Res<Conn> {
             Box::new(HttpTransport::new())
         }
     };
+    let rpc_url = n.rpc.clone().unwrap_or(rpc_url.into());
     Ok(Conn {
         network: n.network.clone(),
-        rpc: Rpc::new(n.rpc.clone().unwrap_or(rpc_url.into()), make()),
+        rpc: Rpc::new(rpc_url.clone(), make()),
         horizon: Horizon::new(n.horizon.clone().unwrap_or(hz_url.into()), make()),
+        code_rpc: Rpc::new(
+            rpc_url,
+            Box::new(HttpTransport::new()) as Box<dyn Transport>,
+        ),
     })
 }
 
@@ -162,7 +169,7 @@ impl CodeSource for Code<'_> {
 fn code<'a>(c: &'a Conn, n: &Net) -> Code<'a> {
     Code {
         dir: DirCode::open(&n.wasm_dir).ok(),
-        live: (!n.offline).then_some(RpcCode(&c.rpc)),
+        live: (!n.offline).then_some(RpcCode(&c.code_rpc)),
     }
 }
 

@@ -1,0 +1,120 @@
+{
+  "body": null,
+  "method": "GET",
+  "response": {
+    "_links": {
+      "data": {
+        "href": "https://horizon.stellar.org/accounts/GBCAS7XIGDRZY4BMABJMGGW7J3YTITRRV5BTEMFQE5ZZSSVWHHX2ZSS4/data/{key}",
+        "templated": true
+      },
+      "effects": {
+        "href": "https://horizon.stellar.org/accounts/GBCAS7XIGDRZY4BMABJMGGW7J3YTITRRV5BTEMFQE5ZZSSVWHHX2ZSS4/effects{?cursor,limit,order}",
+        "templated": true
+      },
+      "offers": {
+        "href": "https://horizon.stellar.org/accounts/GBCAS7XIGDRZY4BMABJMGGW7J3YTITRRV5BTEMFQE5ZZSSVWHHX2ZSS4/offers{?cursor,limit,order}",
+        "templated": true
+      },
+      "operations": {
+        "href": "https://horizon.stellar.org/accounts/GBCAS7XIGDRZY4BMABJMGGW7J3YTITRRV5BTEMFQE5ZZSSVWHHX2ZSS4/operations{?cursor,limit,order}",
+        "templated": true
+      },
+      "payments": {
+        "href": "https://horizon.stellar.org/accounts/GBCAS7XIGDRZY4BMABJMGGW7J3YTITRRV5BTEMFQE5ZZSSVWHHX2ZSS4/payments{?cursor,limit,order}",
+        "templated": true
+      },
+      "self": {
+        "href": "https://horizon.stellar.org/accounts/GBCAS7XIGDRZY4BMABJMGGW7J3YTITRRV5BTEMFQE5ZZSSVWHHX2ZSS4"
+      },
+      "trades": {
+        "href": "https://horizon.stellar.org/accounts/GBCAS7XIGDRZY4BMABJMGGW7J3YTITRRV5BTEMFQE5ZZSSVWHHX2ZSS4/trades{?cursor,limit,order}",
+        "templated": true
+      },
+      "transactions": {
+        "href": "https://horizon.stellar.org/accounts/GBCAS7XIGDRZY4BMABJMGGW7J3YTITRRV5BTEMFQE5ZZSSVWHHX2ZSS4/transactions{?cursor,limit,order}",
+        "templated": true
+      }
+    },
+    "account_id": "GBCAS7XIGDRZY4BMABJMGGW7J3YTITRRV5BTEMFQE5ZZSSVWHHX2ZSS4",
+    "balances": [
+      {
+        "asset_type": "native",
+        "balance": "689.7970940",
+        "buying_liabilities": "0.0000000",
+        "selling_liabilities": "0.0000000"
+      }
+    ],
+    "data": {
+      "ethereum-idm-tx-hash-1": "Nzk3OWM5ZmFhMmViYTdhZmEyOTcwMjM4MjIwNTkzMGY3N2E0NjExNzRkNGVlZWIzMzgyZTIyYmI3MTc3MTcxZQ==",
+      "etherscan-idm-tx-hash-2": "MTc0YzkyOGU5MjQ2NDE5Yjg5OWVlMGE4MWFjZmE1M2IyODNiZGM4YmE1NmJjNGZkNTFmOTdkMTdlNzQ4ODkxMw==",
+      "etherscan-idm-tx-hash-3": "NDY1YTkyMDg3ZDFlMGVmNjJlOTE4MjBlNjJlYzlkYWMyZjhkNzk3ZGY2M2YwNTEzYjhmZjhjYjI2MGQzNDZkNA==",
+      "evm-messenger-account": "MHg0NTZjMkY1RjM1MzZiMUQ5MjM4RjQ2NTRENTI0MkIwZEY4Zjk3OEFG",
+      "evm-safe-account": "MHg0MDI4NURhMTY0YkE0MzViQWM1MEQ0NjUxNDM1MTJGMUY5RUUzNTU3"
+    },
+    "flags": {
+      "auth_clawback_enabled": false,
+      "auth_immutable": false,
+      "auth_required": false,
+      "auth_revocable": false
+    },
+    "home_domain": "sc.yieldblox.finance",
+    "id": "GBCAS7XIGDRZY4BMABJMGGW7J3YTITRRV5BTEMFQE5ZZSSVWHHX2ZSS4",
+    "last_modified_ledger": 66123502,
+    "last_modified_time": "2026-12-22T03:08:24Z",
+    "num_sponsored": 0,
+    "num_sponsoring": 0,
+    "paging_token": "GBCAS7XIGDRZY4BMABJMGGW7J3YTITRRV5BTEMFQE5ZZSSVWHHX2ZSS4",
+    "sequence": "220547614326653008",
+    "sequence_ledger": 65408539,
+    "sequence_time": "1794328737",
+    "signers": [
+      {
+        "key": "GAMEYWUCSHCK3IOJWA5I5SD7VMWUGR4QZRUL44BYGWCFSGNSMGJRXMEV",
+        "type": "ed25519_public_key",
+        "weight": 1
+      },
+      {
+        "key": "GCPHTH3M3NKMUCTQIOEJI5WFWDUA25YITPUUTNBJWETPRE4VQRNAZWJA",
+        "type": "ed25519_public_key",
+        "weight": 1
+      },
+      {
+        "key": "GCR5PRAEQELWBS52DHYQMR3PJP5VRGLVIRBWF4VS27YFS5XJEQTCROME",
+        "type": "ed25519_public_key",
+        "weight": 1
+      },
+      {
+        "key": "GCXXP5JSZ7V7NG5YFERMQTVHQV3C2PHCWDPTW4CJABIO3BX5RG4K4YWO",
+        "type": "ed25519_public_key",
+        "weight": 1
+      },
+      {
+        "key": "GCZBFC32VGVWW5EZUG4TUPRVIQ5WCQMOB4CRWBY5JLJRCN6DSO7KEDSL",
+        "type": "ed25519_public_key",
+        "weight": 1
+      },
+      {
+        "key": "GDEBZW7AN35W536HGRQRWNIS476HOCEGJID2HROJ5NWKQAMUDR6UBIXC",
+        "type": "ed25519_public_key",
+        "weight": 1
+      },
+      {
+        "key": "GDQF24227KHBERMCJPSL5FZ6JJONH6HIU2NJMG4EDTHRP4QLMXUTIM24",
+        "type": "ed25519_public_key",
+        "weight": 1
+      },
+      {
+        "key": "GBCAS7XIGDRZY4BMABJMGGW7J3YTITRRV5BTEMFQE5ZZSSVWHHX2ZSS4",
+        "type": "ed25519_public_key",
+        "weight": 0
+      }
+    ],
+    "subentry_count": 12,
+    "thresholds": {
+      "high_threshold": 4,
+      "low_threshold": 4,
+      "med_threshold": 4
+    }
+  },
+  "url": "https://horizon.stellar.org/accounts/GBCAS7XIGDRZY4BMABJMGGW7J3YTITRRV5BTEMFQE5ZZSSVWHHX2ZSS4"
+}

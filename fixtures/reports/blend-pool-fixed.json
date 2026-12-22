@@ -65,7 +65,7 @@
           "GAX2VVWVHU5YQY5J3NJBXKHI3FFKZN54BE6GRJCWSIKSBZTQWJJNJMPC (Admin)"
         ],
         "error": null,
-        "ledger": 66100008
+        "ledger": 66129471
       }
     },
     {
@@ -78,7 +78,7 @@
         "succeeded": false,
         "needs_auth_from": [],
         "error": "HostError: Error(Contract, #1200)",
-        "ledger": 66100008
+        "ledger": 66129471
       }
     },
     {
@@ -93,7 +93,7 @@
           "GAX2VVWVHU5YQY5J3NJBXKHI3FFKZN54BE6GRJCWSIKSBZTQWJJNJMPC (Admin)"
         ],
         "error": null,
-        "ledger": 66100108
+        "ledger": 66129471
       }
     },
     {
@@ -116,7 +116,7 @@
           "GAX2VVWVHU5YQY5J3NJBXKHI3FFKZN54BE6GRJCWSIKSBZTQWJJNJMPC (Admin)"
         ],
         "error": null,
-        "ledger": 66100008
+        "ledger": 66129471
       }
     },
     {
@@ -129,7 +129,7 @@
         "succeeded": false,
         "needs_auth_from": [],
         "error": "HostError: Error(WasmVm, InvalidAction)",
-        "ledger": 66100008
+        "ledger": 66129471
       }
     },
     {
@@ -142,7 +142,7 @@
         "succeeded": true,
         "needs_auth_from": [],
         "error": null,
-        "ledger": 66100108
+        "ledger": 66129471
       }
     },
     {
@@ -155,7 +155,7 @@
         "succeeded": false,
         "needs_auth_from": [],
         "error": "HostError: Error(Contract, #1204)",
-        "ledger": 66100009
+        "ledger": 66129471
       }
     },
     {
@@ -170,7 +170,7 @@
           "GAX2VVWVHU5YQY5J3NJBXKHI3FFKZN54BE6GRJCWSIKSBZTQWJJNJMPC (Admin)"
         ],
         "error": null,
-        "ledger": 66100108
+        "ledger": 66129471
       }
     }
   ],
@@ -219,7 +219,7 @@
       "sac_admin": null,
       "sac_admin_held_by": null,
       "balance": {
-        "amount": "5937740195466",
+        "amount": "5850040195466",
         "authorized": true,
         "clawback": false
       },
@@ -338,7 +338,7 @@
         "truncated": false
       },
       "balance": {
-        "amount": "109555700763613",
+        "amount": "99447797928790",
         "authorized": true,
         "clawback": false
       },
@@ -503,7 +503,7 @@
       "source": "getLedgerEntries config settings 17 and 19 via https://rpc.lightsail.network"
     },
     {
-      "claim": "callers of admin functions checked with simulateTransaction against ledger 66100108; nothing was signed or submitted",
+      "claim": "callers of admin functions checked with simulateTransaction against ledger 66129471; nothing was signed or submitted",
       "source": "simulateTransaction via https://rpc.lightsail.network"
     }
   ],
