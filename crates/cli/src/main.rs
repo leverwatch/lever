@@ -55,7 +55,8 @@ enum Command {
         no_simulate: bool,
     },
     /// Check a powers manifest against the chain, and look for its declaration on the Lever
-    /// registry by an address that holds a role. Exits 1 if any claim differs.
+    /// registry by an address that holds a role. Exits 1 if any claim differs, 3 if no claim
+    /// could be checked.
     Check {
         manifest: PathBuf,
         #[command(flatten)]
@@ -424,6 +425,17 @@ fn sha256_sums(dir: &Path) -> Res<String> {
     Ok(text)
 }
 
+/// 1 if any claim differs, 3 if there were claims and none could be checked, else 0.
+fn check_exit_code(results: &[lever_graph::manifest::ClaimResult]) -> u8 {
+    if results.iter().any(|x| x.verdict == Verdict::Differs) {
+        1
+    } else if !results.is_empty() && results.iter().all(|x| x.verdict == Verdict::CannotCheck) {
+        3
+    } else {
+        0
+    }
+}
+
 /// A JSON list kept between runs: a missing file is an empty list, a damaged one is an error,
 /// never a silent restart.
 fn load_list(path: &Path) -> Res<Vec<Value>> {
@@ -614,18 +626,16 @@ fn run(cli: Cli) -> Res<ExitCode> {
                 for (id, e) in &unread {
                     println!("  {id}: could not check ({})", e.as_str().unwrap_or("?"));
                 }
+                let contracts = out["manifest"]["contracts"].as_array().map_or(0, Vec::len);
                 if !any && unread.is_empty() {
                     println!("  none: no address holding a role has declared a manifest for these contracts");
+                } else if !any && unread.len() >= contracts {
+                    println!("  no contract's declarations could be checked");
                 } else if !any {
                     println!("  none found among the contracts that could be checked");
                 }
             }
-            let differs = result.results.iter().any(|x| x.verdict == Verdict::Differs);
-            Ok(if differs {
-                ExitCode::from(1)
-            } else {
-                ExitCode::SUCCESS
-            })
+            Ok(ExitCode::from(check_exit_code(&result.results)))
         }
         Command::Watch {
             contracts,
@@ -896,6 +906,30 @@ mod tests {
         );
         assert_eq!(second["unreadable"], 1);
         assert_eq!(second["events_missed_from"], 50);
+    }
+
+    #[test]
+    fn check_exits_3_when_nothing_could_be_checked() {
+        use lever_graph::manifest::ClaimResult;
+        let r = |verdict| ClaimResult {
+            contract: "c".into(),
+            claim: "x".into(),
+            observed: "y".into(),
+            verdict,
+        };
+        assert_eq!(
+            check_exit_code(&[r(Verdict::CannotCheck), r(Verdict::CannotCheck)]),
+            3
+        );
+        assert_eq!(
+            check_exit_code(&[r(Verdict::CannotCheck), r(Verdict::Matches)]),
+            0
+        );
+        assert_eq!(
+            check_exit_code(&[r(Verdict::Differs), r(Verdict::CannotCheck)]),
+            1
+        );
+        assert_eq!(check_exit_code(&[]), 0);
     }
 
     #[test]
