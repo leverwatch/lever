@@ -166,3 +166,50 @@ fn fetch_wasm_refuses_labels_that_leave_the_folder() {
     assert!(String::from_utf8_lossy(&out.stderr).contains("unsafe label"));
     assert!(!dir.join("escape.wasm").exists());
 }
+
+#[test]
+#[ignore = "needs fixtures/wasm/cache: cargo run -p lever-wasm --example record_wasm"]
+fn publish_writes_reports_checks_and_a_pointer_to_them() {
+    let out = std::env::temp_dir().join("lever-publish-test");
+    let _ = std::fs::remove_dir_all(&out);
+    let status = Command::new(env!("CARGO_BIN_EXE_lever"))
+        .args([
+            "publish",
+            "--offline",
+            "--out",
+            out.to_str().unwrap(),
+            "--watch-out",
+            "no-such-folder",
+        ])
+        .current_dir(ROOT)
+        .output()
+        .unwrap();
+    assert!(
+        status.status.success(),
+        "{}",
+        String::from_utf8_lossy(&status.stderr)
+    );
+    let pointer: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(out.join("data/latest.json")).unwrap())
+            .unwrap();
+    let index_path = out.join(pointer["path"].as_str().unwrap());
+    let index: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&index_path).unwrap()).unwrap();
+    assert_eq!(index["contracts"].as_array().unwrap().len(), 12);
+    assert!(index["contracts"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|c| c["ok"] == true));
+    let checks = index["checks"].as_array().unwrap();
+    assert_eq!(checks.len(), 5);
+    let dir = index_path.parent().unwrap();
+    for c in checks {
+        assert_eq!(c["ok"], true, "{c}");
+        assert!(dir
+            .join(format!("checks/{}.json", c["name"].as_str().unwrap()))
+            .exists());
+    }
+    // no watcher output given, so none is claimed
+    assert_eq!(index["watch_files"].as_array().unwrap().len(), 0);
+}

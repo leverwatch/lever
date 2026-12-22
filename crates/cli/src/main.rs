@@ -36,8 +36,8 @@ struct Net {
     #[arg(long, conflicts_with = "offline")]
     record: Option<PathBuf>,
     /// Folder of .wasm files matched by hash; used first, then the ledger.
-    #[arg(long, default_value = "fixtures/wasm/cache")]
-    wasm_dir: PathBuf,
+    #[arg(long, default_values = ["fixtures/wasm/cache", "fixtures/wasm/own"])]
+    wasm_dir: Vec<PathBuf>,
 }
 
 #[derive(Subcommand)]
@@ -97,6 +97,12 @@ enum Command {
         protocols: PathBuf,
         #[arg(long, default_value = "public")]
         out: PathBuf,
+        /// Manifests to check and publish (each file's own network is used).
+        #[arg(long, default_values = ["manifests/examples/blend.json", "manifests/examples/soroswap.json", "manifests/examples/defindex.json", "manifests/examples/aquarius.json", "manifests/demo-protocol.json"])]
+        manifests: Vec<PathBuf>,
+        /// Watcher output folder whose alerts.json and runs.json are published alongside.
+        #[arg(long, default_value = "watch-out")]
+        watch_out: PathBuf,
         #[command(flatten)]
         net: Net,
     },
@@ -146,13 +152,13 @@ fn connect(n: &Net) -> Res<Conn> {
 
 /// Local Wasm first (offline runs need it), then the ledger when online.
 struct Code<'a> {
-    dir: Option<DirCode>,
+    dirs: Vec<DirCode>,
     live: Option<RpcCode<'a, Box<dyn Transport>>>,
 }
 
 impl CodeSource for Code<'_> {
     fn wasm(&self, hash: &str) -> Result<Vec<u8>, lever_graph::Error> {
-        if let Some(d) = &self.dir {
+        for d in &self.dirs {
             if let Ok(w) = d.wasm(hash) {
                 return Ok(w);
             }
@@ -168,7 +174,11 @@ impl CodeSource for Code<'_> {
 
 fn code<'a>(c: &'a Conn, n: &Net) -> Code<'a> {
     Code {
-        dir: DirCode::open(&n.wasm_dir).ok(),
+        dirs: n
+            .wasm_dir
+            .iter()
+            .filter_map(|d| DirCode::open(d).ok())
+            .collect(),
         live: (!n.offline).then_some(RpcCode(&c.code_rpc)),
     }
 }
@@ -373,6 +383,88 @@ fn write_atomically(path: &Path, text: &str) -> Res<()> {
     Ok(())
 }
 
+/// Runs a manifest check and the registry lookup; returns the verdicts and the
+/// JSON that `check --json` prints and `publish` stores.
+fn check_manifest(
+    manifest: &Path,
+    net: &Net,
+    registry: &str,
+    registry_network: &str,
+) -> Res<(lever_graph::manifest::CheckResult, Value)> {
+    let m: Manifest = serde_json::from_str(&std::fs::read_to_string(manifest)?)?;
+    let c = connect(net)?;
+    let mut reports = HashMap::new();
+    for k in &m.contracts {
+        match report(&c, net, &k.id, true) {
+            Ok(r) => {
+                reports.insert(k.id.clone(), serde_json::to_value(&r)?);
+            }
+            Err(e) => eprintln!("could not read {}: {e}", k.id),
+        }
+    }
+    let result = check(&m, &reports);
+
+    // declarations on the registry, looked up only for role holders
+    use sha2::{Digest, Sha256};
+    let file_hash: String = Sha256::digest(std::fs::read(manifest)?)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
+    let reg_net = Net {
+        network: registry_network.to_string(),
+        rpc: None,
+        horizon: None,
+        ..net.clone()
+    };
+    let reg = connect(&reg_net)?;
+    let mut declarations = serde_json::Map::new();
+    for k in &m.contracts {
+        let Some(r) = reports.get(&k.id) else {
+            continue;
+        };
+        let roles: Vec<(String, lever_graph::Address)> = r["roles"]
+            .as_array()
+            .cloned()
+            .unwrap_or_default()
+            .iter()
+            .filter_map(|x| {
+                let a = x["address"].as_str()?;
+                let addr = if a.starts_with('C') {
+                    lever_graph::Address::Contract(a.into())
+                } else {
+                    lever_graph::Address::Account(a.into())
+                };
+                Some((x["path"].as_str()?.to_string(), addr))
+            })
+            .collect();
+        let found = if roles.is_empty() {
+            Ok(Vec::new())
+        } else {
+            lever_graph::declarations::read(
+                &reg.rpc,
+                registry,
+                &lever_graph::Address::Contract(k.id.clone()),
+                &roles,
+                &file_hash,
+            )
+        };
+        match found {
+            Ok(d) => {
+                declarations.insert(k.id.clone(), serde_json::to_value(d)?);
+            }
+            Err(e) => eprintln!("could not read declarations for {}: {e}", k.id),
+        }
+    }
+
+    let json = serde_json::json!({
+        "check": result,
+        "manifest_sha256": file_hash,
+        "registry": { "contract": registry, "network": registry_network },
+        "declarations": declarations,
+    });
+    Ok((result, json))
+}
+
 fn run(cli: Cli) -> Res<ExitCode> {
     match cli.command {
         Command::Scan {
@@ -397,81 +489,10 @@ fn run(cli: Cli) -> Res<ExitCode> {
             registry,
             registry_network,
         } => {
-            let m: Manifest = serde_json::from_str(&std::fs::read_to_string(&manifest)?)?;
-            let c = connect(&net)?;
-            let mut reports = HashMap::new();
-            for k in &m.contracts {
-                match report(&c, &net, &k.id, true) {
-                    Ok(r) => {
-                        reports.insert(k.id.clone(), serde_json::to_value(&r)?);
-                    }
-                    Err(e) => eprintln!("could not read {}: {e}", k.id),
-                }
-            }
-            let result = check(&m, &reports);
-
-            // declarations on the registry, looked up only for role holders
-            use sha2::{Digest, Sha256};
-            let file_hash: String = Sha256::digest(std::fs::read(&manifest)?)
-                .iter()
-                .map(|b| format!("{b:02x}"))
-                .collect();
-            let reg_net = Net {
-                network: registry_network.clone(),
-                rpc: None,
-                horizon: None,
-                ..net.clone()
-            };
-            let reg = connect(&reg_net)?;
-            let mut declarations = serde_json::Map::new();
-            for k in &m.contracts {
-                let Some(r) = reports.get(&k.id) else {
-                    continue;
-                };
-                let roles: Vec<(String, lever_graph::Address)> = r["roles"]
-                    .as_array()
-                    .cloned()
-                    .unwrap_or_default()
-                    .iter()
-                    .filter_map(|x| {
-                        let a = x["address"].as_str()?;
-                        let addr = if a.starts_with('C') {
-                            lever_graph::Address::Contract(a.into())
-                        } else {
-                            lever_graph::Address::Account(a.into())
-                        };
-                        Some((x["path"].as_str()?.to_string(), addr))
-                    })
-                    .collect();
-                let found = if roles.is_empty() {
-                    Ok(Vec::new())
-                } else {
-                    lever_graph::declarations::read(
-                        &reg.rpc,
-                        &registry,
-                        &lever_graph::Address::Contract(k.id.clone()),
-                        &roles,
-                        &file_hash,
-                    )
-                };
-                match found {
-                    Ok(d) => {
-                        declarations.insert(k.id.clone(), serde_json::to_value(d)?);
-                    }
-                    Err(e) => eprintln!("could not read declarations for {}: {e}", k.id),
-                }
-            }
-
+            let (result, out) = check_manifest(&manifest, &net, &registry, &registry_network)?;
+            let declarations = out["declarations"].as_object().cloned().unwrap_or_default();
             if json {
-                println!(
-                    "{}",
-                    serde_json::to_string_pretty(&serde_json::json!({
-                        "check": result,
-                        "manifest_sha256": file_hash,
-                        "registry": { "contract": registry, "network": registry_network },
-                        "declarations": declarations,
-                    }))?
-                );
+                println!("{}", serde_json::to_string_pretty(&out)?);
             } else {
                 println!("{} (manifest by: {})", result.protocol, result.author);
                 for x in &result.results {
@@ -550,6 +571,23 @@ fn run(cli: Cli) -> Res<ExitCode> {
             let feed = watch::atom("Lever alerts", "urn:lever:alerts", &now_rfc3339(), &history);
             write_atomically(&out.join("alerts.atom"), &feed)?;
             write_atomically(&state, &serde_json::to_string_pretty(&next)?)?;
+            let runs_path = out.join("runs.json");
+            let mut runs: Vec<Value> = std::fs::read_to_string(&runs_path)
+                .ok()
+                .and_then(|t| serde_json::from_str(&t).ok())
+                .unwrap_or_default();
+            runs.insert(
+                0,
+                serde_json::json!({
+                    "time": now_rfc3339(),
+                    "ledger": next.last_ledger,
+                    "contracts": ids.len(),
+                    "read": ids.len() - alerts.iter().filter(|a| a.kind == watch::AlertKind::Unreadable).count(),
+                    "new_alerts": alerts.len(),
+                }),
+            );
+            runs.truncate(200);
+            write_atomically(&runs_path, &serde_json::to_string_pretty(&runs)?)?;
             println!(
                 "{} contracts read at ledger {}; {} new alerts",
                 next.contracts.len(),
@@ -603,6 +641,8 @@ fn run(cli: Cli) -> Res<ExitCode> {
         Command::Publish {
             protocols,
             out,
+            manifests,
+            watch_out,
             net,
         } => {
             let c = connect(&net)?;
@@ -629,10 +669,55 @@ fn run(cli: Cli) -> Res<ExitCode> {
                     }
                 }
             }
+            std::fs::create_dir_all(version_dir.join("checks"))?;
+            let mut checks = Vec::new();
+            for m in &manifests {
+                let stem = m
+                    .file_stem()
+                    .and_then(|x| x.to_str())
+                    .unwrap_or("manifest")
+                    .to_string();
+                let mnet: String = serde_json::from_str::<Value>(&std::fs::read_to_string(m)?)?
+                    ["network"]
+                    .as_str()
+                    .unwrap_or("mainnet")
+                    .to_string();
+                let check_net = Net {
+                    network: mnet,
+                    rpc: None,
+                    horizon: None,
+                    ..net.clone()
+                };
+                match check_manifest(
+                    m,
+                    &check_net,
+                    lever_graph::declarations::TESTNET_REGISTRY,
+                    "testnet",
+                ) {
+                    Ok((_, json)) => {
+                        std::fs::write(
+                            version_dir.join("checks").join(format!("{stem}.json")),
+                            serde_json::to_string_pretty(&json)?,
+                        )?;
+                        checks.push(serde_json::json!({ "name": stem, "ok": true }));
+                    }
+                    Err(e) => checks.push(
+                        serde_json::json!({ "name": stem, "ok": false, "error": e.to_string() }),
+                    ),
+                }
+            }
+            let mut watch_files = Vec::new();
+            for f in ["alerts.json", "runs.json"] {
+                if let Ok(text) = std::fs::read_to_string(watch_out.join(f)) {
+                    serde_json::from_str::<Value>(&text)?; // refuse to publish a broken file
+                    std::fs::write(version_dir.join(f), text)?;
+                    watch_files.push(f);
+                }
+            }
             std::fs::write(
                 version_dir.join("index.json"),
                 serde_json::to_string_pretty(
-                    &serde_json::json!({ "generated": now_rfc3339(), "network": net.network, "contracts": index }),
+                    &serde_json::json!({ "generated": now_rfc3339(), "network": net.network, "contracts": index, "checks": checks, "watch_files": watch_files }),
                 )?,
             )?;
             // written last, so a reader never sees a version that is still being written
