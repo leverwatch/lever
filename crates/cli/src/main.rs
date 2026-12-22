@@ -376,6 +376,40 @@ fn now_rfc3339() -> String {
     )
 }
 
+/// `sha256sum`-format lines for every file under `dir`, sorted by path, so the
+/// hash of this one file stands for the whole published version.
+fn sha256_sums(dir: &Path) -> Res<String> {
+    use sha2::{Digest, Sha256};
+    fn walk(dir: &Path, base: &Path, out: &mut Vec<(String, PathBuf)>) -> std::io::Result<()> {
+        for e in std::fs::read_dir(dir)? {
+            let p = e?.path();
+            if p.is_dir() {
+                walk(&p, base, out)?;
+            } else if p.file_name().is_some_and(|n| n != "SHA256SUMS") {
+                let rel = p
+                    .strip_prefix(base)
+                    .unwrap_or(&p)
+                    .to_string_lossy()
+                    .replace('\\', "/");
+                out.push((rel, p));
+            }
+        }
+        Ok(())
+    }
+    let mut files = Vec::new();
+    walk(dir, dir, &mut files)?;
+    files.sort();
+    let mut text = String::new();
+    for (rel, p) in files {
+        let h: String = Sha256::digest(std::fs::read(&p)?)
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect();
+        text.push_str(&format!("{h}  {rel}\n"));
+    }
+    Ok(text)
+}
+
 fn write_atomically(path: &Path, text: &str) -> Res<()> {
     let tmp = path.with_extension("tmp");
     std::fs::write(&tmp, text)?;
@@ -731,6 +765,8 @@ fn run(cli: Cli) -> Res<ExitCode> {
                     &serde_json::json!({ "generated": now_rfc3339(), "network": net.network, "contracts": index, "checks": checks, "watch_files": watch_files }),
                 )?,
             )?;
+            let sums = sha256_sums(&version_dir)?;
+            std::fs::write(version_dir.join("SHA256SUMS"), &sums)?;
             // written last, so a reader never sees a version that is still being written
             write_atomically(
                 &out.join("data").join("latest.json"),

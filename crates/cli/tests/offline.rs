@@ -241,4 +241,22 @@ fn publish_writes_reports_checks_and_a_pointer_to_them() {
     }
     // no watcher output given, so none is claimed
     assert_eq!(index["watch_files"].as_array().unwrap().len(), 0);
+
+    // SHA256SUMS covers every other file in the version, each hash matching the file
+    use sha2::{Digest, Sha256};
+    let sums = std::fs::read_to_string(dir.join("SHA256SUMS")).unwrap();
+    let listed: Vec<&str> = sums.lines().collect();
+    assert_eq!(
+        listed.len(),
+        12 + 5 + 1,
+        "12 reports, 5 checks and index.json"
+    );
+    for line in listed {
+        let (hash, rel) = line.split_once("  ").unwrap();
+        let actual: String = Sha256::digest(std::fs::read(dir.join(rel)).unwrap())
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect();
+        assert_eq!(hash, actual, "{rel}");
+    }
 }
