@@ -244,6 +244,20 @@ pub fn event_window(wanted: u32, oldest: u32) -> (u32, Option<u32>) {
     }
 }
 
+/// One upgrade can show up twice: as an `executable_update` event and as a changed
+/// executable in the snapshot. Keep the event alert, which carries the transaction.
+pub fn drop_seen_upgrades(diffs: Vec<Alert>, events: &[Alert]) -> Vec<Alert> {
+    diffs
+        .into_iter()
+        .filter(|d| {
+            d.kind != AlertKind::CodeReplaced
+                || !events
+                    .iter()
+                    .any(|e| e.kind == AlertKind::CodeReplaced && e.contract == d.contract)
+        })
+        .collect()
+}
+
 pub struct Run {
     pub alerts: Vec<Alert>,
     pub snapshot: Snapshot,
@@ -269,6 +283,7 @@ pub fn run<T: Transport>(
     };
     let (start, events_missed_from) = event_window(wanted, oldest);
     let (mut alerts, seen) = code_events(rpc, contracts, start)?;
+    let events = alerts.clone();
     let mut next = Snapshot {
         last_ledger: seen.max(latest),
         contracts: previous.contracts.clone(),
@@ -278,7 +293,7 @@ pub fn run<T: Transport>(
             Ok(i) => {
                 let now = state_of(&i);
                 if let Some(old) = previous.contracts.get(c) {
-                    alerts.extend(diff(c, latest, old, &now));
+                    alerts.extend(drop_seen_upgrades(diff(c, latest, old, &now), &events));
                 }
                 next.contracts.insert(c.clone(), now);
             }
@@ -336,6 +351,28 @@ pub fn atom(title: &str, feed_id: &str, updated: &str, alerts: &[Alert]) -> Stri
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn one_upgrade_is_one_alert() {
+        let alert = |contract: &str, kind: AlertKind, tx: Option<&str>| Alert {
+            contract: contract.into(),
+            kind,
+            detail: String::new(),
+            ledger: 1,
+            tx: tx.map(String::from),
+        };
+        let events = vec![alert("CA", AlertKind::CodeReplaced, Some("t"))];
+        let diffs = vec![
+            alert("CA", AlertKind::CodeReplaced, None),
+            alert("CA", AlertKind::RoleChanged, None),
+            alert("CB", AlertKind::CodeReplaced, None),
+        ];
+        let kept = drop_seen_upgrades(diffs, &events);
+        assert_eq!(kept.len(), 2);
+        assert!(kept
+            .iter()
+            .all(|a| !(a.contract == "CA" && a.kind == AlertKind::CodeReplaced)));
+    }
 
     #[test]
     fn event_scans_start_inside_the_retention_edge() {
