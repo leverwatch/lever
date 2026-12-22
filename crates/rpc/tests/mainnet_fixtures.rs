@@ -1,4 +1,4 @@
-//! Replays mainnet responses recorded on 20 Dec 2026 (see examples/record_fixtures.rs).
+//! Replays mainnet responses recorded from 20 to 22 Dec 2026 (see examples/record_fixtures.rs).
 
 use lever_rpc::{keys, FixtureTransport, Horizon, Rpc};
 use stellar_xdr::{

@@ -1,4 +1,4 @@
-//! Account control for real mainnet admin accounts, replayed from Horizon responses recorded on 20 Dec 2026.
+//! Account control for real mainnet admin accounts, replayed from Horizon responses recorded from 20 to 22 Dec 2026.
 
 use lever_graph::{account, Control};
 use lever_rpc::{FixtureTransport, Horizon};

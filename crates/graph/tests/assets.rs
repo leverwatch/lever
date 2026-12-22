@@ -1,4 +1,4 @@
-//! Asset-contract reads against recorded mainnet responses (20 Dec 2026).
+//! Asset-contract reads against recorded mainnet responses (20 to 22 Dec 2026).
 
 use lever_graph::{assets, Address};
 use lever_rpc::{FixtureTransport, Rpc};

@@ -1,4 +1,4 @@
-//! Instance storage of real mainnet contracts, replayed from fixtures recorded on 20 Dec 2026.
+//! Instance storage of real mainnet contracts, replayed from fixtures recorded from 20 to 22 Dec 2026.
 //! Expected addresses were read separately with `stellar contract read` (CLI 30.0.1).
 
 use lever_graph::{fetch_instance, Address, Executable, LeafValue};

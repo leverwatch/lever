@@ -11,10 +11,10 @@ section() { printf '\n==== %s ====\n' "$1"; }
 section "0. Contract code: fetched from mainnet by hash, each checked by SHA-256"
 "$LEVER" fetch-wasm
 
-section "1. Soroswap aggregator v3 (recorded 20 Dec 2026)"
+section "1. Soroswap aggregator v3 (recorded 20 to 22 Dec 2026)"
 "$LEVER" scan CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4 --offline
 
-section "2. Blend lending pool \"Fixed\" (recorded 20 Dec 2026)"
+section "2. Blend lending pool \"Fixed\" (recorded 20 to 22 Dec 2026)"
 "$LEVER" scan CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD --offline
 
 section "3. What protocols say vs what the chain shows (manifests drafted from public docs)"
