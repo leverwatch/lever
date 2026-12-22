@@ -418,8 +418,11 @@ fn check_manifest(
     };
     let reg = connect(&reg_net)?;
     let mut declarations = serde_json::Map::new();
+    // a lookup that failed is kept apart, so it never reads as "nobody declared"
+    let mut unread = serde_json::Map::new();
     for k in &m.contracts {
         let Some(r) = reports.get(&k.id) else {
+            unread.insert(k.id.clone(), "the contract itself could not be read".into());
             continue;
         };
         let roles: Vec<(String, lever_graph::Address)> = r["roles"]
@@ -452,7 +455,10 @@ fn check_manifest(
             Ok(d) => {
                 declarations.insert(k.id.clone(), serde_json::to_value(d)?);
             }
-            Err(e) => eprintln!("could not read declarations for {}: {e}", k.id),
+            Err(e) => {
+                eprintln!("could not read declarations for {}: {e}", k.id);
+                unread.insert(k.id.clone(), e.to_string().into());
+            }
         }
     }
 
@@ -463,6 +469,7 @@ fn check_manifest(
         "manifest_sha256": file_hash,
         "registry": { "contract": registry, "network": registry_network },
         "declarations": declarations,
+        "declarations_unread": unread,
     });
     Ok((result, json))
 }
@@ -535,8 +542,17 @@ fn run(cli: Cli) -> Res<ExitCode> {
                         );
                     }
                 }
-                if !any {
+                let unread = out["declarations_unread"]
+                    .as_object()
+                    .cloned()
+                    .unwrap_or_default();
+                for (id, e) in &unread {
+                    println!("  {id}: could not check ({})", e.as_str().unwrap_or("?"));
+                }
+                if !any && unread.is_empty() {
                     println!("  none: no address holding a role has declared a manifest for these contracts");
+                } else if !any {
+                    println!("  none found among the contracts that could be checked");
                 }
             }
             let differs = result.results.iter().any(|x| x.verdict == Verdict::Differs);

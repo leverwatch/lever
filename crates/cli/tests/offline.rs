@@ -126,6 +126,35 @@ fn demo_manifest_is_declared_by_the_contracts_admin() {
 }
 
 #[test]
+fn a_failed_registry_lookup_is_not_reported_as_no_declaration() {
+    // the superseded registry: no lookup in it was recorded, so it fails offline
+    let out = Command::new(env!("CARGO_BIN_EXE_lever"))
+        .args([
+            "check",
+            "manifests/demo-protocol.json",
+            "--network",
+            "testnet",
+            "--offline",
+        ])
+        .args([
+            "--registry",
+            "CDTF3MBBD7VY266KRGC7642RXM6AXAFPIGXWAJN5Q52ROW53HCVM5236",
+        ])
+        .args([
+            "--fixtures",
+            &format!("{ROOT}/fixtures/rpc"),
+            "--wasm-dir",
+            &format!("{ROOT}/fixtures/wasm/own"),
+        ])
+        .current_dir(ROOT)
+        .output()
+        .unwrap();
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(text.contains("could not check"), "{text}");
+    assert!(!text.contains("none: no address holding a role"), "{text}");
+}
+
+#[test]
 fn edited_manifest_no_longer_matches_its_declaration() {
     let original = std::fs::read_to_string(format!("{ROOT}/manifests/demo-protocol.json")).unwrap();
     let edited = std::env::temp_dir().join("lever-demo-manifest-edited.json");
