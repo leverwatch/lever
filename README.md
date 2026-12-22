@@ -39,7 +39,7 @@ SDF's DeFi security standards say: "Users and integrators should be able to see 
 
 ## What Lever does
 
-It reads each contract from the chain: the Wasm (whether it imports a host function that replaces its own code), instance storage (every address under a role-like name), each role holder's signers and thresholds on Horizon, contracts that hold roles, the assets the contract holds and who can freeze or claw them back, and CAP-77 network freezes. It then asks the network, through `simulateTransaction`, whose signature each admin function needs, trying every role and an outsider. A protocol can publish a powers manifest; Lever checks each claim against the chain and lists the powers the manifest leaves out.
+It reads each contract from the chain: the Wasm (whether it imports a host function that replaces its own code), instance storage (every address under a role-like name), each role holder's signers and thresholds on Horizon, contracts that hold roles, the assets the contract holds and who can freeze or claw them back, and CAP-77 network freezes. It then asks the network, through `simulateTransaction`, whose signature each admin function needs; where a function takes its caller as an argument, it tries every role and an outsider, so one role passing is never read as "only this role". A protocol can publish a powers manifest; Lever checks each claim against the chain and lists the powers the manifest leaves out.
 
 ## Why it only works on Stellar
 
