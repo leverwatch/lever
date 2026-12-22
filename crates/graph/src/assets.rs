@@ -137,7 +137,8 @@ pub fn sac_info<T: Transport>(
         _ => None,
     };
     let asset = match (inst.get("AssetInfo[1].asset_code"), &issuer) {
-        (Some(LeafValue::Text(code)), Some(i)) => format!("{code}:{i}"),
+        // AlphaNum4 codes shorter than 4 characters are padded with NUL bytes
+        (Some(LeafValue::Text(code)), Some(i)) => format!("{}:{i}", code.trim_end_matches('\0')),
         _ => "native".to_string(),
     };
     let sac_admin = match inst.get("Admin") {

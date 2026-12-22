@@ -143,6 +143,8 @@ pub fn key_path(k: &ScVal) -> String {
             .map(|e| format!("{}={}", key_path(&e.key), key_path(&e.val)))
             .collect::<Vec<_>>()
             .join(","),
+        // a String key is quoted so it never reads the same as a Symbol key
+        ScVal::String(s) => format!("{:?}", s.to_utf8_string_lossy()),
         other => match leaf_value(other) {
             Some(LeafValue::Address(a)) => a.to_string(),
             Some(LeafValue::Bool(b)) => b.to_string(),
@@ -169,6 +171,14 @@ fn leaf_value(v: &ScVal) -> Option<LeafValue> {
         ScVal::Symbol(s) => LeafValue::Text(s.to_utf8_string_lossy()),
         ScVal::String(s) => LeafValue::Text(s.to_utf8_string_lossy()),
         ScVal::Bytes(b) => LeafValue::Bytes(hex(b.as_slice())),
+        ScVal::U256(n) => LeafValue::Text(format!(
+            "u256 0x{:016x}{:016x}{:016x}{:016x}",
+            n.hi_hi, n.hi_lo, n.lo_hi, n.lo_lo
+        )),
+        ScVal::I256(n) => LeafValue::Text(format!(
+            "i256 0x{:016x}{:016x}{:016x}{:016x}",
+            n.hi_hi as u64, n.hi_lo, n.lo_hi, n.lo_lo
+        )),
         _ => return None,
     })
 }
@@ -204,6 +214,33 @@ mod tests {
 
     fn sym(s: &str) -> ScVal {
         ScVal::Symbol(ScSymbol(s.try_into().unwrap()))
+    }
+
+    #[test]
+    fn string_and_symbol_keys_render_differently() {
+        let symbol = ScVal::Vec(Some(ScVec(
+            vec![sym("Role"), sym("admin")].try_into().unwrap(),
+        )));
+        let string = ScVal::Vec(Some(ScVec(
+            vec![
+                sym("Role"),
+                ScVal::String(stellar_xdr::ScString("admin".try_into().unwrap())),
+            ]
+            .try_into()
+            .unwrap(),
+        )));
+        assert_eq!(key_path(&symbol), "Role(admin)");
+        assert_eq!(key_path(&string), "Role(\"admin\")");
+        let big = ScVal::U256(stellar_xdr::UInt256Parts {
+            hi_hi: 0,
+            hi_lo: 0,
+            lo_hi: 0,
+            lo_lo: 5,
+        });
+        assert!(
+            leaf_value(&big).is_some(),
+            "256-bit values are kept, not dropped"
+        );
     }
 
     #[test]
