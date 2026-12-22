@@ -73,7 +73,11 @@ const FUNDS: &[&str] = &[
     "withdraw_protocol",
     "clawback",
 ];
-const SETTERS: &[&str] = &["set_", "update_", "config_", "configure", "add_", "remove_"];
+const SETTERS: &[&str] = &["set_", "update_", "config_", "configure"];
+/// `add_liquidity` or `add_reward` are user calls; adding or removing counts as
+/// changing settings only when the function names who is calling.
+const LIST_EDITS: &[&str] = &["add_", "remove_"];
+const CALLER_ARGS: &[&str] = &["admin", "owner", "manager", "operator", "caller", "user"];
 
 fn has_any(name: &str, words: &[&str]) -> bool {
     words.iter().any(|w| name.contains(w))
@@ -124,6 +128,13 @@ pub fn classify(f: &Function, can_replace_code: bool) -> Option<Category> {
     if has_any(&n, SETTERS) {
         return Some(Category::SetParameters);
     }
+    let names_caller = f.inputs.iter().any(|i| {
+        let a = i.name.to_ascii_lowercase();
+        i.ty == "Address" && !a.starts_with("new") && has_any(&a, CALLER_ARGS)
+    });
+    if has_any(&n, LIST_EDITS) && names_caller {
+        return Some(Category::SetParameters);
+    }
     None
 }
 
@@ -151,6 +162,24 @@ mod tests {
         let up = f("upgrade", &[("wasm_hash", "BytesN<32>")]);
         assert_eq!(classify(&up, true), Some(Category::ReplaceCode));
         assert_eq!(classify(&up, false), Some(Category::SetDeployCode));
+    }
+
+    #[test]
+    fn user_list_edits_are_not_admin_actions() {
+        let liq = f(
+            "add_liquidity",
+            &[("token_a", "Address"), ("to", "Address")],
+        );
+        assert_eq!(classify(&liq, false), None);
+        assert_eq!(
+            classify(&f("remove_reward", &[("to_remove", "Address")]), false),
+            None
+        );
+        let pool = f(
+            "remove_pool",
+            &[("user", "Address"), ("pool_index", "BytesN<32>")],
+        );
+        assert_eq!(classify(&pool, false), Some(Category::SetParameters));
     }
 
     #[test]

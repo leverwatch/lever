@@ -18,12 +18,12 @@
         {
           "extXdr": "AAAAAA==",
           "key": "AAAABgAAAAEohS9owZhIjjRvsSEu1QKQU3Ycwk9FM5LjU5ggGwgl5wAAABAAAAABAAAAAgAAAA8AAAAHQmFsYW5jZQAAAAASAAAAAWAztCUOcE4xT7Bklz0YXbkiyuC9Jyulv/GarFcPEqwvAAAAAQ==",
-          "lastModifiedLedgerSeq": 66129473,
+          "lastModifiedLedgerSeq": 66132231,
           "liveUntilLedgerSeq": 66644496,
           "xdr": "AAAABgAAAAAAAAABKIUvaMGYSI40b7EhLtUCkFN2HMJPRTOS41OYIBsIJecAAAAQAAAAAQAAAAIAAAAPAAAAB0JhbGFuY2UAAAAAEgAAAAFgM7QlDnBOMU+wZJc9GF25IsrgvScrpb/xmqxXDxKsLwAAAAEAAAARAAAAAQAAAAMAAAAPAAAABmFtb3VudAAAAAAACgAAAAAAAAAAAAv+qScjIdgAAAAPAAAACmF1dGhvcml6ZWQAAAAAAAAAAAABAAAADwAAAAhjbGF3YmFjawAAAAAAAAAA"
         }
       ],
-      "latestLedger": 66129475
+      "latestLedger": 66132264
     }
   },
   "url": "https://rpc.lightsail.network"

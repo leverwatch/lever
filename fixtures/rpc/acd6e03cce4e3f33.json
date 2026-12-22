@@ -15,7 +15,7 @@
     "jsonrpc": "2.0",
     "result": {
       "entries": [],
-      "latestLedger": 66129470
+      "latestLedger": 66132237
     }
   },
   "url": "https://rpc.lightsail.network"

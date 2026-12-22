@@ -1,0 +1,22 @@
+{
+  "body": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "method": "getLedgerEntries",
+    "params": {
+      "keys": [
+        "AAAABgAAAAFHmA7Pf0yB0W5xAve1fRldXxhjKdcdfrOFjXpyWNdUwAAAABAAAAABAAAAAwAAAA8AAAAITWFuaWZlc3QAAAASAAAAASNYXK/iS9Itd6Mh4YFx3z2KmCyDjh4RoPylW4MADdYRAAAAEgAAAAAAAAAAMIHs5Xx/cXxIdhxKkPnwNMGTCKEBwILADpwZSweB4ocAAAAB"
+      ]
+    }
+  },
+  "method": "POST",
+  "response": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "entries": [],
+      "latestLedger": 6385811
+    }
+  },
+  "url": "https://soroban-testnet.stellar.org"
+}

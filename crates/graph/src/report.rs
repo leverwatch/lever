@@ -166,9 +166,39 @@ pub struct SimulatedCall {
     pub needs_auth_from: Vec<String>,
     pub error: Option<String>,
     pub ledger: u32,
+    /// For a function that takes its caller as an argument: every role address
+    /// tried as the caller that succeeded. Empty for other functions.
+    pub callers: Vec<String>,
+    /// For such a function: whether an address holding no role succeeded too.
+    pub outsider_succeeded: Option<bool>,
 }
 
 pub const WHO_UNKNOWN: &str = "not known: listed by name and signature";
+
+/// Who can call a function, worded from what the simulations showed and no further.
+pub fn who_from_simulation(
+    needs: &[String],
+    callers: &[String],
+    outsider_succeeded: Option<bool>,
+    ledger: u32,
+) -> String {
+    if outsider_succeeded == Some(true) {
+        return format!("anyone: the call also succeeded for an address that holds no role (simulated at ledger {ledger})");
+    }
+    if needs.is_empty() {
+        return format!("anyone: the simulated call needed no authorization (ledger {ledger})");
+    }
+    if callers.len() > 1 {
+        return format!(
+            "authorization from any one of {} (each simulated at ledger {ledger})",
+            callers.join(", ")
+        );
+    }
+    format!(
+        "authorization from {} (simulated at ledger {ledger})",
+        needs.join(" and ")
+    )
+}
 
 /// A protocol-specific fact, with where it was checked.
 #[derive(Debug, Serialize)]
@@ -607,26 +637,28 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
             let mut sim_ledger = None;
             for (f, out) in privileged_fns.iter().zip(admin_functions.iter_mut()) {
                 match crate::callers::who_can_call(self.rpc, &instance, f, wasm_hash, &candidates) {
-                    Ok(Some(c)) => {
+                    Ok(Some(r)) => {
+                        let c = r.check;
                         sim_ledger = Some(c.ledger);
                         let needs: Vec<String> =
                             c.needs_auth_from.iter().map(|a| role_of(a)).collect();
+                        let callers: Vec<String> =
+                            r.succeeded_for.iter().map(|a| role_of(a)).collect();
                         if c.succeeded && out.who == WHO_UNKNOWN {
-                            out.who = if needs.is_empty() {
-                                format!("anyone: the simulated call needed no authorization (ledger {})", c.ledger)
-                            } else {
-                                format!(
-                                    "authorization from {} (simulated at ledger {})",
-                                    needs.join(" and "),
-                                    c.ledger
-                                )
-                            };
+                            out.who = who_from_simulation(
+                                &needs,
+                                &callers,
+                                r.outsider_succeeded,
+                                c.ledger,
+                            );
                         }
                         out.simulation = Some(SimulatedCall {
                             succeeded: c.succeeded,
                             needs_auth_from: needs,
                             error: c.error,
                             ledger: c.ledger,
+                            callers,
+                            outsider_succeeded: r.outsider_succeeded,
                         });
                     }
                     Ok(None) => {}
@@ -667,6 +699,21 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn who_is_never_one_role_when_several_or_anyone_can_call() {
+        let a = vec!["GA (Admin)".to_string()];
+        let both = vec!["GA (Admin)".to_string(), "GO (Operator)".to_string()];
+        let several = who_from_simulation(&a, &both, Some(false), 9);
+        assert!(
+            several.contains("any one of GA (Admin), GO (Operator)"),
+            "{several}"
+        );
+        let open = who_from_simulation(&a, &a, Some(true), 9);
+        assert!(open.starts_with("anyone"), "{open}");
+        let one = who_from_simulation(&a, &a, Some(false), 9);
+        assert_eq!(one, "authorization from GA (Admin) (simulated at ledger 9)");
+    }
 
     #[test]
     fn role_paths() {

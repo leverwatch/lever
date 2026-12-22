@@ -17,10 +17,13 @@ use stellar_xdr::{
 
 use crate::{Address, Error};
 
-/// Any funded account works as the simulated transaction's source; it signs
-/// nothing. This one is the locked admin of a Blend pool, which can never
-/// authorize anything itself, so it cannot be mistaken for a real caller.
-pub const SIMULATION_SOURCE: &str = "GAX2VVWVHU5YQY5J3NJBXKHI3FFKZN54BE6GRJCWSIKSBZTQWJJNJMPC";
+/// The simulated transaction's source; it signs nothing. This is the all-zero
+/// ed25519 key: nobody holds its private key and it holds no role in any
+/// mapped contract, so its authorization never stands for a real caller.
+pub const SIMULATION_SOURCE: &str = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF";
+
+/// Passed as the caller to see whether a function admits anyone, not only a role.
+pub const OUTSIDER: &str = SIMULATION_SOURCE;
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 pub struct CallCheck {
@@ -110,7 +113,7 @@ const CALLER_PARAMS: &[&str] = &[
     "owner",
     "emergency",
 ];
-const MAX_ATTEMPTS: usize = 4;
+const MAX_CANDIDATES: usize = 10;
 
 /// `admin` names the caller; `new_admin` or `pending_owner` names a target.
 fn is_caller_param(name: &str) -> bool {
@@ -213,48 +216,81 @@ pub fn synth_args(
     Some(out)
 }
 
-/// Tries the call with each candidate caller (role addresses first) and keeps
-/// the first simulation that succeeds. `None` when no attempt could be built.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Callers {
+    /// The first attempt that succeeded, else the last one that failed.
+    pub check: CallCheck,
+    /// For a function that takes its caller as an argument: every candidate
+    /// address whose attempt succeeded. Empty for other functions.
+    pub succeeded_for: Vec<String>,
+    /// For a function that takes its caller as an argument: whether an
+    /// address that holds no role succeeded too. `None` for other functions.
+    pub outsider_succeeded: Option<bool>,
+}
+
+/// Tries the call with every candidate caller and then with an outsider, so a
+/// success for one role is never read as "only this role". A function with
+/// no caller argument is simulated once. `None` when no attempt could be built.
 pub fn who_can_call<T: Transport>(
     rpc: &Rpc<T>,
     instance: &Instance,
     f: &Function,
     wasm_hash: Option<&str>,
     candidates: &[(String, Address)],
-) -> Result<Option<CallCheck>, Error> {
-    let caller_param = f
+) -> Result<Option<Callers>, Error> {
+    let has_caller = f
         .inputs
         .iter()
-        .find(|i| i.ty == "Address" && is_caller_param(&i.name));
-    let callers: Vec<Option<&Address>> = match caller_param {
-        None => vec![None],
-        Some(p) => {
-            // roles whose storage path shares a word with the parameter go first
-            let word = p.name.to_ascii_lowercase();
-            let mut c: Vec<&(String, Address)> = candidates.iter().collect();
-            c.sort_by_key(|(path, _)| {
-                !path
-                    .to_ascii_lowercase()
-                    .contains(word.trim_end_matches('s'))
-            });
-            c.into_iter()
-                .take(MAX_ATTEMPTS)
-                .map(|(_, a)| Some(a))
-                .collect()
-        }
-    };
-    let mut last = None;
-    for caller in callers {
-        let Some(args) = synth_args(f, instance, wasm_hash, caller) else {
-            return Ok(last);
+        .any(|i| i.ty == "Address" && is_caller_param(&i.name));
+    let contract = instance.contract.as_str();
+    if !has_caller {
+        let Some(args) = synth_args(f, instance, wasm_hash, None) else {
+            return Ok(None);
         };
-        let check = check_call(rpc, instance.contract.as_str(), &f.name, args)?;
-        if check.succeeded {
-            return Ok(Some(check));
-        }
-        last = Some(check);
+        let check = check_call(rpc, contract, &f.name, args)?;
+        return Ok(Some(Callers {
+            check,
+            succeeded_for: Vec::new(),
+            outsider_succeeded: None,
+        }));
     }
-    Ok(last)
+    let mut seen: Vec<&Address> = Vec::new();
+    for (_, a) in candidates {
+        if !seen.contains(&a) && a.as_str() != OUTSIDER {
+            seen.push(a);
+        }
+    }
+    let mut first_ok = None;
+    let mut last = None;
+    let mut succeeded_for = Vec::new();
+    for a in seen.into_iter().take(MAX_CANDIDATES) {
+        let Some(args) = synth_args(f, instance, wasm_hash, Some(a)) else {
+            return Ok(None);
+        };
+        let check = check_call(rpc, contract, &f.name, args)?;
+        if check.succeeded {
+            succeeded_for.push(a.to_string());
+            first_ok.get_or_insert(check);
+        } else {
+            last = Some(check);
+        }
+    }
+    let outsider = Address::Account(OUTSIDER.into());
+    let Some(args) = synth_args(f, instance, wasm_hash, Some(&outsider)) else {
+        return Ok(None);
+    };
+    let out = check_call(rpc, contract, &f.name, args)?;
+    let outsider_succeeded = Some(out.succeeded);
+    let check = match (first_ok, last) {
+        (Some(c), _) => c,
+        (None, Some(c)) if !out.succeeded => c,
+        _ => out,
+    };
+    Ok(Some(Callers {
+        check,
+        succeeded_for,
+        outsider_succeeded,
+    }))
 }
 
 #[cfg(test)]
@@ -356,6 +392,121 @@ mod tests {
         let ScVal::Bytes(b) = &args[0] else { panic!() };
         assert_eq!(b.as_slice(), [0xab; 32]);
         assert!(synth_args(&func(&[("cfg", "ReserveConfig")]), &instance(), None, None).is_none());
+    }
+
+    /// Answers simulateTransaction with success, and the caller's authorization,
+    /// only when the call's first address argument is in `allowed`.
+    struct Gate {
+        allowed: Vec<String>,
+    }
+
+    impl Transport for Gate {
+        fn post(
+            &self,
+            _url: &str,
+            body: &serde_json::Value,
+        ) -> Result<serde_json::Value, lever_rpc::Error> {
+            use stellar_xdr::{
+                SorobanAddressCredentials, SorobanAuthorizedFunction, SorobanAuthorizedInvocation,
+            };
+            let b64 = body["params"]["transaction"].as_str().unwrap();
+            let TransactionEnvelope::Tx(e) =
+                TransactionEnvelope::from_xdr_base64(b64, Limits::none()).unwrap()
+            else {
+                panic!()
+            };
+            let OperationBody::InvokeHostFunction(op) = &e.tx.operations[0].body else {
+                panic!()
+            };
+            let HostFunction::InvokeContract(call) = &op.host_function else {
+                panic!()
+            };
+            let caller = call.args.iter().find_map(|a| match a {
+                ScVal::Address(x) => Some(x.clone()),
+                _ => None,
+            });
+            let ok = caller
+                .as_ref()
+                .is_some_and(|c| self.allowed.contains(&Address::from(c).to_string()));
+            if !ok {
+                return Ok(
+                    serde_json::json!({"result": {"error": "HostError: Error(Contract, #102)", "latestLedger": 7}}),
+                );
+            }
+            let entry = SorobanAuthorizationEntry {
+                credentials: SorobanCredentials::Address(SorobanAddressCredentials {
+                    address: caller.unwrap(),
+                    nonce: 0,
+                    signature_expiration_ledger: 0,
+                    signature: ScVal::Void,
+                }),
+                root_invocation: SorobanAuthorizedInvocation {
+                    function: SorobanAuthorizedFunction::ContractFn(call.clone()),
+                    sub_invocations: Default::default(),
+                },
+            };
+            let auth = entry.to_xdr_base64(Limits::none()).unwrap();
+            Ok(
+                serde_json::json!({"result": {"results": [{"auth": [auth], "xdr": "AAAAAQ=="}], "latestLedger": 7}}),
+            )
+        }
+        fn get(&self, _url: &str) -> Result<Option<serde_json::Value>, lever_rpc::Error> {
+            unreachable!()
+        }
+    }
+
+    const ADMIN: &str = "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER";
+    const OPERATOR: &str = "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS";
+    const PAUSER: &str = "GC7LSNNCRW4PNLLHIXE53RB7N5BKSQVXTGWYHIYBA7LAWY7XYPC4JGCP";
+
+    fn run(allowed: &[&str]) -> Callers {
+        let rpc = Rpc::new(
+            "http://gate",
+            Gate {
+                allowed: allowed.iter().map(|x| x.to_string()).collect(),
+            },
+        );
+        let candidates: Vec<(String, Address)> = [
+            ("Admin", ADMIN),
+            ("Operator", OPERATOR),
+            ("PauseAdmin", PAUSER),
+        ]
+        .iter()
+        .map(|(p, a)| (p.to_string(), Address::Account(a.to_string())))
+        .collect();
+        who_can_call(
+            &rpc,
+            &instance(),
+            &func(&[("user", "Address")]),
+            None,
+            &candidates,
+        )
+        .unwrap()
+        .unwrap()
+    }
+
+    #[test]
+    fn every_role_that_can_call_is_found_not_just_the_first() {
+        let r = run(&[ADMIN, OPERATOR]);
+        assert!(r.check.succeeded);
+        assert_eq!(
+            r.succeeded_for,
+            vec![ADMIN.to_string(), OPERATOR.to_string()]
+        );
+        assert_eq!(r.outsider_succeeded, Some(false));
+
+        let only = run(&[OPERATOR]);
+        assert_eq!(only.succeeded_for, vec![OPERATOR.to_string()]);
+        assert_eq!(only.check.needs_auth_from, vec![OPERATOR.to_string()]);
+    }
+
+    #[test]
+    fn a_function_open_to_any_signer_is_marked_so() {
+        let r = run(&[ADMIN, OUTSIDER]);
+        assert_eq!(r.outsider_succeeded, Some(true));
+        let none = run(&[]);
+        assert!(!none.check.succeeded);
+        assert!(none.succeeded_for.is_empty());
     }
 
     #[test]

@@ -91,7 +91,9 @@
           "CDGQFAOSQXRZEEVAXL4CIWNJZJINYOHYRGFRUCWSNIMW2LBOVLUC3CPK (Admin)"
         ],
         "error": null,
-        "ledger": 66129469
+        "ledger": 66132235,
+        "callers": [],
+        "outsider_succeeded": null
       }
     },
     {
@@ -106,7 +108,9 @@
           "CDGQFAOSQXRZEEVAXL4CIWNJZJINYOHYRGFRUCWSNIMW2LBOVLUC3CPK (Admin)"
         ],
         "error": null,
-        "ledger": 66129468
+        "ledger": 66132235,
+        "callers": [],
+        "outsider_succeeded": null
       }
     },
     {
@@ -121,7 +125,9 @@
           "CDGQFAOSQXRZEEVAXL4CIWNJZJINYOHYRGFRUCWSNIMW2LBOVLUC3CPK (Admin)"
         ],
         "error": null,
-        "ledger": 66129469
+        "ledger": 66132235,
+        "callers": [],
+        "outsider_succeeded": null
       }
     },
     {
@@ -144,7 +150,9 @@
           "CDGQFAOSQXRZEEVAXL4CIWNJZJINYOHYRGFRUCWSNIMW2LBOVLUC3CPK (Admin)"
         ],
         "error": null,
-        "ledger": 66129469
+        "ledger": 66132235,
+        "callers": [],
+        "outsider_succeeded": null
       }
     },
     {
@@ -157,7 +165,9 @@
         "succeeded": false,
         "needs_auth_from": [],
         "error": "HostError: Error(WasmVm, InvalidAction)",
-        "ledger": 66129468
+        "ledger": 66132235,
+        "callers": [],
+        "outsider_succeeded": null
       }
     },
     {
@@ -170,7 +180,9 @@
         "succeeded": true,
         "needs_auth_from": [],
         "error": null,
-        "ledger": 66129469
+        "ledger": 66132235,
+        "callers": [],
+        "outsider_succeeded": null
       }
     },
     {
@@ -185,7 +197,9 @@
           "CDGQFAOSQXRZEEVAXL4CIWNJZJINYOHYRGFRUCWSNIMW2LBOVLUC3CPK (Admin)"
         ],
         "error": null,
-        "ledger": 66129469
+        "ledger": 66132236,
+        "callers": [],
+        "outsider_succeeded": null
       }
     },
     {
@@ -200,7 +214,9 @@
           "CDGQFAOSQXRZEEVAXL4CIWNJZJINYOHYRGFRUCWSNIMW2LBOVLUC3CPK (Admin)"
         ],
         "error": null,
-        "ledger": 66129469
+        "ledger": 66132236,
+        "callers": [],
+        "outsider_succeeded": null
       }
     }
   ],
@@ -250,7 +266,7 @@
       "sac_admin": null,
       "sac_admin_held_by": null,
       "balance": {
-        "amount": "6996012456271699",
+        "amount": "6996012475315309",
         "authorized": true,
         "clawback": false
       },
@@ -375,7 +391,7 @@
         "truncated": false
       },
       "balance": {
-        "amount": "18978425070898",
+        "amount": "18928643091014",
         "authorized": true,
         "clawback": false
       },
@@ -500,7 +516,7 @@
         "truncated": false
       },
       "balance": {
-        "amount": "68813090251",
+        "amount": "68808616565",
         "authorized": true,
         "clawback": false
       },
@@ -545,7 +561,7 @@
       "source": "getLedgerEntries config settings 17 and 19 via https://rpc.lightsail.network"
     },
     {
-      "claim": "callers of admin functions checked with simulateTransaction against ledger 66129469; nothing was signed or submitted",
+      "claim": "callers of admin functions checked with simulateTransaction against ledger 66132236; nothing was signed or submitted",
       "source": "simulateTransaction via https://rpc.lightsail.network"
     }
   ],

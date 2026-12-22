@@ -1,0 +1,47 @@
+{
+  "body": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "method": "simulateTransaction",
+    "params": {
+      "transaction": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAYAAAAAAAAAAESnMjMYzbx/bvcwPOYNDTDzbhf2eqFaXo3gtMY2HSlgAAAABRzZXRfZW1pc3Npb25zX2NvbmZpZwAAAAEAAAAQAAAAAQAAAAAAAAAAAAAAAAAAAAA="
+    }
+  },
+  "method": "POST",
+  "response": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "events": [
+        "AAAAAQAAAAAAAAAAAAAAAgAAAAAAAAADAAAADwAAAAdmbl9jYWxsAAAAAA0AAAAgEpzIzGM28f273MDzmDQ0w824X9nqhWl6N4LTGNh0pYAAAAAPAAAAFHNldF9lbWlzc2lvbnNfY29uZmlnAAAAEAAAAAEAAAAA",
+        "AAAAAQAAAAAAAAABEpzIzGM28f273MDzmDQ0w824X9nqhWl6N4LTGNh0pYAAAAACAAAAAAAAAAIAAAAPAAAACWZuX3JldHVybgAAAAAAAA8AAAAUc2V0X2VtaXNzaW9uc19jb25maWcAAAAB"
+      ],
+      "latestLedger": 66132258,
+      "minResourceFee": "284899",
+      "results": [
+        {
+          "auth": [
+            "AAAAAQAAAAAAAAAAL6rW1T07iGOp21IbqOjZSqy3vAk8aKRWkhUg5nCyUtREuS35P7g5zAAAAAAAAAABAAAAAAAAAAESnMjMYzbx/bvcwPOYNDTDzbhf2eqFaXo3gtMY2HSlgAAAABRzZXRfZW1pc3Npb25zX2NvbmZpZwAAAAEAAAAQAAAAAQAAAAAAAAAA"
+          ],
+          "xdr": "AAAAAQ=="
+        }
+      ],
+      "stateChanges": [
+        {
+          "after": "AAAAAAAAAAYAAAAAAAAAAAAAAAAvqtbVPTuIY6nbUhuo6NlKrLe8CTxopFaSFSDmcLJS1AAAABVEuS35P7g5zAAAAAAAAAABAAAAAA==",
+          "before": null,
+          "key": "AAAABgAAAAAAAAAAL6rW1T07iGOp21IbqOjZSqy3vAk8aKRWkhUg5nCyUtQAAAAVRLkt+T+4OcwAAAAA",
+          "type": "created"
+        },
+        {
+          "after": "A1/iOgAAAAYAAAAAAAAAARKcyMxjNvH9u9zA85g0NMPNuF/Z6oVpejeC0xjYdKWAAAAADwAAAAhQb29sRW1pcwAAAAEAAAARAAAAAQAAAAAAAAAA",
+          "before": null,
+          "key": "AAAABgAAAAESnMjMYzbx/bvcwPOYNDTDzbhf2eqFaXo3gtMY2HSlgAAAAA8AAAAIUG9vbEVtaXMAAAAB",
+          "type": "created"
+        }
+      ],
+      "transactionData": "AAAAAQAAAAEAAAABAAAABAAAAAAAAAAAL6rW1T07iGOp21IbqOjZSqy3vAk8aKRWkhUg5nCyUtQAAAAGAAAAARKcyMxjNvH9u9zA85g0NMPNuF/Z6oVpejeC0xjYdKWAAAAADwAAAAdSZXNMaXN0AAAAAAEAAAAGAAAAARKcyMxjNvH9u9zA85g0NMPNuF/Z6oVpejeC0xjYdKWAAAAAFAAAAAEAAAAHpB/FPWdTtsBOsVsCHFUFI2akyODiG8cnAPRhJk7BNQ4AAAACAAAABgAAAAAAAAAAL6rW1T07iGOp21IbqOjZSqy3vAk8aKRWkhUg5nCyUtQAAAAVRLkt+T+4OcwAAAAAAAAABgAAAAESnMjMYzbx/bvcwPOYNDTDzbhf2eqFaXo3gtMY2HSlgAAAAA8AAAAIUG9vbEVtaXMAAAABABpebgAAASAAAACgAAAAAAAEWOM="
+    }
+  },
+  "url": "https://rpc.lightsail.network"
+}

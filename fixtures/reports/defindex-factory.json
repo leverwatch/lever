@@ -38,14 +38,16 @@
       "signature": "set_new_admin(new_admin: Address)",
       "category": "change_control",
       "meaning": "changes who holds control",
-      "who": "authorization from GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (Admin) (simulated at ledger 66129478)",
+      "who": "authorization from GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (Admin) (simulated at ledger 66132263)",
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
           "GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (Admin)"
         ],
         "error": null,
-        "ledger": 66129478
+        "ledger": 66132263,
+        "callers": [],
+        "outsider_succeeded": null
       }
     },
     {
@@ -53,14 +55,16 @@
       "signature": "set_defindex_receiver(new_fee_receiver: Address)",
       "category": "set_parameters",
       "meaning": "changes settings",
-      "who": "authorization from GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (Admin) (simulated at ledger 66129478)",
+      "who": "authorization from GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (Admin) (simulated at ledger 66132263)",
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
           "GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (Admin)"
         ],
         "error": null,
-        "ledger": 66129478
+        "ledger": 66132263,
+        "callers": [],
+        "outsider_succeeded": null
       }
     },
     {
@@ -68,14 +72,16 @@
       "signature": "set_defindex_fee(defindex_fee: u32)",
       "category": "set_parameters",
       "meaning": "changes settings",
-      "who": "authorization from GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (Admin) (simulated at ledger 66129478)",
+      "who": "authorization from GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (Admin) (simulated at ledger 66132263)",
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
           "GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (Admin)"
         ],
         "error": null,
-        "ledger": 66129478
+        "ledger": 66132263,
+        "callers": [],
+        "outsider_succeeded": null
       }
     },
     {
@@ -83,14 +89,16 @@
       "signature": "set_vault_wasm_hash(new_vault_wasm_hash: BytesN<32>)",
       "category": "set_deploy_code",
       "meaning": "changes code for contracts it deploys",
-      "who": "authorization from GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (Admin) (simulated at ledger 66129479)",
+      "who": "authorization from GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (Admin) (simulated at ledger 66132263)",
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
           "GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (Admin)"
         ],
         "error": null,
-        "ledger": 66129479
+        "ledger": 66132263,
+        "callers": [],
+        "outsider_succeeded": null
       }
     }
   ],
@@ -122,7 +130,7 @@
       "source": "getLedgerEntries config settings 17 and 19 via https://rpc.lightsail.network"
     },
     {
-      "claim": "callers of admin functions checked with simulateTransaction against ledger 66129479; nothing was signed or submitted",
+      "claim": "callers of admin functions checked with simulateTransaction against ledger 66132263; nothing was signed or submitted",
       "source": "simulateTransaction via https://rpc.lightsail.network"
     }
   ],
