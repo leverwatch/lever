@@ -10,11 +10,11 @@ Before you put money into a DeFi protocol, you should know who can change its ru
 
 ## What it has done so far
 
-As of 22 Dec 2026 (the site shows the live count):
+Since 22 Dec 2026:
 
 - **12 mainnet contracts mapped** from Blend v2, Soroswap, Aquarius and DeFindex: code, roles, signers, pause switches, asset powers, each with its evidence.
-- **2 data versions anchored on Stellar testnet**: the SHA-256 of each version's file list is recorded in the Lever registry ([a08b2afb…18e4](https://stellar.expert/explorer/testnet/tx/a08b2afbf4cc18fdcd756aa2df8340ac0a785a9a8961474ee0506d980eb718e4), [2e70661c…6eac](https://stellar.expert/explorer/testnet/tx/2e70661c0afa25ea8eb669ed4309dee5dad40f0d689887f5fb969a5f93a66eac)). A scheduled job publishes and anchors a new version every 6 hours.
-- **Watcher runs** that compare every contract's code, roles and switches with the previous snapshot and read code-upgrade events in between: 3 published, 0 changes found.
+- **Data versions anchored on Stellar testnet**: every 6 hours a scheduled job reads all 12 contracts again, publishes a new data version and records the SHA-256 of its file list in the Lever registry. The first is [transaction a08b2afb…18e4](https://stellar.expert/explorer/testnet/tx/a08b2afbf4cc18fdcd756aa2df8340ac0a785a9a8961474ee0506d980eb718e4). Each anchored version and its transaction is listed in lever-web's `data/anchors.json`, and `node scripts/verify.mjs` there rechecks them with no keys.
+- **Watcher runs** that compare every contract's code, roles and switches with the previous snapshot and read code-upgrade events in between. None has found a change so far.
 - **One manifest declared on chain** by the admin of Lever's testnet demo protocol ([transaction 8fb176f4…87d8](https://stellar.expert/explorer/testnet/tx/8fb176f408a5a39d9b90dcf054ff37c4d36d29a6689351756f8de2b76d7d87d8)).
 
 ## Judges: start here
@@ -24,7 +24,7 @@ As of 22 Dec 2026 (the site shows the live count):
 | The site's quick check (lever-web, `index.html`): paste any mainnet contract address | Whether its code can be replaced, and who is stored as admin with how many keys, read live in your browser | under 1 minute | nothing |
 | The site's contract page for the Soroswap aggregator v3 | The authority path down to one key, every admin call with its mainnet simulation | 1 minute | nothing |
 | `node scripts/verify.mjs` in lever-web | Every published file checked against its testnet anchor, ending in PASS or FAIL | 10 seconds | Node 18+ |
-| `docker build -t lever . && docker run --rm lever` here | The full demo: two contracts mapped, three docs-vs-chain checks, an on-chain manifest declaration, one live read | about 7 minutes | Docker |
+| `docker build -t lever . && docker run --rm lever` here | The full demo: two contracts mapped, three docs-vs-chain checks, an on-chain manifest declaration, one live read | about 4 to 7 minutes | Docker |
 | `python3 scripts/validate.py` here | Every reviewed report re-checked without Lever's code | about 1 minute | Stellar CLI 30+ |
 
 ## Who it is for
@@ -51,7 +51,7 @@ It reads each contract from the chain: the Wasm (whether it imports a host funct
 | Say who can freeze funds a protocol holds | Stellar Asset Contracts: the issuer's AUTH_REVOCABLE flag and each balance entry's clawback flag | `crates/graph/src/assets.rs` |
 | Catch freezes at the network level | CAP-77 frozen ledger keys (config settings 17 and 19) | `crates/graph/src/freeze.rs` |
 | Catch upgrades as they happen | `executable_update` system events | `crates/graph/src/watch.rs` |
-| Let a protocol sign its powers on chain | A Soroban registry that accepts a manifest hash only from an address holding a role | `leverwatch/lever-contracts` |
+| Let a protocol sign its powers on chain | A Soroban registry where each address records its own manifest hash; Lever counts only declarations by addresses that hold a role in the contract | `leverwatch/lever-contracts` |
 
 ## How it meets the judging criteria
 
