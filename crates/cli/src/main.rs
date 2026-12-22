@@ -430,6 +430,7 @@ fn check_manifest(
             .cloned()
             .unwrap_or_default()
             .iter()
+            .filter(|x| x["pending"] != true)
             .filter_map(|x| {
                 let a = x["address"].as_str()?;
                 let addr = if a.starts_with('C') {

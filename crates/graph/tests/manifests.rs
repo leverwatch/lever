@@ -66,7 +66,7 @@ fn soroswap_docs_leave_the_upgrade_key_unclaimed() {
     assert!(
         r.unclaimed
             .iter()
-            .any(|u| u.contains("Config.admin (1 of 1 keys)")),
+            .any(|u| u.contains("Config.admin (1 of 1 key)")),
         "{:?}",
         r.unclaimed
     );
@@ -87,11 +87,15 @@ fn aquarius_has_no_claims_so_every_power_is_unclaimed() {
         .unclaimed
         .iter()
         .any(|u| u.ends_with("code can be replaced")));
-    // eight role addresses, each able to act
+    // eight role addresses; FutureEmergencyAdmin is pending, so seven can act
     assert_eq!(
         r.unclaimed.iter().filter(|u| u.contains(": role ")).count(),
-        8
+        7
     );
+    assert!(r
+        .unclaimed
+        .iter()
+        .all(|u| !u.contains("FutureEmergencyAdmin")));
 }
 
 #[test]
@@ -129,5 +133,56 @@ fn false_claims_are_caught() {
             Verdict::CannotCheck
         ]
     );
-    assert!(r.results[1].observed.contains("Config.admin (1 of 1 keys)"));
+    assert!(r.results[1].observed.contains("Config.admin (1 of 1 key)"));
+}
+
+fn manifest(id: &str, claims: Value) -> Manifest {
+    serde_json::from_value(serde_json::json!({
+        "manifest": 1, "protocol": "t", "author": "test", "network": "mainnet",
+        "contracts": [{ "id": id, "name": "c", "claims": claims }]
+    }))
+    .unwrap()
+}
+
+const V21: &str = "CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO";
+
+#[test]
+fn min_keys_counts_the_keys_behind_an_owner_contract() {
+    // the v2.1 pool's admin is an ownable contract whose owner needs 4 of 7 keys
+    let too_strong = manifest(V21, serde_json::json!([{ "kind": "min_keys", "value": 5 }]));
+    let r = check(&too_strong, &reports());
+    assert_eq!(verdicts(&r), vec![Verdict::Differs], "{:#?}", r.results);
+    assert!(
+        r.results[0].observed.contains("owner needs 4 keys"),
+        "{}",
+        r.results[0].observed
+    );
+
+    let right = manifest(V21, serde_json::json!([{ "kind": "min_keys", "value": 4 }]));
+    assert_eq!(verdicts(&check(&right, &reports())), vec![Verdict::Matches]);
+}
+
+#[test]
+fn min_keys_cannot_judge_an_unresolved_holder_and_pending_roles_hold_no_power() {
+    let id = "CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4";
+    let report = serde_json::json!({
+        "contract": id,
+        "code": { "kind": "wasm", "can_replace_own_code": false },
+        "admin_functions": [],
+        "roles": [
+            { "path": "Admin", "address": "GA", "pending": false,
+              "held_by": { "kind": "unresolved", "reason": "rpc down" } },
+            { "path": "FutureAdmin", "address": "GB", "pending": true,
+              "held_by": { "kind": "keys", "needed": 1, "of": 1 } }
+        ]
+    });
+    let reports = HashMap::from([(id.to_string(), report)]);
+    let m = manifest(id, serde_json::json!([{ "kind": "min_keys", "value": 2 }]));
+    let r = check(&m, &reports);
+    assert_eq!(verdicts(&r), vec![Verdict::CannotCheck], "{:#?}", r.results);
+    assert!(
+        r.unclaimed.iter().all(|u| !u.contains("FutureAdmin")),
+        "{:?}",
+        r.unclaimed
+    );
 }

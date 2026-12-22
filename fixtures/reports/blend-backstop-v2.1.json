@@ -156,7 +156,8 @@
               "threshold": 2,
               "rewire_needed": 2,
               "other_signers": []
-            }
+            },
+            "pending": false
           },
           {
             "path": "role=admin",
@@ -168,7 +169,8 @@
               "threshold": 2,
               "rewire_needed": 2,
               "other_signers": []
-            }
+            },
+            "pending": false
           },
           {
             "path": "role=blocklister",
@@ -180,7 +182,8 @@
               "threshold": 0,
               "rewire_needed": 1,
               "other_signers": []
-            }
+            },
+            "pending": false
           },
           {
             "path": "role=minter_asset_controller",
@@ -192,7 +195,8 @@
               "threshold": 2,
               "rewire_needed": 2,
               "other_signers": []
-            }
+            },
+            "pending": false
           },
           {
             "path": "role=pauser",
@@ -204,7 +208,8 @@
               "threshold": 2,
               "rewire_needed": 2,
               "other_signers": []
-            }
+            },
+            "pending": false
           }
         ],
         "truncated": false
@@ -243,7 +248,7 @@
   ],
   "limits": [
     "Admin functions are candidates by name and signature; the spec does not say whose authorization each one checks.",
-    "Roles are storage addresses under role-like names; a role stored under an unusual name is listed as a dependency.",
+    "Roles are addresses in instance storage under role-like names (plus what protocol adapters add); a role under an unusual name is listed as a dependency, and one kept in persistent storage does not appear.",
     "A simulation that fails (for example, nothing pending to accept) leaves that function's caller unconfirmed; arguments are current storage values or placeholders, so a call that only fails for those arguments is not proof of who may call it."
   ]
 }

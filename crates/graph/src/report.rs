@@ -103,6 +103,9 @@ pub struct Role {
     pub path: String,
     pub address: String,
     pub held_by: HeldBy,
+    /// A role waiting to be accepted or applied (`FutureAdmin`, `PendingOwner`):
+    /// listed, but it holds no power yet.
+    pub pending: bool,
 }
 
 #[derive(Debug, Serialize)]
@@ -187,8 +190,12 @@ const ROLE_WORDS: &[&str] = &[
     "operator",
     "controller",
     "guardian",
-    "governor",
+    "govern",
     "keeper",
+    "upgrader",
+    "dao",
+    "multisig",
+    "timelock",
     "council",
     "emergency",
     "pause",
@@ -213,6 +220,13 @@ pub(crate) fn last_segment(path: &str) -> String {
         .next()
         .unwrap_or(path)
         .to_ascii_lowercase()
+}
+
+pub fn is_pending(path: &str) -> bool {
+    let p = last_segment(path);
+    ["future", "pending", "proposed", "candidate"]
+        .iter()
+        .any(|w| p.contains(w))
 }
 
 pub(crate) fn is_role(path: &str) -> bool {
@@ -264,6 +278,7 @@ fn held_by(h: &Holder) -> HeldBy {
                     path: path.clone(),
                     address: holder_address(h),
                     held_by: held_by(h),
+                    pending: is_pending(path),
                 })
                 .collect(),
             truncated: *truncated,
@@ -300,6 +315,7 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
                 path: path.into(),
                 address: a.to_string(),
                 held_by: held_by(&self.resolve_or_gap(a)),
+                pending: is_pending(path),
             })
             .collect()
     }
@@ -390,7 +406,7 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
         }];
         let mut limits = vec![
             "Admin functions are candidates by name and signature; the spec does not say whose authorization each one checks.".to_string(),
-            "Roles are storage addresses under role-like names; a role stored under an unusual name is listed as a dependency.".to_string(),
+            "Roles are addresses in instance storage under role-like names (plus what protocol adapters add); a role under an unusual name is listed as a dependency, and one kept in persistent storage does not appear.".to_string(),
         ];
 
         let mut admin_functions = Vec::new();
@@ -456,6 +472,7 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
                     path: "executable_owner".into(),
                     address: owner.to_string(),
                     held_by: held_by(&h),
+                    pending: false,
                 });
                 Code::ExternalRef {
                     owner: owner.to_string(),
@@ -487,6 +504,7 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
                     path: path.into(),
                     address: address.to_string(),
                     held_by: held_by(&h),
+                    pending: is_pending(path),
                 });
                 continue;
             }
@@ -659,9 +677,15 @@ mod tests {
             "OperationsAdmin",
             "Controller",
             "Role(keeper)",
+            "Governance",
+            "Upgrader",
+            "DaoTreasuryMultisig",
         ] {
             assert!(is_role(p), "{p}");
         }
+        assert!(is_pending("FutureEmergencyAdmin"));
+        assert!(is_pending("Config.pending_admin"));
+        assert!(!is_pending("EmergencyAdmin"));
         for p in [
             "Config.aqua_router",
             "BLNDTkn",

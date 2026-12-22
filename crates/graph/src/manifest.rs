@@ -89,15 +89,57 @@ pub struct CheckResult {
 
 fn held_summary(h: &Value) -> String {
     match h["kind"].as_str() {
-        Some("keys") => format!("{} of {} keys", h["needed"], h["of"]),
+        Some("keys") => {
+            let of = h["of"].as_u64().unwrap_or(0);
+            format!(
+                "{} of {of} key{}",
+                h["needed"],
+                if of == 1 { "" } else { "s" }
+            )
+        }
+        Some("contract") => match keys_behind(h) {
+            Some(n) => format!(
+                "a contract whose owner needs {n} key{}",
+                if n == 1 { "" } else { "s" }
+            ),
+            None => "a contract".into(),
+        },
         Some("locked") => "locked: no keys can sign".into(),
         Some(k) => k.replace('_', " "),
         None => "unknown".into(),
     }
 }
 
-fn can_act(h: &Value) -> bool {
-    !matches!(h["kind"].as_str(), Some("locked") | Some("missing_account"))
+/// A pending role holds no power yet; a locked or missing account cannot sign.
+fn can_act(role: &Value) -> bool {
+    role["pending"] != true
+        && !matches!(
+            role["held_by"]["kind"].as_str(),
+            Some("locked") | Some("missing_account")
+        )
+}
+
+/// Keys that must sign for a holder: its own, or those of the single owner of
+/// an owner-controlled contract. `None` when that cannot be read from the report.
+fn keys_behind(h: &Value) -> Option<u64> {
+    match h["kind"].as_str()? {
+        "keys" => h["needed"].as_u64(),
+        "contract" if h["contract_kind"] == "ownable" => {
+            let inner = h["inner"].as_array()?;
+            match inner.as_slice() {
+                [only]
+                    if only["path"]
+                        .as_str()?
+                        .to_ascii_lowercase()
+                        .ends_with("owner") =>
+                {
+                    keys_behind(&only["held_by"])
+                }
+                _ => None,
+            }
+        }
+        _ => None,
+    }
 }
 
 fn replaceable(report: &Value) -> Option<bool> {
@@ -207,7 +249,7 @@ pub fn check(m: &Manifest, reports: &std::collections::HashMap<String, Value>) -
                     );
                     let active: Vec<String> = roles
                         .iter()
-                        .filter(|x| can_act(&x["held_by"]))
+                        .filter(|x| can_act(x))
                         .filter_map(|x| x["path"].as_str().map(str::to_string))
                         .collect();
                     (
@@ -221,28 +263,36 @@ pub fn check(m: &Manifest, reports: &std::collections::HashMap<String, Value>) -
                     )
                 }
                 Claim::MinKeys { value, .. } => {
-                    let weak: Vec<String> = roles
-                        .iter()
-                        .filter(|x| {
-                            x["held_by"]["kind"] == "keys"
-                                && x["held_by"]["needed"].as_u64().unwrap_or(0) < *value
-                        })
-                        .map(|x| {
-                            format!(
-                                "{} ({})",
-                                x["path"].as_str().unwrap_or("?"),
-                                held_summary(&x["held_by"])
-                            )
-                        })
-                        .collect();
+                    let mut weak = Vec::new();
+                    let mut unknown = Vec::new();
+                    for x in roles.iter().filter(|x| can_act(x)) {
+                        let path = x["path"].as_str().unwrap_or("?");
+                        match keys_behind(&x["held_by"]) {
+                            Some(n) if n < *value => {
+                                weak.push(format!("{path} ({})", held_summary(&x["held_by"])))
+                            }
+                            Some(_) => {}
+                            None => unknown.push(path.to_string()),
+                        }
+                    }
+                    let observed = if !weak.is_empty() {
+                        format!("below it: {}", weak.join(", "))
+                    } else if !unknown.is_empty() {
+                        format!("keys not resolved for: {}", unknown.join(", "))
+                    } else {
+                        "all roles meet it".into()
+                    };
+                    let v = if !weak.is_empty() {
+                        Verdict::Differs
+                    } else if !unknown.is_empty() {
+                        Verdict::CannotCheck
+                    } else {
+                        Verdict::Matches
+                    };
                     (
                         format!("every role needs at least {value} keys"),
-                        if weak.is_empty() {
-                            "all roles meet it".into()
-                        } else {
-                            format!("below it: {}", weak.join(", "))
-                        },
-                        verdict(weak.is_empty()),
+                        observed,
+                        v,
                     )
                 }
                 Claim::Delay { what, seconds, .. } => (
@@ -270,7 +320,7 @@ pub fn check(m: &Manifest, reports: &std::collections::HashMap<String, Value>) -
         }
         for x in &roles {
             let path = x["path"].as_str().unwrap_or("?").to_string();
-            if !claimed_paths.contains(&path) && can_act(&x["held_by"]) {
+            if !claimed_paths.contains(&path) && can_act(x) {
                 unclaimed.push(format!(
                     "{label}: role {path} ({})",
                     held_summary(&x["held_by"])
