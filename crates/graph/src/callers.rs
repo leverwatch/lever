@@ -260,7 +260,12 @@ pub fn who_can_call<T: Transport>(
             seen.push(a);
         }
     }
+    // A success shows that an address can call only when the call asked for that
+    // address's own signature. When it asks for someone else (a stored role), the
+    // parameter named a target, not the caller, and the stored signer is the answer.
+    let asked = |c: &CallCheck, a: &str| c.succeeded && c.needs_auth_from.iter().any(|x| x == a);
     let mut first_ok = None;
+    let mut other_ok = None;
     let mut last = None;
     let mut succeeded_for = Vec::new();
     for a in seen.into_iter().take(MAX_CANDIDATES) {
@@ -268,9 +273,11 @@ pub fn who_can_call<T: Transport>(
             return Ok(None);
         };
         let check = check_call(rpc, contract, &f.name, args)?;
-        if check.succeeded {
+        if asked(&check, a.as_str()) {
             succeeded_for.push(a.to_string());
             first_ok.get_or_insert(check);
+        } else if check.succeeded {
+            other_ok.get_or_insert(check);
         } else {
             last = Some(check);
         }
@@ -280,11 +287,14 @@ pub fn who_can_call<T: Transport>(
         return Ok(None);
     };
     let out = check_call(rpc, contract, &f.name, args)?;
-    let outsider_succeeded = Some(out.succeeded);
-    let check = match (first_ok, last) {
-        (Some(c), _) => c,
-        (None, Some(c)) if !out.succeeded => c,
-        _ => out,
+    let outsider_succeeded = Some(asked(&out, OUTSIDER));
+    let check = match (first_ok, other_ok, last) {
+        (Some(c), _, _) => c,
+        (None, _, _) if outsider_succeeded == Some(true) => out,
+        (None, Some(c), _) => c,
+        (None, None, _) if out.succeeded => out,
+        (None, None, Some(c)) => c,
+        (None, None, None) => out,
     };
     Ok(Some(Callers {
         check,
@@ -498,6 +508,73 @@ mod tests {
         let only = run(&[OPERATOR]);
         assert_eq!(only.succeeded_for, vec![OPERATOR.to_string()]);
         assert_eq!(only.check.needs_auth_from, vec![OPERATOR.to_string()]);
+    }
+
+    /// Asks for the stored controller's signature whatever address the call is given.
+    struct Stored;
+
+    impl Transport for Stored {
+        fn post(
+            &self,
+            _url: &str,
+            body: &serde_json::Value,
+        ) -> Result<serde_json::Value, lever_rpc::Error> {
+            use stellar_xdr::{
+                SorobanAddressCredentials, SorobanAuthorizedFunction, SorobanAuthorizedInvocation,
+            };
+            let b64 = body["params"]["transaction"].as_str().unwrap();
+            let TransactionEnvelope::Tx(e) =
+                TransactionEnvelope::from_xdr_base64(b64, Limits::none()).unwrap()
+            else {
+                panic!()
+            };
+            let OperationBody::InvokeHostFunction(op) = &e.tx.operations[0].body else {
+                panic!()
+            };
+            let HostFunction::InvokeContract(call) = &op.host_function else {
+                panic!()
+            };
+            let stored = crate::assets::sc_address(&Address::Account(PAUSER.into())).unwrap();
+            let entry = SorobanAuthorizationEntry {
+                credentials: SorobanCredentials::Address(SorobanAddressCredentials {
+                    address: stored,
+                    nonce: 0,
+                    signature_expiration_ledger: 0,
+                    signature: ScVal::Void,
+                }),
+                root_invocation: SorobanAuthorizedInvocation {
+                    function: SorobanAuthorizedFunction::ContractFn(call.clone()),
+                    sub_invocations: Default::default(),
+                },
+            };
+            let auth = entry.to_xdr_base64(Limits::none()).unwrap();
+            Ok(
+                serde_json::json!({"result": {"results": [{"auth": [auth], "xdr": "AAAAAQ=="}], "latestLedger": 7}}),
+            )
+        }
+        fn get(&self, _url: &str) -> Result<Option<serde_json::Value>, lever_rpc::Error> {
+            unreachable!()
+        }
+    }
+
+    #[test]
+    fn a_target_named_like_a_caller_is_not_mistaken_for_who_may_call() {
+        // set_controller(manager): every attempt succeeds but asks for the stored controller
+        let rpc = Rpc::new("http://stored", Stored);
+        let candidates = vec![("Admin".to_string(), Address::Account(ADMIN.into()))];
+        let r = who_can_call(
+            &rpc,
+            &instance(),
+            &func(&[("manager", "Address")]),
+            None,
+            &candidates,
+        )
+        .unwrap()
+        .unwrap();
+        assert!(r.check.succeeded);
+        assert_eq!(r.check.needs_auth_from, vec![PAUSER.to_string()]);
+        assert!(r.succeeded_for.is_empty(), "{:?}", r.succeeded_for);
+        assert_eq!(r.outsider_succeeded, Some(false));
     }
 
     #[test]
