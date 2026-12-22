@@ -410,6 +410,22 @@ fn sha256_sums(dir: &Path) -> Res<String> {
     Ok(text)
 }
 
+/// A JSON list kept between runs: a missing file is an empty list, a damaged one is an error,
+/// never a silent restart.
+fn load_list(path: &Path) -> Res<Vec<Value>> {
+    match std::fs::read_to_string(path) {
+        Ok(t) => serde_json::from_str(&t).map_err(|e| {
+            format!(
+                "{} cannot be read ({e}); fix or move it, then run again",
+                path.display()
+            )
+            .into()
+        }),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Vec::new()),
+        Err(e) => Err(e.into()),
+    }
+}
+
 fn write_atomically(path: &Path, text: &str) -> Res<()> {
     let tmp = path.with_extension("tmp");
     std::fs::write(&tmp, text)?;
@@ -609,15 +625,16 @@ fn run(cli: Cli) -> Res<ExitCode> {
                 Ok(t) => serde_json::from_str(&t)?,
                 Err(_) => Snapshot::default(),
             };
+            // read both histories before anything is written, so a damaged file stops the run
+            let history_path = out.join("alerts.json");
+            let runs_path = out.join("runs.json");
+            let mut history: Vec<Alert> =
+                serde_json::from_value(Value::Array(load_list(&history_path)?))?;
+            let mut runs = load_list(&runs_path)?;
             let run = watch::run(&c.rpc, &ids, &previous)?;
             let (alerts, next) = (&run.alerts, &run.snapshot);
             std::fs::create_dir_all(&out)?;
             // keep a bounded history so the feed never grows without limit
-            let history_path = out.join("alerts.json");
-            let mut history: Vec<Alert> = std::fs::read_to_string(&history_path)
-                .ok()
-                .and_then(|t| serde_json::from_str(&t).ok())
-                .unwrap_or_default();
             history.extend(alerts.iter().cloned());
             history.sort_by_key(|a| std::cmp::Reverse(a.ledger));
             history.truncate(500);
@@ -625,11 +642,6 @@ fn run(cli: Cli) -> Res<ExitCode> {
             let feed = watch::atom("Lever alerts", "urn:lever:alerts", &now_rfc3339(), &history);
             write_atomically(&out.join("alerts.atom"), &feed)?;
             write_atomically(&state, &serde_json::to_string_pretty(next)?)?;
-            let runs_path = out.join("runs.json");
-            let mut runs: Vec<Value> = std::fs::read_to_string(&runs_path)
-                .ok()
-                .and_then(|t| serde_json::from_str(&t).ok())
-                .unwrap_or_default();
             runs.insert(0, run_entry(&now_rfc3339(), &ids, &previous, &run));
             runs.truncate(200);
             write_atomically(&runs_path, &serde_json::to_string_pretty(&runs)?)?;
@@ -870,6 +882,19 @@ mod tests {
         );
         assert_eq!(second["unreadable"], 1);
         assert_eq!(second["events_missed_from"], 50);
+    }
+
+    #[test]
+    fn a_damaged_run_log_is_an_error_not_a_fresh_start() {
+        let dir = std::env::temp_dir().join(format!("lever-load-list-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let missing = load_list(&dir.join("none.json")).unwrap();
+        assert!(missing.is_empty());
+        std::fs::write(dir.join("runs.json"), "[{\"time\": \"2026-12-22T").unwrap();
+        assert!(load_list(&dir.join("runs.json")).is_err());
+        std::fs::write(dir.join("ok.json"), "[{\"a\": 1}]").unwrap();
+        assert_eq!(load_list(&dir.join("ok.json")).unwrap().len(), 1);
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
