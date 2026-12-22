@@ -172,6 +172,12 @@ fn decode_executable(b64: &str) -> String {
     }
 }
 
+/// The ledger a getEvents cursor points at: the TOID before the dash, shifted by 32.
+pub fn cursor_ledger(cursor: &str) -> Option<u32> {
+    let toid: u64 = cursor.split('-').next()?.parse().ok()?;
+    u32::try_from(toid >> 32).ok()
+}
+
 /// Code replacements reported as system events since `start_ledger`.
 pub fn code_events<T: Transport>(
     rpc: &Rpc<T>,
@@ -204,16 +210,34 @@ pub fn code_events<T: Transport>(
                     tx: Some(e.tx_hash.clone()),
                 });
             }
-            if page.events.len() < 100 {
+            // getEvents scans a limited window per call (10,000 ledgers on public
+            // RPCs), so a short page is not the end: page on until the cursor
+            // reaches the latest ledger
+            let reached = page
+                .cursor
+                .as_deref()
+                .and_then(cursor_ledger)
+                .is_none_or(|l| l >= page.latest_ledger);
+            if page.events.len() < 100 && reached {
+                break;
+            }
+            if page.cursor.is_none() || page.cursor == cursor {
                 break;
             }
             cursor = page.cursor;
-            if cursor.is_none() {
-                break;
-            }
         }
     }
     Ok((alerts, latest))
+}
+
+pub struct Run {
+    pub alerts: Vec<Alert>,
+    pub snapshot: Snapshot,
+    /// First ledger whose upgrade events were read.
+    pub events_from: u32,
+    /// Set when the ledgers wanted had already left the RPC's retention window:
+    /// events from this ledger up to `events_from` were never read.
+    pub events_missed_from: Option<u32>,
 }
 
 /// One watch run: events since the snapshot, then a fresh read of every contract.
@@ -221,14 +245,16 @@ pub fn run<T: Transport>(
     rpc: &Rpc<T>,
     contracts: &[String],
     previous: &Snapshot,
-) -> Result<(Vec<Alert>, Snapshot), Error> {
-    let latest = rpc.latest_ledger()?;
+) -> Result<Run, Error> {
+    let (oldest, latest) = rpc.ledger_range()?;
     // first run: start a day back so the window is never empty (17280 ledgers at 5 s)
-    let start = if previous.last_ledger == 0 {
+    let wanted = if previous.last_ledger == 0 {
         latest.saturating_sub(17_280)
     } else {
         previous.last_ledger + 1
     };
+    let start = wanted.max(oldest);
+    let events_missed_from = (wanted < start).then_some(wanted);
     let (mut alerts, seen) = code_events(rpc, contracts, start)?;
     let mut next = Snapshot {
         last_ledger: seen.max(latest),
@@ -252,7 +278,12 @@ pub fn run<T: Transport>(
             }),
         }
     }
-    Ok((alerts, next))
+    Ok(Run {
+        alerts,
+        snapshot: next,
+        events_from: start,
+        events_missed_from,
+    })
 }
 
 fn xml_escape(s: &str) -> String {
@@ -292,6 +323,16 @@ pub fn atom(title: &str, feed_id: &str, updated: &str, alerts: &[Alert]) -> Stri
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cursor_points_at_its_ledger() {
+        // seen on mainnet: a scan from 66114695 stopped 9,999 ledgers later
+        assert_eq!(
+            cursor_ledger("0284003402482974719-4294967295"),
+            Some(66_124_694)
+        );
+        assert_eq!(cursor_ledger("junk"), None);
+    }
 
     fn state(exe: &str, roles: &[(&str, &str)], switches: &[(&str, &str)]) -> ContractState {
         ContractState {

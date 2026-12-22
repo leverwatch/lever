@@ -61,6 +61,21 @@ impl<T: Transport> Rpc<T> {
         })
     }
 
+    /// Oldest and latest ledger the server still holds events and transactions for.
+    pub fn ledger_range(&self) -> Result<(u32, u32), Error> {
+        let r = self.call("getHealth", json!({}))?;
+        let get = |k: &str| {
+            r.get(k)
+                .and_then(Value::as_u64)
+                .map(|x| x as u32)
+                .ok_or_else(|| Error::Json {
+                    url: self.url.clone(),
+                    message: format!("getHealth: no {k}"),
+                })
+        };
+        Ok((get("oldestLedger")?, get("latestLedger")?))
+    }
+
     pub fn latest_ledger(&self) -> Result<u32, Error> {
         let r = self.call("getLatestLedger", json!({}))?;
         r.get("sequence")

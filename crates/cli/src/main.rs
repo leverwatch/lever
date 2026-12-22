@@ -558,7 +558,8 @@ fn run(cli: Cli) -> Res<ExitCode> {
                 Ok(t) => serde_json::from_str(&t)?,
                 Err(_) => Snapshot::default(),
             };
-            let (alerts, next) = watch::run(&c.rpc, &ids, &previous)?;
+            let run = watch::run(&c.rpc, &ids, &previous)?;
+            let (alerts, next) = (&run.alerts, &run.snapshot);
             std::fs::create_dir_all(&out)?;
             // keep a bounded history so the feed never grows without limit
             let history_path = out.join("alerts.json");
@@ -572,16 +573,13 @@ fn run(cli: Cli) -> Res<ExitCode> {
             write_atomically(&history_path, &serde_json::to_string_pretty(&history)?)?;
             let feed = watch::atom("Lever alerts", "urn:lever:alerts", &now_rfc3339(), &history);
             write_atomically(&out.join("alerts.atom"), &feed)?;
-            write_atomically(&state, &serde_json::to_string_pretty(&next)?)?;
+            write_atomically(&state, &serde_json::to_string_pretty(next)?)?;
             let runs_path = out.join("runs.json");
             let mut runs: Vec<Value> = std::fs::read_to_string(&runs_path)
                 .ok()
                 .and_then(|t| serde_json::from_str(&t).ok())
                 .unwrap_or_default();
-            runs.insert(
-                0,
-                run_entry(&now_rfc3339(), &ids, &previous, &next, &alerts),
-            );
+            runs.insert(0, run_entry(&now_rfc3339(), &ids, &previous, &run));
             runs.truncate(200);
             write_atomically(&runs_path, &serde_json::to_string_pretty(&runs)?)?;
             println!(
@@ -590,7 +588,7 @@ fn run(cli: Cli) -> Res<ExitCode> {
                 next.last_ledger,
                 alerts.len()
             );
-            for a in &alerts {
+            for a in alerts {
                 println!("  {} {:?}: {}", a.contract, a.kind, a.detail);
             }
             Ok(ExitCode::SUCCESS)
@@ -736,14 +734,11 @@ fn run(cli: Cli) -> Res<ExitCode> {
 
 /// One line of the watcher's run log. `compared` counts contracts diffed against an
 /// earlier snapshot: on a first run it is 0, and only upgrade events were checked.
-fn run_entry(
-    time: &str,
-    ids: &[String],
-    previous: &Snapshot,
-    next: &Snapshot,
-    alerts: &[Alert],
-) -> Value {
-    let unreadable: Vec<&str> = alerts
+/// `changes` counts code, role and switch changes; contracts that could not be
+/// read are counted apart, as `unreadable`.
+fn run_entry(time: &str, ids: &[String], previous: &Snapshot, run: &watch::Run) -> Value {
+    let unreadable: Vec<&str> = run
+        .alerts
         .iter()
         .filter(|a| a.kind == watch::AlertKind::Unreadable)
         .map(|a| a.contract.as_str())
@@ -755,12 +750,16 @@ fn run_entry(
         .count();
     serde_json::json!({
         "time": time,
-        "ledger": next.last_ledger,
+        "ledger": run.snapshot.last_ledger,
         "contracts": ids.len(),
         "read": read.count(),
         "compared": compared,
         "first_run": previous.last_ledger == 0,
-        "new_alerts": alerts.len(),
+        "changes": run.alerts.len() - unreadable.len(),
+        "unreadable": unreadable.len(),
+        "new_alerts": run.alerts.len(),
+        "events_from": run.events_from,
+        "events_missed_from": run.events_missed_from,
     })
 }
 
@@ -782,17 +781,24 @@ mod tests {
     #[test]
     fn run_log_says_when_nothing_was_compared() {
         let ids: Vec<String> = ["CA", "CB"].map(String::from).to_vec();
-        let mut next = Snapshot {
+        let mut snap = Snapshot {
             last_ledger: 100,
             ..Default::default()
         };
         for id in &ids {
-            next.contracts.insert(id.clone(), Default::default());
+            snap.contracts.insert(id.clone(), Default::default());
         }
-        let first = run_entry("t", &ids, &Snapshot::default(), &next, &[]);
+        let run = |alerts: Vec<Alert>, missed: Option<u32>| watch::Run {
+            alerts,
+            snapshot: snap.clone(),
+            events_from: 90,
+            events_missed_from: missed,
+        };
+        let first = run_entry("t", &ids, &Snapshot::default(), &run(vec![], None));
         assert_eq!(first["first_run"], true);
         assert_eq!(first["compared"], 0);
         assert_eq!(first["read"], 2);
+        assert_eq!(first["changes"], 0);
 
         let unreadable = Alert {
             contract: "CB".into(),
@@ -801,11 +807,16 @@ mod tests {
             ledger: 101,
             tx: None,
         };
-        let second = run_entry("t", &ids, &next, &next, &[unreadable]);
+        let second = run_entry("t", &ids, &snap, &run(vec![unreadable], Some(50)));
         assert_eq!(second["first_run"], false);
         assert_eq!(second["compared"], 1);
         assert_eq!(second["read"], 1);
-        assert_eq!(second["new_alerts"], 1);
+        assert_eq!(
+            second["changes"], 0,
+            "an unreadable contract is not a change"
+        );
+        assert_eq!(second["unreadable"], 1);
+        assert_eq!(second["events_missed_from"], 50);
     }
 
     #[test]
