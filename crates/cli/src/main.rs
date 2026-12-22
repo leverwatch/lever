@@ -580,13 +580,7 @@ fn run(cli: Cli) -> Res<ExitCode> {
                 .unwrap_or_default();
             runs.insert(
                 0,
-                serde_json::json!({
-                    "time": now_rfc3339(),
-                    "ledger": next.last_ledger,
-                    "contracts": ids.len(),
-                    "read": ids.len() - alerts.iter().filter(|a| a.kind == watch::AlertKind::Unreadable).count(),
-                    "new_alerts": alerts.len(),
-                }),
+                run_entry(&now_rfc3339(), &ids, &previous, &next, &alerts),
             );
             runs.truncate(200);
             write_atomically(&runs_path, &serde_json::to_string_pretty(&runs)?)?;
@@ -740,6 +734,36 @@ fn run(cli: Cli) -> Res<ExitCode> {
     }
 }
 
+/// One line of the watcher's run log. `compared` counts contracts diffed against an
+/// earlier snapshot: on a first run it is 0, and only upgrade events were checked.
+fn run_entry(
+    time: &str,
+    ids: &[String],
+    previous: &Snapshot,
+    next: &Snapshot,
+    alerts: &[Alert],
+) -> Value {
+    let unreadable: Vec<&str> = alerts
+        .iter()
+        .filter(|a| a.kind == watch::AlertKind::Unreadable)
+        .map(|a| a.contract.as_str())
+        .collect();
+    let read = ids.iter().filter(|c| !unreadable.contains(&c.as_str()));
+    let compared = read
+        .clone()
+        .filter(|c| previous.contracts.contains_key(*c))
+        .count();
+    serde_json::json!({
+        "time": time,
+        "ledger": next.last_ledger,
+        "contracts": ids.len(),
+        "read": read.count(),
+        "compared": compared,
+        "first_run": previous.last_ledger == 0,
+        "new_alerts": alerts.len(),
+    })
+}
+
 fn main() -> ExitCode {
     match run(Cli::parse()) {
         Ok(code) => code,
@@ -754,6 +778,35 @@ fn main() -> ExitCode {
 mod tests {
     use super::*;
     use clap::CommandFactory;
+
+    #[test]
+    fn run_log_says_when_nothing_was_compared() {
+        let ids: Vec<String> = ["CA", "CB"].map(String::from).to_vec();
+        let mut next = Snapshot {
+            last_ledger: 100,
+            ..Default::default()
+        };
+        for id in &ids {
+            next.contracts.insert(id.clone(), Default::default());
+        }
+        let first = run_entry("t", &ids, &Snapshot::default(), &next, &[]);
+        assert_eq!(first["first_run"], true);
+        assert_eq!(first["compared"], 0);
+        assert_eq!(first["read"], 2);
+
+        let unreadable = Alert {
+            contract: "CB".into(),
+            kind: watch::AlertKind::Unreadable,
+            detail: String::new(),
+            ledger: 101,
+            tx: None,
+        };
+        let second = run_entry("t", &ids, &next, &next, &[unreadable]);
+        assert_eq!(second["first_run"], false);
+        assert_eq!(second["compared"], 1);
+        assert_eq!(second["read"], 1);
+        assert_eq!(second["new_alerts"], 1);
+    }
 
     #[test]
     fn cli_definition_is_valid() {
