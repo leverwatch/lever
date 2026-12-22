@@ -1,8 +1,76 @@
 # Lever
 
-Who can change, pause or drain a Stellar DeFi protocol, read from the chain instead of taken on faith.
+**Who can change, pause or drain a Stellar contract, read from the chain instead of taken on faith.**
 
-Work in progress. So far: the CLI skeleton, the RPC and Horizon read layer (`crates/rpc`), tested offline against mainnet responses recorded from 20 to 22 Dec 2026 (`fixtures/rpc`), and the Wasm reader (`crates/wasm`) that tells from a contract's imports whether it can replace its own code, and lists the functions its spec declares that look like admin actions (a candidate list by name and signature; the spec does not say whose authorization a function checks). `crates/graph` reads a contract's instance: which code it runs (Wasm hash, Stellar Asset Contract, or a Protocol 28 shared executable owned by another contract) and every value in its storage with the path that reached it, such as `Config.admin`. It also works out who can act for a G account: how many keys must sign a contract call (the account's medium threshold, ed25519 keys only, as the Soroban host checks it) and how many can change its signers (high threshold), or that no set of keys can. When an admin is a contract, it is classified from its code (custom account, timelock, governance, owner-controlled, Stellar Asset Contract, or unknown), its callable functions are listed, and the first four are followed to the accounts they hold power for, with a depth limit; anything that cannot be read stays in the map as unresolved. All of it comes together as a versioned JSON report per contract (code, roles and who holds them, pause switches, dependencies, candidate admin functions, evidence for each claim, and stated limits); `fixtures/reports` holds eight reviewed examples, including Blend's "Fixed v2.1" pool, whose admin is an owner-controlled contract held by a 4 of 7 multisig.
+Before you put money into a DeFi protocol, you should know who can change its rules. On Stellar mainnet, one key can replace the code of the Soroswap aggregator v3: its `upgrade` call, simulated at ledger 66,133,368, asked for the signature of `Config.admin` alone, an account whose single key meets its threshold. Lever finds facts like this for any contract and shows the evidence for each one.
+
+[![ci](https://github.com/leverwatch/lever/actions/workflows/ci.yml/badge.svg)](https://github.com/leverwatch/lever/actions/workflows/ci.yml)
+
+**Links:** [site and data (lever-web)](https://github.com/leverwatch/lever-web) · [contracts (lever-contracts)](https://github.com/leverwatch/lever-contracts) · [verify the record](https://github.com/leverwatch/lever-web/blob/main/scripts/verify.mjs) · [independent validation](scripts/validate.py) · [open data](https://github.com/leverwatch/lever-web/tree/main/data)
+
+## What it has done so far
+
+As of 22 Dec 2026 (the site shows the live count):
+
+- **12 mainnet contracts mapped** from Blend v2, Soroswap, Aquarius and DeFindex: code, roles, signers, pause switches, asset powers, each with its evidence.
+- **2 data versions anchored on Stellar testnet**: the SHA-256 of each version's file list is recorded in the Lever registry ([a08b2afb…18e4](https://stellar.expert/explorer/testnet/tx/a08b2afbf4cc18fdcd756aa2df8340ac0a785a9a8961474ee0506d980eb718e4), [2e70661c…6eac](https://stellar.expert/explorer/testnet/tx/2e70661c0afa25ea8eb669ed4309dee5dad40f0d689887f5fb969a5f93a66eac)). A scheduled job publishes and anchors a new version every 6 hours.
+- **Watcher runs** that compare every contract's code, roles and switches with the previous snapshot and read code-upgrade events in between: 3 published, 0 changes found.
+- **One manifest declared on chain** by the admin of Lever's testnet demo protocol ([transaction 8fb176f4…87d8](https://stellar.expert/explorer/testnet/tx/8fb176f408a5a39d9b90dcf054ff37c4d36d29a6689351756f8de2b76d7d87d8)).
+
+## Judges: start here
+
+| Path | What you will see | Time | What you need |
+| --- | --- | --- | --- |
+| The site's quick check (lever-web, `index.html`): paste any mainnet contract address | Whether its code can be replaced, and who is stored as admin with how many keys, read live in your browser | under 1 minute | nothing |
+| The site's contract page for the Soroswap aggregator v3 | The authority path down to one key, every admin call with its mainnet simulation | 1 minute | nothing |
+| `node scripts/verify.mjs` in lever-web | Every published file checked against its testnet anchor, ending in PASS or FAIL | 10 seconds | Node 18+ |
+| `docker build -t lever . && docker run --rm lever` here | The full demo: two contracts mapped, three docs-vs-chain checks, an on-chain manifest declaration, one live read | about 7 minutes | Docker |
+| `python3 scripts/validate.py` here | Every reviewed report re-checked without Lever's code | about 1 minute | Stellar CLI 30+ |
+
+## Who it is for
+
+- **Depositors and their wallets**, before money goes in: who can upgrade, pause or freeze it.
+- **Integrators** (aggregators, vaults, lending markets) deciding which contracts to route funds through, and watching them afterwards.
+- **Protocols** that want to publish their powers in a form anyone can check against the chain.
+
+## The problem
+
+SDF's DeFi security standards say: "Users and integrators should be able to see the full set of powers that exist over a protocol" ([Stellar DeFi security standards and best practices](https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices)). Today that view comes from each protocol's own docs, which are written by the party holding the powers and can be incomplete. In the public docs Lever read on 20 Dec 2026, Soroswap's and Aquarius's say nothing about upgrades, and their two contracts are exactly the ones on this list whose code can be replaced (see the manifests in lever-web).
+
+## What Lever does
+
+It reads each contract from the chain: the Wasm (whether it imports a host function that replaces its own code), instance storage (every address under a role-like name), each role holder's signers and thresholds on Horizon, contracts that hold roles, the assets the contract holds and who can freeze or claw them back, and CAP-77 network freezes. It then asks the network, through `simulateTransaction`, whose signature each admin function needs, trying every role and an outsider. A protocol can publish a powers manifest; Lever checks each claim against the chain and lists the powers the manifest leaves out.
+
+## Why it only works on Stellar
+
+| Need | Stellar feature | Where in the code |
+| --- | --- | --- |
+| Prove a contract can replace its code without reading its source | The `update_current_contract_wasm` (`l.6`) and `update_current_contract_executable_ref` (`l.j`) host imports | `crates/wasm/src/host.rs` |
+| Know whose signature an admin call needs, with nothing signed | `simulateTransaction` in recording mode returns every authorization a call requires | `crates/graph/src/callers.rs` |
+| Count the keys behind an admin | Account signers and the medium threshold, as the Soroban host checks them | `crates/graph/src/account.rs` |
+| Say who can freeze funds a protocol holds | Stellar Asset Contracts: the issuer's AUTH_REVOCABLE flag and each balance entry's clawback flag | `crates/graph/src/assets.rs` |
+| Catch freezes at the network level | CAP-77 frozen ledger keys (config settings 17 and 19) | `crates/graph/src/freeze.rs` |
+| Catch upgrades as they happen | `executable_update` system events | `crates/graph/src/watch.rs` |
+| Let a protocol sign its powers on chain | A Soroban registry that accepts a manifest hash only from an address holding a role | `leverwatch/lever-contracts` |
+
+## How it meets the judging criteria
+
+- **Working product (30): "Does it build, run and do what your README says?"** One command runs the demo from recorded mainnet responses; `lever scan` reads mainnet live; the site's quick check works on any contract; the registry is deployed on testnet with its source checked against the deployed hash in CI.
+- **Innovation (25): "new for Stellar, or a real twist."** Upgradeability proven from Wasm imports, callers confirmed by simulation with an outsider control, issuer and CAP-77 powers in the same map, manifests checked against the chain and declared on chain by role holders.
+- **Market fit (25): "who is it for, would they use it."** It answers the SDF standards' own requirement, for depositors, integrators and protocols, and keeps watching after the first look.
+- **Code quality (20): "would another developer trust it."** Separate crates for reads, Wasm and the power graph; golden tests on real mainnet Wasm; an independent validator; tests added for the findings of an internal review; CI with pinned actions.
+
+## The three repositories
+
+| Repo | What it holds |
+| --- | --- |
+| `leverwatch/lever` (this one) | The engine and the `lever` CLI: scan, check, watch, publish |
+| `leverwatch/lever-contracts` | The Soroban registry (testnet `CBDZQDWPP5GIDULOOEBPPNL5DFOV6GDDFHLR27VTQWGXU4SY25KMB6YJ`) and the demo protocol |
+| `leverwatch/lever-web` | The site, its published data, the 6-hourly track record and the verify script |
+
+## How it works
+
+The RPC and Horizon read layer (`crates/rpc`), tested offline against mainnet responses recorded from 20 to 22 Dec 2026 (`fixtures/rpc`), and the Wasm reader (`crates/wasm`) that tells from a contract's imports whether it can replace its own code, and lists the functions its spec declares that look like admin actions (a candidate list by name and signature; the spec does not say whose authorization a function checks). `crates/graph` reads a contract's instance: which code it runs (Wasm hash, Stellar Asset Contract, or a Protocol 28 shared executable owned by another contract) and every value in its storage with the path that reached it, such as `Config.admin`. It also works out who can act for a G account: how many keys must sign a contract call (the account's medium threshold, ed25519 keys only, as the Soroban host checks it) and how many can change its signers (high threshold), or that no set of keys can. When an admin is a contract, it is classified from its code (custom account, timelock, governance, owner-controlled, Stellar Asset Contract, or unknown), its callable functions are listed, and the first four are followed to the accounts they hold power for, with a depth limit; anything that cannot be read stays in the map as unresolved. All of it comes together as a versioned JSON report per contract (code, roles and who holds them, pause switches, dependencies, candidate admin functions, evidence for each claim, and stated limits); `fixtures/reports` holds eight reviewed examples, including Blend's "Fixed v2.1" pool, whose admin is an owner-controlled contract held by a 4 of 7 multisig.
 
 Reports also cover powers outside the protocol: for each Stellar asset contract it depends on, the asset, the issuer's signers, whether the issuer can freeze the protocol's balance (AUTH_REVOCABLE) or claw it back (the clawback flag on that balance entry), and who administers the asset contract, following an admin contract's own roles; plus any CAP-77 network freeze that touches the contract or its role accounts.
 
