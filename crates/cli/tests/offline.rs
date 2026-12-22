@@ -141,3 +141,28 @@ fn edited_manifest_no_longer_matches_its_declaration() {
     let text = String::from_utf8_lossy(&out.stdout);
     assert!(text.contains("does NOT match this file"), "{text}");
 }
+
+#[test]
+fn fetch_wasm_refuses_labels_that_leave_the_folder() {
+    let dir = std::env::temp_dir().join("lever-unsafe-sources");
+    std::fs::create_dir_all(&dir).unwrap();
+    let sources = dir.join("SOURCES.tsv");
+    std::fs::write(
+        &sources,
+        "label\tcontract\twasm_sha256\tledger\n../escape\tC\tabc\t1\n",
+    )
+    .unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_lever"))
+        .args([
+            "fetch-wasm",
+            "--sources",
+            sources.to_str().unwrap(),
+            "--out",
+            dir.join("out").to_str().unwrap(),
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("unsafe label"));
+    assert!(!dir.join("escape.wasm").exists());
+}

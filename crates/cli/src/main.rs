@@ -573,6 +573,15 @@ fn run(cli: Cli) -> Res<ExitCode> {
                 let [label, _contract, hash, ..] = cols.as_slice() else {
                     continue;
                 };
+                // labels become file names; refuse anything that could leave the folder
+                if label.is_empty()
+                    || !label
+                        .chars()
+                        .all(|c| c.is_ascii_alphanumeric() || "-_.".contains(c))
+                    || label.contains("..")
+                {
+                    return Err(format!("unsafe label in {}: {label:?}", sources.display()).into());
+                }
                 let path = out.join(format!("{label}.wasm"));
                 if std::fs::read(&path).is_ok_and(|b| hex(&Sha256::digest(&b)) == *hash) {
                     kept += 1;
