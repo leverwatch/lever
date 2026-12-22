@@ -11,7 +11,7 @@ use stellar_xdr::{Limits, WriteXdr};
 
 use crate::account::{AccountControl, Control};
 use crate::assets::{self, Balance};
-use crate::freeze::{FreezeView, NetworkFreeze};
+use crate::freeze::FreezeView;
 use crate::holder::{CodeSource, ContractKind, Holder, Resolver};
 use crate::{fetch_instance, Address, Error, Executable, Instance, LeafValue};
 
@@ -55,6 +55,28 @@ pub struct AssetPower {
     /// This contract's balance entry, if it has one.
     pub balance: Option<Balance>,
     pub note: Option<String>,
+    /// Set when the asset could not be read: the other fields then say nothing.
+    pub unresolved: Option<String>,
+}
+
+impl AssetPower {
+    /// A dependency or reserve that could not be read stays in the report as a gap.
+    pub fn unread(path: &str, token: &str, reason: String) -> Self {
+        AssetPower {
+            path: path.into(),
+            token: token.into(),
+            asset: "not read".into(),
+            issuer: None,
+            issuer_held_by: None,
+            can_freeze_balance: false,
+            can_claw_back_balance: false,
+            sac_admin: None,
+            sac_admin_held_by: None,
+            balance: None,
+            note: None,
+            unresolved: Some(reason),
+        }
+    }
 }
 
 #[derive(Debug, Serialize)]
@@ -350,6 +372,7 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
             }),
             sac_admin: info.sac_admin,
             balance: info.balance,
+            unresolved: None,
         }))
     }
 
@@ -476,7 +499,8 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
                     Ok(Some(p)) => asset_powers.push(p),
                     Ok(None) => {}
                     Err(e) => {
-                        limits.push(format!("Could not read dependency {path} ({token}): {e}"))
+                        limits.push(format!("Could not read dependency {path} ({token}): {e}"));
+                        asset_powers.push(AssetPower::unread(path, token, e.to_string()));
                     }
                 }
             }
@@ -509,7 +533,7 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
             }
             Err(e) => {
                 limits.push(format!("Could not read CAP-77 freeze settings: {e}"));
-                NetworkFreeze::default().view(&instance.contract, &role_addresses)
+                FreezeView::unread(e.to_string())
             }
         };
 

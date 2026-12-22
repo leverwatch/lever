@@ -94,7 +94,8 @@
         "truncated": false
       },
       "balance": null,
-      "note": null
+      "note": null,
+      "unresolved": null
     },
     {
       "path": "USDCTkn",
@@ -209,13 +210,16 @@
         "truncated": false
       },
       "balance": null,
-      "note": null
+      "note": null,
+      "unresolved": null
     }
   ],
   "network_freeze": {
     "frozen_keys_on_network": 4,
     "bypass_txs": 0,
-    "touching_this": []
+    "touching_this": [],
+    "read": true,
+    "error": null
   },
   "delays": [],
   "notes": [],

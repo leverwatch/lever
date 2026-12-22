@@ -206,7 +206,8 @@
         "truncated": false
       },
       "balance": null,
-      "note": null
+      "note": null,
+      "unresolved": null
     },
     {
       "path": "ResList[0]",
@@ -223,7 +224,8 @@
         "authorized": true,
         "clawback": false
       },
-      "note": "Native XLM has no issuer: only a CAP-77 quorum freeze by tier-1 validators can lock it."
+      "note": "Native XLM has no issuer: only a CAP-77 quorum freeze by tier-1 validators can lock it.",
+      "unresolved": null
     },
     {
       "path": "ResList[1]",
@@ -342,7 +344,8 @@
         "authorized": true,
         "clawback": false
       },
-      "note": null
+      "note": null,
+      "unresolved": null
     },
     {
       "path": "ResList[2]",
@@ -461,13 +464,16 @@
         "authorized": true,
         "clawback": false
       },
-      "note": null
+      "note": null,
+      "unresolved": null
     }
   ],
   "network_freeze": {
     "frozen_keys_on_network": 4,
     "bypass_txs": 0,
-    "touching_this": []
+    "touching_this": [],
+    "read": true,
+    "error": null
   },
   "delays": [
     {

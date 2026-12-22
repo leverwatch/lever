@@ -102,3 +102,51 @@ fn reports_match_reviewed_golden_files() {
         assert_eq!(report_json(&code, id), want, "{label}");
     }
 }
+
+/// The fixtures minus every recorded read of the CAP-77 settings, so that read fails.
+fn fixtures_without_freeze_settings() -> std::path::PathBuf {
+    let dir = std::env::temp_dir().join(format!("lever-nofreeze-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    for e in std::fs::read_dir(format!("{ROOT}/rpc")).unwrap() {
+        let p = e.unwrap().path();
+        let text = std::fs::read_to_string(&p).unwrap();
+        if !text.contains("AAAACAAAABE=") {
+            std::fs::write(dir.join(p.file_name().unwrap()), text).unwrap();
+        }
+    }
+    dir
+}
+
+#[test]
+fn an_unread_freeze_setting_is_not_reported_as_no_freeze() {
+    let dir = fixtures_without_freeze_settings();
+    let t = FixtureTransport::replay(&dir);
+    let rpc = Rpc::new("https://rpc.lightsail.network", &t);
+    let horizon = Horizon::new("https://horizon.stellar.org", &t);
+    let code = OneWasm(HashMap::from([(
+        "72138d720c2d89831906a5f6e88dcf832abda02125fa32e9f0ebf1714041901f",
+        wat::parse_str("(module)").unwrap(),
+    )]));
+    let r = Resolver {
+        rpc: &rpc,
+        horizon: &horizon,
+        code: &code,
+        max_depth: 3,
+        simulate_calls: false,
+    };
+    let rep = serde_json::to_value(
+        r.report(
+            "mainnet",
+            "CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4",
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert_eq!(
+        rep["network_freeze"]["read"], false,
+        "{}",
+        rep["network_freeze"]
+    );
+    assert!(rep["network_freeze"]["error"].is_string());
+}

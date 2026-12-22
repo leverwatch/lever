@@ -90,6 +90,11 @@ fn blend_pool<T: Transport, C: CodeSource>(
         Err(e) => {
             rep.limits
                 .push(format!("Could not read the Blend reserve list: {e}"));
+            rep.asset_powers.push(crate::report::AssetPower::unread(
+                "ResList",
+                pool,
+                e.to_string(),
+            ));
             return;
         }
     };
@@ -104,9 +109,15 @@ fn blend_pool<T: Transport, C: CodeSource>(
         match r.asset_power(&leaf.path, token, &instance.contract) {
             Ok(Some(p)) => rep.asset_powers.push(p),
             Ok(None) => {}
-            Err(e) => rep
-                .limits
-                .push(format!("Could not read reserve {token}: {e}")),
+            Err(e) => {
+                rep.limits
+                    .push(format!("Could not read reserve {token}: {e}"));
+                rep.asset_powers.push(crate::report::AssetPower::unread(
+                    &leaf.path,
+                    token,
+                    e.to_string(),
+                ));
+            }
         }
         let key = ScVal::Vec(Some(ScVec(
             vec![

@@ -24,6 +24,21 @@ pub struct FreezeView {
     pub bypass_txs: usize,
     /// Frozen keys that belong to this contract or to an address holding a role in it.
     pub touching_this: Vec<String>,
+    /// False when the settings could not be read: the counts above then mean nothing.
+    pub read: bool,
+    pub error: Option<String>,
+}
+
+impl FreezeView {
+    pub fn unread(error: String) -> Self {
+        FreezeView {
+            frozen_keys_on_network: 0,
+            bypass_txs: 0,
+            touching_this: Vec::new(),
+            read: false,
+            error: Some(error),
+        }
+    }
 }
 
 pub fn fetch_freeze<T: Transport>(rpc: &Rpc<T>) -> Result<NetworkFreeze, Error> {
@@ -90,6 +105,8 @@ impl NetworkFreeze {
             frozen_keys_on_network: self.frozen.len(),
             bypass_txs: self.bypass_txs,
             touching_this,
+            read: true,
+            error: None,
         }
     }
 }

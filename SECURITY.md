@@ -17,4 +17,4 @@ This is the Lever team's own review, done on 22 Dec 2026. It is not an audit.
 
 - Lever's conclusions are only as good as the chain data and the methods described in the README. Candidate admin functions are found by name and signature; a simulation that fails leaves a caller unconfirmed.
 - Reports reflect the ledger at the time they were read; the watcher exists because control can change later.
-- Public RPC and Horizon endpoints can rate-limit or fail; Lever reports those as unresolved rather than guessing.
+- Public RPC and Horizon endpoints can rate-limit or fail; Lever keeps those reads in the report as gaps (an unresolved holder, an asset marked not read, `network_freeze.read: false`, a manifest declaration lookup listed as unread) rather than turning them into a "none".
