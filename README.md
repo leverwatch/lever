@@ -13,7 +13,7 @@ Before you put money into a DeFi protocol, you should know who can change its ru
 Since 22 Dec 2026:
 
 - **12 mainnet contracts mapped** from Blend v2, Soroswap, Aquarius and DeFindex: code, roles, signers, pause switches, asset powers, each with its evidence.
-- **Data versions anchored on Stellar testnet**: every 6 hours a scheduled job reads all 12 contracts again, publishes a new data version and records the SHA-256 of its file list in the Lever registry. The first is [transaction a08b2afb…18e4](https://stellar.expert/explorer/testnet/tx/a08b2afbf4cc18fdcd756aa2df8340ac0a785a9a8961474ee0506d980eb718e4). Each anchored version and its transaction is listed in lever-web's `data/anchors.json`, and `node scripts/verify.mjs` there rechecks them with no keys.
+- **Data versions anchored on Stellar testnet**: several times a day (GitHub has run it every 5 to 9 hours) a scheduled job reads all 12 contracts again, publishes a new data version and records the SHA-256 of its file list in the Lever registry. The first is [transaction a08b2afb…18e4](https://stellar.expert/explorer/testnet/tx/a08b2afbf4cc18fdcd756aa2df8340ac0a785a9a8961474ee0506d980eb718e4). Each anchored version and its transaction is listed in lever-web's `data/anchors.json`, and `node scripts/verify.mjs` there rechecks them with no keys.
 - **Watcher runs** that compare every contract's code, roles and switches with the previous snapshot and read code-upgrade events in between. None has found a change so far.
 - **One manifest declared on chain** by the admin of Lever's testnet demo protocol ([transaction 8fb176f4…87d8](https://stellar.expert/explorer/testnet/tx/8fb176f408a5a39d9b90dcf054ff37c4d36d29a6689351756f8de2b76d7d87d8)).
 
@@ -66,7 +66,7 @@ It reads each contract from the chain: the Wasm (whether it imports a host funct
 | --- | --- |
 | `leverwatch/lever` (this one) | The engine and the `lever` CLI: scan, check, watch, publish |
 | `leverwatch/lever-contracts` | The Soroban registry (testnet `CBDZQDWPP5GIDULOOEBPPNL5DFOV6GDDFHLR27VTQWGXU4SY25KMB6YJ`) and the demo protocol |
-| `leverwatch/lever-web` | The site, its published data, the 6-hourly track record and the verify script |
+| `leverwatch/lever-web` | The site, its published data, the scheduled track record and the verify script |
 
 ## How it works
 
