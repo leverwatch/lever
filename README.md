@@ -110,9 +110,10 @@ python3 scripts/validate.py --self-test && python3 scripts/validate.py   # needs
 
 ```sh
 lever scan <contract-id>              # who can change, pause or drain it (add --json for the report)
+lever activity <G-account>            # when a role account last sent a transaction, how often, and its privileged-looking calls (90 days of Horizon history)
 lever check manifests/examples/blend.json   # verdict per claim; exits 1 if any claim differs, 3 if none could be checked
 lever watch                            # one watcher run over protocols.json; writes watch-out/alerts.json, alerts.atom and a run log runs.json
-lever publish                          # reports for protocols.json, manifest checks and watcher files under public/data/<version>/, pointer written last
+lever publish                          # reports for protocols.json, manifest checks, keys.json (activity of every role account) and watcher files under public/data/<version>/, pointer written last
 ```
 
 All commands read mainnet live by default. `--record <dir>` saves every response a command reads; `--offline` replays the responses recorded in `fixtures/rpc` and needs the contracts' Wasm locally: `lever fetch-wasm` downloads it by hash. The watcher only runs live.

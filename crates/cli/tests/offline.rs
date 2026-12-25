@@ -279,9 +279,19 @@ fn publish_writes_reports_checks_and_a_pointer_to_them() {
     let listed: Vec<&str> = sums.lines().collect();
     assert_eq!(
         listed.len(),
-        12 + 5 + 1,
-        "12 reports, 5 checks and index.json"
+        12 + 5 + 2,
+        "12 reports, 5 checks, index.json and keys.json"
     );
+    // every role account is listed; with no recorded Horizon history each says why it was not read
+    let keys: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(dir.join("keys.json")).unwrap()).unwrap();
+    let accounts = keys["accounts"].as_array().unwrap();
+    assert!(accounts.iter().any(|a| a["account"]
+        == "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER"
+        && a["roles"][0]["path"] == "Config.admin"));
+    assert!(accounts
+        .iter()
+        .all(|a| a["activity"].is_object() || a["error"].is_string()));
     for line in listed {
         let (hash, rel) = line.split_once("  ").unwrap();
         let actual: String = Sha256::digest(std::fs::read(dir.join(rel)).unwrap())

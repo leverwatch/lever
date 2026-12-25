@@ -70,6 +70,15 @@ enum Command {
         #[arg(long, default_value = "testnet")]
         registry_network: String,
     },
+    /// Show what an account has been doing: when it last sent a transaction, how often,
+    /// and which calls with privileged-looking names it made, read from Horizon history.
+    Activity {
+        account: String,
+        #[command(flatten)]
+        net: Net,
+        #[arg(long)]
+        json: bool,
+    },
     /// Run the watcher once: read events and contracts, update the state file, write alerts.
     Watch {
         /// protocols.json, or a file with one contract ID per line
@@ -368,6 +377,68 @@ fn contract_ids(path: &Path) -> Res<Vec<String>> {
 }
 
 /// RFC 3339 UTC time for the system clock, without pulling in a date crate.
+/// Every account address holding a role, including roles inside contracts that hold one.
+fn account_roles(roles: &[lever_graph::report::Role], prefix: &str) -> Vec<(String, String, bool)> {
+    use lever_graph::report::HeldBy;
+    let mut out = Vec::new();
+    for r in roles {
+        let path = format!("{prefix}{}", r.path);
+        if r.address.starts_with('G') {
+            out.push((path.clone(), r.address.clone(), r.pending));
+        }
+        if let HeldBy::Contract { inner, .. } = &r.held_by {
+            out.extend(account_roles(inner, &format!("{path} > ")));
+        }
+    }
+    out
+}
+
+fn print_activity(a: &lever_graph::activity::KeyActivity) {
+    println!(
+        "{} (Horizon history from ledger {} up to {})",
+        a.account, a.history_from_ledger, a.as_of
+    );
+    match &a.last_sent {
+        Some(s) => println!("  last sent: {} ({}, tx {})", s.time, s.kind, s.tx),
+        None => println!("  last sent: nothing in the history read"),
+    }
+    println!(
+        "  last {} days: sent on {} days, {} operations, {} contract calls to {} contracts",
+        a.recent_days,
+        a.active_days_recent,
+        a.sent_recent,
+        a.contract_calls_recent,
+        a.contracts_called_recent
+    );
+    println!(
+        "  privileged-looking calls in the last {} days: {}",
+        a.history_days,
+        a.privileged_calls.len()
+    );
+    for c in &a.privileged_calls {
+        println!(
+            "    {}  {}  {} ({})  tx {}",
+            c.time,
+            c.contract,
+            c.function,
+            c.category.label(),
+            c.tx
+        );
+        if let Some(h) = &c.code_hash {
+            println!("      names Wasm {h}");
+        }
+    }
+    if !a.complete {
+        println!(
+            "  read stopped at the page limit, back to {}",
+            a.read_back_to.as_deref().unwrap_or("?")
+        );
+    }
+    for l in &a.limits {
+        println!("  limit: {l}");
+    }
+}
+
 fn now_rfc3339() -> String {
     let secs = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -568,6 +639,16 @@ fn run(cli: Cli) -> Res<ExitCode> {
             }
             Ok(ExitCode::SUCCESS)
         }
+        Command::Activity { account, net, json } => {
+            let c = connect(&net)?;
+            let a = lever_graph::activity::read(&c.horizon, &account)?;
+            if json {
+                println!("{}", serde_json::to_string_pretty(&a)?);
+            } else {
+                print_activity(&a);
+            }
+            Ok(ExitCode::SUCCESS)
+        }
         Command::Check {
             manifest,
             net,
@@ -732,11 +813,15 @@ fn run(cli: Cli) -> Res<ExitCode> {
             let version_dir = out.join("data").join(&stamp);
             std::fs::create_dir_all(version_dir.join("reports"))?;
             let mut index = Vec::new();
+            let mut holders: std::collections::BTreeMap<String, Vec<Value>> = Default::default();
             for p in doc["protocols"].as_array().ok_or("no protocols list")? {
                 for k in p["contracts"].as_array().cloned().unwrap_or_default() {
                     let id = k["id"].as_str().ok_or("contract without id")?;
                     match report(&c, &net, id, true) {
                         Ok(r) => {
+                            for (path, address, pending) in account_roles(&r.roles, "") {
+                                holders.entry(address).or_default().push(serde_json::json!({ "contract": id, "path": path, "pending": pending }));
+                            }
                             std::fs::write(
                                 version_dir.join("reports").join(format!("{id}.json")),
                                 serde_json::to_string_pretty(&r)?,
@@ -787,6 +872,22 @@ fn run(cli: Cli) -> Res<ExitCode> {
                     ),
                 }
             }
+            let mut keys = Vec::new();
+            for (account, roles) in holders {
+                let entry = match lever_graph::activity::read(&c.horizon, &account) {
+                    Ok(a) => {
+                        serde_json::json!({ "account": account, "roles": roles, "activity": a })
+                    }
+                    Err(e) => {
+                        serde_json::json!({ "account": account, "roles": roles, "error": e.to_string() })
+                    }
+                };
+                keys.push(entry);
+            }
+            std::fs::write(
+                version_dir.join("keys.json"),
+                serde_json::to_string_pretty(&serde_json::json!({ "accounts": keys }))?,
+            )?;
             let mut watch_files = Vec::new();
             for f in ["alerts.json", "runs.json"] {
                 if let Ok(text) = std::fs::read_to_string(watch_out.join(f)) {
