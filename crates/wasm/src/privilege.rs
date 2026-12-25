@@ -91,6 +91,7 @@ pub fn classify(f: &Function, can_replace_code: bool) -> Option<Category> {
         return None;
     }
     let code_like = n.contains("upgrade")
+        || n.contains("_code")
         || n.contains("wasm")
         || n.contains("_hash")
         || n.contains("executable");
@@ -162,6 +163,13 @@ mod tests {
         let up = f("upgrade", &[("wasm_hash", "BytesN<32>")]);
         assert_eq!(classify(&up, true), Some(Category::ReplaceCode));
         assert_eq!(classify(&up, false), Some(Category::SetDeployCode));
+    }
+
+    #[test]
+    fn setting_code_for_other_contracts_is_a_code_change() {
+        let set = f("set_vault_code", &[("new_code", "BytesN<32>")]);
+        assert_eq!(classify(&set, true), Some(Category::SetDeployCode));
+        assert_eq!(classify(&f("vault_code", &[]), true), None);
     }
 
     #[test]
