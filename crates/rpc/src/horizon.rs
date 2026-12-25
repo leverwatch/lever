@@ -56,6 +56,52 @@ impl<T: Transport> Horizon<T> {
         &self.url
     }
 
+    /// Close time of the newest ledger Horizon has ingested (RFC 3339), and the oldest
+    /// ledger it still keeps history for: public Horizon drops older history.
+    pub fn history_range(&self) -> Result<(String, u32), Error> {
+        let url = format!("{}/", self.url);
+        let v = self.transport.get(&url)?.unwrap_or_default();
+        match (
+            v["history_latest_ledger_closed_at"].as_str(),
+            v["history_elder_ledger"].as_u64(),
+        ) {
+            (Some(t), Some(l)) => Ok((t.to_string(), l as u32)),
+            _ => Err(Error::Json {
+                url,
+                message: "no history_latest_ledger_closed_at or history_elder_ledger".into(),
+            }),
+        }
+    }
+
+    /// One page of an account's operations, newest first, starting after `cursor`.
+    /// Horizon lists operations the account took part in, not only those it sent.
+    pub fn operations(
+        &self,
+        id: &str,
+        cursor: Option<&str>,
+        limit: u32,
+    ) -> Result<Vec<serde_json::Value>, Error> {
+        stellar_strkey::ed25519::PublicKey::from_string(id)
+            .map_err(|_| Error::Address(id.to_string()))?;
+        let mut url = format!(
+            "{}/accounts/{id}/operations?order=desc&limit={limit}",
+            self.url
+        );
+        if let Some(c) = cursor {
+            url.push_str(&format!("&cursor={c}"));
+        }
+        let Some(v) = self.transport.get(&url)? else {
+            return Ok(Vec::new());
+        };
+        v["_embedded"]["records"]
+            .as_array()
+            .cloned()
+            .ok_or(Error::Json {
+                url,
+                message: "no _embedded.records".into(),
+            })
+    }
+
     /// `Ok(None)` when the account does not exist (never funded, or merged).
     pub fn account(&self, id: &str) -> Result<Option<Account>, Error> {
         stellar_strkey::ed25519::PublicKey::from_string(id)

@@ -1,6 +1,7 @@
 //! The map of who can change, pause or drain a contract.
 
 pub mod account;
+pub mod activity;
 mod adapters;
 mod address;
 pub mod assets;
