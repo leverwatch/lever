@@ -79,6 +79,18 @@ enum Command {
         #[arg(long)]
         json: bool,
     },
+    /// What a contract holds and what it is worth: every token it references, plus every token
+    /// the price oracle covers, priced by that oracle (read by simulation).
+    Holdings {
+        contract: String,
+        #[command(flatten)]
+        net: Net,
+        /// SEP-40 oracle to price with; the default is the one the mapped Blend pools use.
+        #[arg(long, default_value = lever_graph::value::DEFAULT_ORACLE)]
+        oracle: String,
+        #[arg(long)]
+        json: bool,
+    },
     /// Run the watcher once: read events and contracts, update the state file, write alerts.
     Watch {
         /// protocols.json, or a file with one contract ID per line
@@ -649,6 +661,42 @@ fn run(cli: Cli) -> Res<ExitCode> {
             }
             Ok(ExitCode::SUCCESS)
         }
+        Command::Holdings {
+            contract,
+            net,
+            oracle,
+            json,
+        } => {
+            let c = connect(&net)?;
+            let o = lever_graph::value::oracle(&c.rpc, &oracle)?;
+            let r = report(&c, &net, &contract, false)?;
+            let h = lever_graph::value::holdings(&c.rpc, &o, &r)?;
+            if json {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(
+                        &serde_json::json!({ "oracle": o, "holdings": h })
+                    )?
+                );
+            } else {
+                println!("{contract} priced by {} (base {})", o.contract, o.base);
+                for x in &h.holdings {
+                    let v = x
+                        .value
+                        .map(|v| format!("{v:.2} {}", o.base))
+                        .unwrap_or_else(|| x.unpriced.clone().unwrap_or_default());
+                    println!(
+                        "  {:>24}  {}  ({}, found in {})",
+                        format!("{:.7}", x.amount.parse::<f64>().unwrap_or(0.0) / 1e7),
+                        x.asset,
+                        v,
+                        x.found_by
+                    );
+                }
+                println!("  total priced: {:.2} {}", h.total, o.base);
+            }
+            Ok(ExitCode::SUCCESS)
+        }
         Command::Check {
             manifest,
             net,
@@ -814,11 +862,20 @@ fn run(cli: Cli) -> Res<ExitCode> {
             std::fs::create_dir_all(version_dir.join("reports"))?;
             let mut index = Vec::new();
             let mut holders: std::collections::BTreeMap<String, Vec<Value>> = Default::default();
+            // read once; a failure leaves values.json saying why instead of a missing file
+            let oracle = lever_graph::value::oracle(&c.rpc, lever_graph::value::DEFAULT_ORACLE);
+            let mut holdings = Vec::new();
             for p in doc["protocols"].as_array().ok_or("no protocols list")? {
                 for k in p["contracts"].as_array().cloned().unwrap_or_default() {
                     let id = k["id"].as_str().ok_or("contract without id")?;
                     match report(&c, &net, id, true) {
                         Ok(r) => {
+                            if let Ok(o) = &oracle {
+                                match lever_graph::value::holdings(&c.rpc, o, &r) {
+                                    Ok(h) => holdings.push(serde_json::to_value(h)?),
+                                    Err(e) => holdings.push(serde_json::json!({ "contract": id, "error": e.to_string() })),
+                                }
+                            }
                             for (path, address, pending) in account_roles(&r.roles, "") {
                                 holders.entry(address).or_default().push(serde_json::json!({ "contract": id, "path": path, "pending": pending }));
                             }
@@ -887,6 +944,16 @@ fn run(cli: Cli) -> Res<ExitCode> {
             std::fs::write(
                 version_dir.join("keys.json"),
                 serde_json::to_string_pretty(&serde_json::json!({ "accounts": keys }))?,
+            )?;
+            let values = match &oracle {
+                Ok(o) => serde_json::json!({ "oracle": o, "contracts": holdings }),
+                Err(e) => {
+                    serde_json::json!({ "oracle": null, "error": e.to_string(), "contracts": [] })
+                }
+            };
+            std::fs::write(
+                version_dir.join("values.json"),
+                serde_json::to_string_pretty(&values)?,
             )?;
             let mut watch_files = Vec::new();
             for f in ["alerts.json", "runs.json"] {

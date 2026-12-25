@@ -279,8 +279,8 @@ fn publish_writes_reports_checks_and_a_pointer_to_them() {
     let listed: Vec<&str> = sums.lines().collect();
     assert_eq!(
         listed.len(),
-        12 + 5 + 2,
-        "12 reports, 5 checks, index.json and keys.json"
+        12 + 5 + 3,
+        "12 reports, 5 checks, index.json, keys.json and values.json"
     );
     // every role account is listed; with no recorded Horizon history each says why it was not read
     let keys: serde_json::Value =
@@ -292,6 +292,10 @@ fn publish_writes_reports_checks_and_a_pointer_to_them() {
     assert!(accounts
         .iter()
         .all(|a| a["activity"].is_object() || a["error"].is_string()));
+    // values.json always exists: with no recorded oracle reads it says why nothing was priced
+    let values: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(dir.join("values.json")).unwrap()).unwrap();
+    assert!(values["oracle"].is_object() || values["error"].is_string());
     for line in listed {
         let (hash, rel) = line.split_once("  ").unwrap();
         let actual: String = Sha256::digest(std::fs::read(dir.join(rel)).unwrap())
