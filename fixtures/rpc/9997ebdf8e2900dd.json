@@ -1,0 +1,22 @@
+{
+  "body": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "method": "getLedgerEntries",
+    "params": {
+      "keys": [
+        "AAAABgAAAAFbtokyY6Exek8mFbBzjacrLaHqmCKVo3j/3H18lg436QAAABAAAAABAAAAAgAAAA8AAAAHQmFsYW5jZQAAAAASAAAAAajeRvTtWjPIvJciqvMpwy+sWU4/l8AoiqtqOHz47BAHAAAAAQ=="
+      ]
+    }
+  },
+  "method": "POST",
+  "response": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "entries": [],
+      "latestLedger": 66188811
+    }
+  },
+  "url": "https://rpc.lightsail.network"
+}

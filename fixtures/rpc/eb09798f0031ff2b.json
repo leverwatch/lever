@@ -1,0 +1,24 @@
+{
+  "body": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "method": "simulateTransaction",
+    "params": {
+      "transaction": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAYAAAAAAAAAAHqDlHZUn4V6G5OvsT8jb4JS9uFgaM+UZHBqAZMdhlhuAAAABdzZXRfcmV3YXJkX3Zlc3Rfc2Vjb25kcwAAAAABAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    }
+  },
+  "method": "POST",
+  "response": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "error": "HostError: Error(Contract, #411)",
+      "events": [
+        "AAAAAAAAAAAAAAAAAAAAAgAAAAAAAAADAAAADwAAAAdmbl9jYWxsAAAAAA0AAAAg6g5R2VJ+FehuTr7E/I2+CUvbhYGjPlGRwagGTHYZYbgAAAAPAAAAF3NldF9yZXdhcmRfdmVzdF9zZWNvbmRzAAAAAAUAAAAAAAAAAA==",
+        "AAAAAAAAAAAAAAAB6g5R2VJ+FehuTr7E/I2+CUvbhYGjPlGRwagGTHYZYbgAAAACAAAAAAAAAAIAAAAPAAAABWVycm9yAAAAAAAAAgAAAAAAAAGbAAAADgAAADZlc2NhbGF0aW5nIE9rKFNjRXJyb3JUeXBlOjpDb250cmFjdCkgZnJhbWUtZXhpdCB0byBFcnIAAA=="
+      ],
+      "latestLedger": 66188810
+    }
+  },
+  "url": "https://rpc.lightsail.network"
+}

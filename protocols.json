@@ -1,40 +1,129 @@
 {
-  "note": "Contracts Lever maps by default, with where each address was published. Checked 20 and 22 Dec 2026. The v2 backstop's reward zone was empty on 22 Dec.",
+  "note": "Contracts Lever maps by default, with where each address was published or how it was found on chain. Checked 20, 22 and 25 Dec 2026. The v2 backstop's reward zone was empty on 22 Dec.",
   "protocols": [
     {
       "name": "Blend v2",
       "source": "https://docs.blend.capital/mainnet-deployments",
       "contracts": [
-        { "id": "CCS4AZ5ORM6VLLPJTJUFRNXWBMHOO3L5WHHRPL2ZMILE35ZDMQFHOQMJ", "name": "backstop v2.1" },
-        { "id": "CCOQM6S7ICIUWA225O5PSJWUBEMXGFSSW2PQFO6FP4DQEKMS5DASRGRR", "name": "emitter" },
-        { "id": "CACUXRNBUFV7BFPKUDLVJFQI6H7EHHNSJPOFJSCWJCYUUYMORM6C63AL", "name": "pool factory v2.1" },
-        { "id": "CASYAKK3SHDN6S2E6IUOBVRXT3KKPVQCVQO4GNBDTVE6XZQQMW4UMIHE", "name": "Comet BLND:USDC v1.1" },
-        { "id": "CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO", "name": "lending pool \"Fixed v2.1\"", "source": "the only pool in the v2.1 backstop's reward zone (persistent key RZ, read 22 Dec 2026)" },
-        { "id": "CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD", "name": "lending pool \"Fixed\"", "source": "pool address held by DeFindex strategy CDB2WMKQQNVZMEBY7Q7GZ5C7E7IAFSNMZ7GGVD6WKTCEWK7XOIAVZSAP (https://docs.defindex.io/contract-deployments)" }
+        {
+          "id": "CCS4AZ5ORM6VLLPJTJUFRNXWBMHOO3L5WHHRPL2ZMILE35ZDMQFHOQMJ",
+          "name": "backstop v2.1"
+        },
+        {
+          "id": "CCOQM6S7ICIUWA225O5PSJWUBEMXGFSSW2PQFO6FP4DQEKMS5DASRGRR",
+          "name": "emitter"
+        },
+        {
+          "id": "CACUXRNBUFV7BFPKUDLVJFQI6H7EHHNSJPOFJSCWJCYUUYMORM6C63AL",
+          "name": "pool factory v2.1"
+        },
+        {
+          "id": "CASYAKK3SHDN6S2E6IUOBVRXT3KKPVQCVQO4GNBDTVE6XZQQMW4UMIHE",
+          "name": "Comet BLND:USDC v1.1"
+        },
+        {
+          "id": "CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO",
+          "name": "lending pool \"Fixed v2.1\"",
+          "source": "the only pool in the v2.1 backstop's reward zone (persistent key RZ, read 22 Dec 2026)"
+        },
+        {
+          "id": "CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD",
+          "name": "lending pool \"Fixed\"",
+          "source": "pool address held by DeFindex strategy CDB2WMKQQNVZMEBY7Q7GZ5C7E7IAFSNMZ7GGVD6WKTCEWK7XOIAVZSAP (https://docs.defindex.io/contract-deployments)"
+        }
       ]
     },
     {
       "name": "Soroswap",
       "source": "https://docs.soroswap.finance/amm/technical-reference/deployed-addresses",
       "contracts": [
-        { "id": "CA4HEQTL2WPEUYKYKCDOHCDNIV4QHNJ7EL4J4NQ6VADP7SYHVRYZ7AW2", "name": "factory" },
-        { "id": "CAG5LRYQ5JVEUI5TEID72EYOVX44TTUJT5BQR2J6J77FH65PCCFAJDDH", "name": "router" },
-        { "id": "CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4", "name": "aggregator v3" }
+        {
+          "id": "CA4HEQTL2WPEUYKYKCDOHCDNIV4QHNJ7EL4J4NQ6VADP7SYHVRYZ7AW2",
+          "name": "factory"
+        },
+        {
+          "id": "CAG5LRYQ5JVEUI5TEID72EYOVX44TTUJT5BQR2J6J77FH65PCCFAJDDH",
+          "name": "router"
+        },
+        {
+          "id": "CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4",
+          "name": "aggregator v3"
+        },
+        {
+          "id": "CAM7DY53G63XA4AJRS24Z6VFYAFSSF76C3RZ45BE5YU3FQS5255OOABP",
+          "name": "pair XLM/USDC",
+          "source": "returned by the factory's get_pair(XLM, USDC), simulated 25 Dec 2026"
+        }
       ]
     },
     {
       "name": "Aquarius",
       "source": "https://docs.aqua.network/developers/reference/addresses-and-networks",
       "contracts": [
-        { "id": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK", "name": "AMM router" }
+        {
+          "id": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+          "name": "AMM router"
+        },
+        {
+          "id": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+          "name": "pool XLM/USDC (concentrated)",
+          "source": "returned by the router's get_pools for this token pair, simulated 25 Dec 2026; the largest pools by reserves"
+        },
+        {
+          "id": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+          "name": "pool XLM/USDC (constant product)",
+          "source": "returned by the router's get_pools for this token pair, simulated 25 Dec 2026; the largest pools by reserves"
+        },
+        {
+          "id": "CCY2PXGMKNQHO7WNYXEWX76L2C5BH3JUW3RCATGUYKY7QQTRILBZIFWV",
+          "name": "pool AQUA/XLM (constant product)",
+          "source": "returned by the router's get_pools for this token pair, simulated 25 Dec 2026; the largest pools by reserves"
+        },
+        {
+          "id": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+          "name": "pool AQUA/USDC (constant product)",
+          "source": "returned by the router's get_pools for this token pair, simulated 25 Dec 2026; the largest pools by reserves"
+        }
       ]
     },
     {
       "name": "DeFindex",
       "source": "https://docs.defindex.io/contract-deployments",
       "contracts": [
-        { "id": "CDKFHFJIET3A73A2YN4KV7NSV32S6YGQMUFH3DNJXLBWL4SKEGVRNFKI", "name": "factory" },
-        { "id": "CDB2WMKQQNVZMEBY7Q7GZ5C7E7IAFSNMZ7GGVD6WKTCEWK7XOIAVZSAP", "name": "strategy: Blend autocompound USDC Fixed" }
+        {
+          "id": "CDKFHFJIET3A73A2YN4KV7NSV32S6YGQMUFH3DNJXLBWL4SKEGVRNFKI",
+          "name": "factory"
+        },
+        {
+          "id": "CDB2WMKQQNVZMEBY7Q7GZ5C7E7IAFSNMZ7GGVD6WKTCEWK7XOIAVZSAP",
+          "name": "strategy: Blend autocompound USDC Fixed"
+        },
+        {
+          "id": "CBOOMLVN6JY5AZT523EBAKLXJBNTZHXXLQEBPOKQEXC7WSC474325NBB",
+          "name": "strategy: Blend autocompound USDC Fixed v2.1"
+        },
+        {
+          "id": "CDVA4UOZKJ7BL2DOJ27MJ7ENXYEUXW4FQGRT4UMRYGUAMTDWDFQ3R6ZI",
+          "name": "strategy: Upshift Sentora USDC"
+        }
+      ]
+    },
+    {
+      "name": "FxDAO",
+      "source": "https://fxdao.io/docs/addresses",
+      "contracts": [
+        {
+          "id": "CCUN4RXU5VNDHSF4S4RKV4ZJYMX2YWKOH6L4AKEKVNVDQ7HY5QIAO4UB",
+          "name": "vaults"
+        },
+        {
+          "id": "CDCART6WRSM2K4CKOAOB5YKUVBSJ6KLOVS7ZEJHA4OAQ2FXX7JOHLXIP",
+          "name": "locking pool"
+        },
+        {
+          "id": "CDIKURWHYS4FFTR5KOQK6MBFZA2K3E26WGBQI6PXBYWZ4XIOPJHDFJKP",
+          "name": "USDx"
+        }
       ]
     }
   ]

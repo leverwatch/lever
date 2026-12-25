@@ -1,0 +1,30 @@
+{
+  "body": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "method": "getLedgerEntries",
+    "params": {
+      "keys": [
+        "AAAABgAAAAFE73aOtfGjR94zhME3yKbxzs7ieHGyro1fAOoxwlVRWgAAABQAAAAB"
+      ]
+    }
+  },
+  "method": "POST",
+  "response": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "entries": [
+        {
+          "extXdr": "AAAAAA==",
+          "key": "AAAABgAAAAFE73aOtfGjR94zhME3yKbxzs7ieHGyro1fAOoxwlVRWgAAABQAAAAB",
+          "lastModifiedLedgerSeq": 63575676,
+          "liveUntilLedgerSeq": 0,
+          "xdr": "AAAABgAAAAAAAAABRO92jrXxo0feM4TBN8im8c7O4nhxsq6NXwDqMcJVUVoAAAAUAAAAAQAAABMAAAABAAAAAQAAAAMAAAAPAAAACE1FVEFEQVRBAAAAEQAAAAEAAAADAAAADwAAAAdkZWNpbWFsAAAAAAMAAAAHAAAADwAAAARuYW1lAAAADgAAAD1HQlB4OkdBVkg1WldBQ0FZMlBIUFVHNEZMM0xISEpJWUlIT0ZQU0lVR00yS0hLMjVDSldYSEFWNlFLRE1OAAAAAAAADwAAAAZzeW1ib2wAAAAAAA4AAAAER0JQeAAAABAAAAABAAAAAQAAAA8AAAAFQWRtaW4AAAAAAAASAAAAAajeRvTtWjPIvJciqvMpwy+sWU4/l8AoiqtqOHz47BAHAAAAEAAAAAEAAAABAAAADwAAAAlBc3NldEluZm8AAAAAAAAQAAAAAQAAAAIAAAAPAAAACUFscGhhTnVtNAAAAAAAABEAAAABAAAAAgAAAA8AAAAKYXNzZXRfY29kZQAAAAAADgAAAARHQlB4AAAADwAAAAZpc3N1ZXIAAAAAAA0AAAAgKn7mwBAxp530Nwq9rOdKMIO4r5IoZmlHVrok2ucFfQU="
+        }
+      ],
+      "latestLedger": 66188812
+    }
+  },
+  "url": "https://rpc.lightsail.network"
+}

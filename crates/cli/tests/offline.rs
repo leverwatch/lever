@@ -255,7 +255,7 @@ fn publish_writes_reports_checks_and_a_pointer_to_them() {
     let index_path = out.join(pointer["path"].as_str().unwrap());
     let index: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(&index_path).unwrap()).unwrap();
-    assert_eq!(index["contracts"].as_array().unwrap().len(), 12);
+    assert_eq!(index["contracts"].as_array().unwrap().len(), 22);
     assert!(index["contracts"]
         .as_array()
         .unwrap()
@@ -279,8 +279,8 @@ fn publish_writes_reports_checks_and_a_pointer_to_them() {
     let listed: Vec<&str> = sums.lines().collect();
     assert_eq!(
         listed.len(),
-        12 + 5 + 3,
-        "12 reports, 5 checks, index.json, keys.json and values.json"
+        22 + 5 + 3,
+        "22 reports, 5 checks, index.json, keys.json and values.json"
     );
     // every role account is listed; with no recorded Horizon history each says why it was not read
     let keys: serde_json::Value =
