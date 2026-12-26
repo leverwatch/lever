@@ -80,13 +80,15 @@ The full method, with the source file for each part, is in [docs/how-it-works.md
 
 ## Why it only works on Stellar
 
+Two of the powers Lever looks for did not exist before 2026: validators can now freeze a contract's data (Protocol 26), and one update can now change a whole fleet of contracts (Protocol 28). Both help teams, and both are new things a user should be able to see.
+
 | Need | Stellar feature | Where in the code |
 | --- | --- | --- |
-| Prove a contract can replace its code without reading its source | The `update_current_contract_wasm` (`l.6`) and `update_current_contract_executable_ref` (`l.j`) host imports | `crates/wasm/src/host.rs` |
+| Prove a contract can replace its code without reading its source | The `update_current_contract_wasm` (`l.6`) and `update_current_contract_executable_ref` (`l.j`) host imports, the second **new in 2026 with Protocol 28** | `crates/wasm/src/host.rs` |
 | Know whose signature an admin call needs, with nothing signed | `simulateTransaction` in recording mode returns every authorization a call requires | `crates/graph/src/callers.rs` |
 | Count the keys behind an admin | Account signers and the medium threshold, as the Soroban host checks them | `crates/graph/src/account.rs` |
 | Say who can freeze funds a protocol holds | Stellar Asset Contracts: the issuer's AUTH_REVOCABLE flag and each balance entry's clawback flag | `crates/graph/src/assets.rs` |
-| Catch freezes at the network level | CAP-77 frozen ledger keys (config settings 17 and 19) | `crates/graph/src/freeze.rs` |
+| Catch freezes at the network level | CAP-77 frozen ledger keys (config settings 17 and 19), **new in 2026 with Protocol 26** | `crates/graph/src/freeze.rs` |
 | Catch upgrades as they happen | `executable_update` system events | `crates/graph/src/watch.rs` |
 | Let a protocol sign its powers on chain | A Soroban registry where each address records its own manifest hash; Lever counts only declarations by addresses that hold a role in the contract | `leverwatch/lever-contracts` |
 
@@ -95,9 +97,22 @@ The full method, with the source file for each part, is in [docs/how-it-works.md
 | Scored | Where to look |
 | --- | --- |
 | **Working product (30):** "Does it build, run and do what your README says?" | The live site needs no wallet. One Docker command runs the engine. A keyless script [rechecks every published version](#check-our-work). The registry is live on testnet, and CI checks its source against the deployed code. |
-| **Innovation (25):** "new for Stellar, or a real twist." | It proves who can upgrade a contract by simulating the upgrade, without source code. It checks all the contracts inside one transaction. It tests its answers against upgrades that really happened. |
-| **Market fit (25):** "who is it for, would they use it." | Anyone about to sign, and the wallets and apps that serve them. It answers a need SDF's own standards describe, for every contract in StellarExpert's directory. |
-| **Code quality (20):** "would another developer trust it." | Separate crates for network reads, Wasm and the power map. Tests on real mainnet contracts, a validator that uses none of Lever's code, pinned CI, and an [internal security review](SECURITY.md). |
+| **Innovation (25):** "Is this new for Stellar, or a real twist on a known idea?" | It proves who can upgrade a contract by simulating the upgrade, without source code. It checks all the contracts inside one transaction. It tests its answers against upgrades that really happened. |
+| **Market fit (25):** "Who is it for, and would they actually use it?" | Anyone about to sign, and the wallets and apps that serve them. It answers a need SDF's own standards describe, for every contract in StellarExpert's directory. |
+| **Code quality (20):** "Would another developer trust it and build on it?" | Separate crates for network reads, Wasm and the power map. Tests on real mainnet contracts, a validator that uses none of Lever's code, pinned CI, and an [internal security review](SECURITY.md). |
+
+## On-chain references
+
+Lever's own contracts and transactions, all on Stellar testnet:
+
+| What | Contract or transaction |
+| --- | --- |
+| Lever registry, where each data version is recorded | [`CBDZQDWPP5GIDULOOEBPPNL5DFOV6GDDFHLR27VTQWGXU4SY25KMB6YJ`](https://stellar.expert/explorer/testnet/contract/CBDZQDWPP5GIDULOOEBPPNL5DFOV6GDDFHLR27VTQWGXU4SY25KMB6YJ), [deployed here](https://stellar.expert/explorer/testnet/tx/ddbaf91e5f1e785072f7c54e64e2a533c5dcb33e20e52df3a26fde579239cf55) |
+| Lever's demo protocol | [`CDEFOOEGJMAV5XWDHXKSLEYQJXWORA3TI7VGKGCIBQZPWNNX4PRQQE3Z`](https://stellar.expert/explorer/testnet/contract/CDEFOOEGJMAV5XWDHXKSLEYQJXWORA3TI7VGKGCIBQZPWNNX4PRQQE3Z), [deployed here](https://stellar.expert/explorer/testnet/tx/f3dbe83e67cfb09c60d6ea0edeea424a3b605395167f01256c8e54418f9abe58) |
+| Its admin signing a list of its powers | [Transaction 8fb176f4](https://stellar.expert/explorer/testnet/tx/8fb176f408a5a39d9b90dcf054ff37c4d36d29a6689351756f8de2b76d7d87d8) |
+| Every published data version | [The full list, each with its transaction](https://leverwatch.pages.dev/data/anchors.json) |
+
+The mainnet transactions on this page are **not ours**. They were sent by the protocols named beside them, and Lever only reads them. Lever has never sent a mainnet transaction.
 
 ## Check our work
 
@@ -114,7 +129,7 @@ python3 scripts/validate.py --self-test && python3 scripts/validate.py
 
 The first compares every file with its fingerprint on Stellar testnet and ends in PASS or FAIL. The second reads mainnet live, so a mismatch can also mean the chain has changed. On 22 Dec 2026 all 8 reports agreed, and it caught every error planted to test it.
 
-## Run it
+## How to run
 
 With Docker, nothing else needed:
 
@@ -146,6 +161,7 @@ All commands are listed in [docs/commands.md](docs/commands.md).
 - When a read or a simulation fails, the answer says "not confirmed". It never guesses.
 - A wait is what a normal upgrade shows. Some contracts can skip it, as Aquarius did on 6 Dec.
 - The directory is the contracts StellarExpert lists, not every contract on Stellar.
+- The fingerprints live on testnet, which Stellar resets a few times a year. None is left for 2026. After a reset, the old records are gone from the network and new ones start again.
 - The fingerprints prove when data was published, not that it is right. That is what the validator is for.
 
 ## What's next
