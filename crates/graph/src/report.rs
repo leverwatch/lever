@@ -35,6 +35,9 @@ pub struct ContractReport {
     /// Delays between an admin action and its effect.
     pub delays: Vec<Note>,
     pub notes: Vec<Note>,
+    /// New code already scheduled, waiting for its deadline.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pending_upgrade: Option<crate::pending::PendingUpgrade>,
     pub evidence: Vec<Evidence>,
     pub limits: Vec<String>,
 }
@@ -686,7 +689,19 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
             limits.push("A simulation that fails (for example, nothing pending to accept) leaves that function's caller unconfirmed; arguments are current storage values or placeholders, so a call that only fails for those arguments is not proof of who may call it.".into());
         }
 
+        // the clock is read only when the contract stores an upgrade deadline
+        let pending_upgrade = match crate::pending::deadline(&instance) {
+            Some(_) => match self.rpc.latest_close_time() {
+                Ok(now) => crate::pending::pending_upgrade(&instance, now),
+                Err(e) => {
+                    limits.push(format!("Whether an upgrade is scheduled was not read: {e}"));
+                    None
+                }
+            },
+            None => None,
+        };
         let mut report = ContractReport {
+            pending_upgrade,
             schema: SCHEMA_VERSION,
             network: network.into(),
             contract: contract.into(),

@@ -12,6 +12,7 @@ pub mod freeze;
 pub mod holder;
 pub mod instance;
 pub mod manifest;
+pub mod pending;
 pub mod report;
 pub mod upgrades;
 pub mod value;
