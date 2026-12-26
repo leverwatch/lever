@@ -38,8 +38,9 @@ pub struct CensusEntry {
     pub upgrade: Vec<UpgradePath>,
     /// The wait a first step writes (commit_upgrade and the like), when one was read.
     pub wait_seconds: Option<u64>,
-    /// One key can replace the code at once: a single-key account authorizes a call that,
-    /// simulated, replaced the code there and then.
+    /// One key can replace the code at once: an account that needs one signature (its only
+    /// key, or any one of several) authorizes a call that, simulated, replaced the code
+    /// there and then.
     pub one_key: bool,
     /// New code already scheduled, waiting for its deadline.
     pub pending: Option<PendingUpgrade>,
@@ -279,7 +280,7 @@ fn one<T: Transport, C: CodeSource>(
     e.one_key = e
         .upgrade
         .iter()
-        .any(|u| u.at_once && u.needs.len() == 1 && u.needs[0].keys == "1 of 1");
+        .any(|u| u.at_once && u.needs.len() == 1 && u.needs[0].keys.starts_with("1 of "));
     e
 }
 
