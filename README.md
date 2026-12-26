@@ -63,7 +63,7 @@ Since 22 Dec 2026:
 | Tested its answers against real upgrades | 33 mainnet upgrades in about 7 days. Lever could check 30, and all 30 matched ([how](docs/how-it-works.md#checking-the-answers-against-real-upgrades)) | [Alerts](https://leverwatch.pages.dev/alerts.html) |
 | Flagged a scheduled upgrade before it was put in place | One key scheduled new code for 97 contracts of a second Aquarius deployment, one that its docs do not list and that had no activity the day before | [Anchored 26 Dec, 18:27 UTC](https://stellar.expert/explorer/testnet/tx/056d55c335f0a15c2d6848f98db014a932b3232080774c6509f65fe9463f254a) |
 | Mapped 22 contracts in full | Blend, Soroswap, Aquarius, DeFindex and FxDAO: roles, keys, pause switches and about $98M held | [Register](https://leverwatch.pages.dev/) |
-| Kept a public record | 20 data versions, each with its fingerprint recorded on Stellar testnet | [First record](https://stellar.expert/explorer/testnet/tx/a08b2afbf4cc18fdcd756aa2df8340ac0a785a9a8961474ee0506d980eb718e4), [all of them](https://leverwatch.pages.dev/data/anchors.json) |
+| Kept a public record | More than 20 data versions, several added each day, each with its fingerprint recorded on Stellar testnet | [First record](https://stellar.expert/explorer/testnet/tx/a08b2afbf4cc18fdcd756aa2df8340ac0a785a9a8961474ee0506d980eb718e4), [all of them](https://leverwatch.pages.dev/data/anchors.json) |
 
 A scheduled job refreshes the data several times a day. GitHub has started it every 5 to 9 hours. Its watcher has found no change in the mapped contracts since it began.
 
