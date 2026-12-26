@@ -36,6 +36,8 @@ For each candidate admin function, Lever asks the network who must authorize it:
 
 In the census, "one signature at once" means an account that needs one signature (its only key, or any one of several) for a call that, simulated on mainnet, replaced the code there and then. On 26 Dec 2026 that was 51 contracts: 39 with a single key and 12 where any one of two or three keys is enough. Two of the 51 had an upgrade already scheduled and ready to apply.
 
+A wait is what the normal upgrade call shows. Some contracts can skip it: on 6 Dec 2026 Aquarius's emergency mode did, on the five contracts mapped here. The census does not test for that.
+
 ## Checking the answers against real upgrades
 
 `lever_graph::upgrades` checks those answers against reality: it reads every recent `executable_update` event on mainnet and compares the addresses that authorized each transaction with the signer Lever names.

@@ -37,7 +37,7 @@ Today you mostly have the protocol's own docs. The Soroswap docs we read never s
 | Do this | What you will see | Time | You need |
 | --- | --- | --- | --- |
 | Open [Check](https://leverwatch.pages.dev/sign.html) and press **A real swap** | All 17 contracts that swap can run, and who can change each one | 1 minute | nothing |
-| Open the [home page](https://leverwatch.pages.dev/). Under the address box, press **AllBridge**, **An Aquarius pool** or **Blend's pool factory**. Or paste any contract address and press **Check it** | Three different answers: replaceable at once by one key, only after 3 days, and never | 1 minute | nothing |
+| Open the [home page](https://leverwatch.pages.dev/). Under the address box, press **AllBridge**, **An Aquarius pool** or **Blend's pool factory**. Or paste any contract address and press **Check it** | Three different answers: replaceable at once by one key, normally after 3 days, and never | 1 minute | nothing |
 | Search a project in the [Directory](https://leverwatch.pages.dev/directory.html) | Who must sign to replace its code, any wait, and upgrades already scheduled | 1 minute | nothing |
 | Open the [Soroswap aggregator v3 report](https://leverwatch.pages.dev/contract.html?id=CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4) | The path down to one key, with the evidence for each step | 1 minute | nothing |
 | Run `docker build -t lever . && docker run --rm lever` here | The full engine, on recorded and live mainnet data | 4 to 7 minutes | Docker |
@@ -60,8 +60,8 @@ Since 22 Dec 2026:
 | Done | Result | Proof |
 | --- | --- | --- |
 | Checked every contract in StellarExpert's directory | 470 contracts, 57 projects. 287 can have their code replaced, and Lever names who must sign for 283 | [Directory](https://leverwatch.pages.dev/directory.html) |
-| Tested its answers against real upgrades | 33 mainnet upgrades in about 7 days. Lever could check 30, and all 30 matched ([how](docs/how-it-works.md#checking-the-answers-against-real-upgrades)) | [Alerts](https://leverwatch.pages.dev/alerts.html) |
-| Flagged a scheduled upgrade before it was put in place | One key scheduled new code for 97 contracts of a second Aquarius deployment, one that its docs do not list and that had no activity the day before | [Anchored 26 Dec, 18:27 UTC](https://stellar.expert/explorer/testnet/tx/056d55c335f0a15c2d6848f98db014a932b3232080774c6509f65fe9463f254a) |
+| Tested its answers against real upgrades | 33 mainnet upgrades in about 7 days. Lever could check 30, and all 30 matched: 8 signed by the key it names, 7 through the contract it names, and 15 smart wallets upgrading themselves ([how](docs/how-it-works.md#checking-the-answers-against-real-upgrades)) | [Alerts](https://leverwatch.pages.dev/alerts.html) |
+| Found new code already scheduled | One key had scheduled new code for 97 contracts of a second deployment labelled Aquarius, one that its docs do not list. The code had not been put in place when we last checked, and this key has often reverted earlier schedules | [Directory](https://leverwatch.pages.dev/directory.html?q=aqua), [record of 26 Dec](https://stellar.expert/explorer/testnet/tx/056d55c335f0a15c2d6848f98db014a932b3232080774c6509f65fe9463f254a) |
 | Mapped 22 contracts in full | Blend, Soroswap, Aquarius, DeFindex and FxDAO: roles, keys, pause switches and about $98M held | [Register](https://leverwatch.pages.dev/) |
 | Kept a public record | More than 20 data versions, several added each day, each with its fingerprint recorded on Stellar testnet | [First record](https://stellar.expert/explorer/testnet/tx/a08b2afbf4cc18fdcd756aa2df8340ac0a785a9a8961474ee0506d980eb718e4), [all of them](https://leverwatch.pages.dev/data/anchors.json) |
 
@@ -144,6 +144,7 @@ All commands are listed in [docs/commands.md](docs/commands.md).
 - Lever says who **can** change a contract, not whether they will, and not whether the code is safe.
 - "One signature" is about keys. It cannot tell whether one person or several people hold them.
 - When a read or a simulation fails, the answer says "not confirmed". It never guesses.
+- A wait is what a normal upgrade shows. Some contracts can skip it, as Aquarius did on 6 Dec.
 - The directory is the contracts StellarExpert lists, not every contract on Stellar.
 - The fingerprints prove when data was published, not that it is right. That is what the validator is for.
 
