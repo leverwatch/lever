@@ -229,9 +229,13 @@ pub fn check_call<T: Transport>(
         || (!is_cancel(function)
             && (function.contains("upgrade") || function.contains("update_contract")));
     let wait = if sim.error.is_none() && !replaced_code && may_schedule {
-        rpc.latest_close_time()
-            .ok()
-            .and_then(|close| written_deadline(&sim.state_changes, contract, close))
+        match rpc.latest_close_time() {
+            Ok(close) => written_deadline(&sim.state_changes, contract, close),
+            // older recordings hold no clock reading; replaying them reports no wait
+            Err(lever_rpc::Error::Fixture(_)) => None,
+            // live, an unread clock is an error: dropping it would publish "no wait"
+            Err(e) => return Err(e.into()),
+        }
     } else {
         None
     };
@@ -817,6 +821,42 @@ mod tests {
         assert_eq!(r.check.needs_auth_from, vec![PAUSER.to_string()]);
         assert!(r.succeeded_for.is_empty(), "{:?}", r.succeeded_for);
         assert_eq!(r.outsider_succeeded, Some(false));
+    }
+
+    /// The simulation works, but reading the clock fails as told.
+    struct NoClock(fn() -> lever_rpc::Error);
+
+    impl Transport for NoClock {
+        fn post(
+            &self,
+            _url: &str,
+            body: &serde_json::Value,
+        ) -> Result<serde_json::Value, lever_rpc::Error> {
+            if body["method"] == "getLatestLedger" {
+                return Err((self.0)());
+            }
+            Ok(
+                serde_json::json!({"result": {"results": [{"auth": [], "xdr": "AAAAAQ=="}], "latestLedger": 7}}),
+            )
+        }
+        fn get(&self, _url: &str) -> Result<Option<serde_json::Value>, lever_rpc::Error> {
+            unreachable!()
+        }
+    }
+
+    #[test]
+    fn an_unread_clock_is_an_error_not_a_missing_wait() {
+        let call = |e| {
+            let rpc = Rpc::new("http://noclock", NoClock(e));
+            check_call(&rpc, instance().contract.as_str(), "commit_upgrade", vec![])
+        };
+        let limited = || lever_rpc::Error::Http {
+            status: 429,
+            url: "x".into(),
+        };
+        assert!(matches!(call(limited), Err(Error::Rpc(e)) if e.is_transient()));
+        let replay = call(|| lever_rpc::Error::Fixture("no recorded response".into())).unwrap();
+        assert!(replay.succeeded && replay.wait.is_none());
     }
 
     #[test]
