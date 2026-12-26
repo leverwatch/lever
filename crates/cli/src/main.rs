@@ -91,6 +91,18 @@ enum Command {
         #[arg(long)]
         json: bool,
     },
+    /// Check Lever against reality: every code replacement the RPC still keeps (about 7 days),
+    /// whose authorization its transaction carried, and whether that is who Lever names.
+    Upgrades {
+        /// First ledger to read; default is just inside the RPC's retention window.
+        #[arg(long)]
+        from_ledger: Option<u32>,
+        #[command(flatten)]
+        net: Net,
+        /// Write the JSON result here as well as printing a summary.
+        #[arg(long)]
+        out: Option<PathBuf>,
+    },
     /// Run the watcher once: read events and contracts, update the state file, write alerts.
     Watch {
         /// protocols.json, or a file with one contract ID per line
@@ -213,6 +225,7 @@ fn report(c: &Conn, n: &Net, contract: &str, simulate: bool) -> Res<ContractRepo
         code: &code,
         max_depth: 3,
         simulate_calls: simulate,
+        only_code_functions: false,
     };
     Ok(r.report(&c.network, contract)?)
 }
@@ -702,6 +715,116 @@ fn run(cli: Cli) -> Res<ExitCode> {
             }
             Ok(ExitCode::SUCCESS)
         }
+        Command::Upgrades {
+            from_ledger,
+            net,
+            out,
+        } => {
+            use lever_graph::upgrades::{self, Verdict};
+            let c = connect(&net)?;
+            let (oldest, _) = c.rpc.ledger_range()?;
+            let start = from_ledger.unwrap_or(oldest + 120).max(oldest + 1);
+            let (events, latest) = upgrades::events(&c.rpc, start)?;
+            let code = code(&c, &net);
+            let resolver = Resolver {
+                rpc: &c.rpc,
+                horizon: &c.horizon,
+                code: &code,
+                max_depth: 3,
+                simulate_calls: true,
+                only_code_functions: true,
+            };
+            type Named = Result<(Vec<String>, Vec<String>), String>;
+            let mut named_cache: HashMap<String, Named> = HashMap::new();
+            let mut list = Vec::new();
+            for e in &events {
+                let named = named_cache
+                    .entry(e.contract.clone())
+                    .or_insert_with(|| match resolver.report(&c.network, &e.contract) {
+                        Ok(r) => {
+                            let mut n: Vec<String> = Vec::new();
+                            for f in &r.admin_functions {
+                                if f.category != lever_graph::Category::ReplaceCode {
+                                    continue;
+                                }
+                                if let Some(s) = f.simulation.as_ref().filter(|s| s.succeeded) {
+                                    for a in &s.needs_auth_from {
+                                        let a = a.split(' ').next().unwrap_or(a).to_string();
+                                        if !n.contains(&a) {
+                                            n.push(a);
+                                        }
+                                    }
+                                }
+                            }
+                            if n.is_empty() {
+                                Err("no simulated upgrade function named a signer".into())
+                            } else {
+                                // who stands behind a named contract: the roles Lever followed inside it
+                                fn inner(
+                                    roles: &[lever_graph::report::Role],
+                                    out: &mut Vec<String>,
+                                ) {
+                                    for r in roles {
+                                        if let lever_graph::report::HeldBy::Contract {
+                                            inner: i,
+                                            ..
+                                        } = &r.held_by
+                                        {
+                                            for x in i {
+                                                out.push(x.address.clone());
+                                            }
+                                            inner(i, out);
+                                        }
+                                    }
+                                }
+                                let mut behind = Vec::new();
+                                let held: Vec<&lever_graph::report::Role> =
+                                    r.roles.iter().filter(|x| n.contains(&x.address)).collect();
+                                for x in held {
+                                    inner(std::slice::from_ref(x), &mut behind);
+                                }
+                                Ok((n, behind))
+                            }
+                        }
+                        Err(err) => Err(format!("not mapped: {err}")),
+                    })
+                    .clone();
+                list.push(upgrades::upgrade(&c.horizon, e, named));
+            }
+            let count = |v: Verdict| list.iter().filter(|u| u.verdict == v).count();
+            println!(
+                "{} upgrades from ledger {start} to {latest}, in {} contracts",
+                list.len(),
+                list.iter()
+                    .map(|u| u.contract.as_str())
+                    .collect::<std::collections::BTreeSet<_>>()
+                    .len()
+            );
+            println!(
+                "  authorized by an address Lever names: {}\n  the contract authorized itself, as Lever names it: {}\n  made through the contract Lever names (a vote or a role holder inside it): {}\n  Lever named someone else: {}\n  Lever could not name a signer: {}",
+                count(Verdict::NamedAuthorized),
+                count(Verdict::SelfAuthorized),
+                count(Verdict::ThroughNamed),
+                count(Verdict::NotNamed),
+                count(Verdict::NotChecked)
+            );
+            let doc = serde_json::json!({
+                "generated": now_rfc3339(),
+                "network": c.network,
+                "from_ledger": start,
+                "to_ledger": latest,
+                "limits": [
+                    "Lever names the signer from today's state; an admin changed since the upgrade shows as a mismatch.",
+                    "Authorizers are the transaction's own auth entries and source account; signatures behind a multisig contract are not expanded.",
+                    "Only upgrades the RPC still keeps are read (about 7 days)."
+                ],
+                "upgrades": list,
+            });
+            if let Some(p) = out {
+                std::fs::write(p, serde_json::to_string_pretty(&doc)?)?;
+            }
+            Ok(ExitCode::SUCCESS)
+        }
         Command::Check {
             manifest,
             net,
@@ -976,6 +1099,17 @@ fn run(cli: Cli) -> Res<ExitCode> {
                     std::fs::write(version_dir.join(f), text)?;
                     watch_files.push(f);
                 }
+            }
+            // the check of Lever's answers against real upgrades, when the track job made one
+            if let Ok(text) = std::fs::read_to_string(watch_out.join("upgrade-check.json")) {
+                let v: Value = serde_json::from_str(&text)?;
+                if !v["upgrades"].is_array() {
+                    return Err(
+                        "upgrade-check.json has no upgrades list; refusing to publish it".into(),
+                    );
+                }
+                std::fs::write(version_dir.join("upgrade-check.json"), text)?;
+                watch_files.push("upgrade-check.json");
             }
             // the feed goes in the version, covered by SHA256SUMS, and at a fixed path for feed readers
             let mut feed = None;

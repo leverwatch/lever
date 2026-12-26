@@ -41,6 +41,7 @@ fn with<R>(code: FakeCode, f: impl FnOnce(&Resolver<&FixtureTransport, FakeCode>
         code: &code,
         max_depth: 3,
         simulate_calls: false,
+        only_code_functions: false,
     };
     f(&r)
 }
@@ -133,6 +134,7 @@ fn depth_limit_marks_truncation() {
         code: &code,
         max_depth: 0,
         simulate_calls: false,
+        only_code_functions: false,
     };
     let h = r
         .resolve(&Address::Contract(

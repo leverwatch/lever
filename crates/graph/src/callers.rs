@@ -180,9 +180,13 @@ pub fn check_call<T: Transport>(
         let entry = SorobanAuthorizationEntry::from_xdr_base64(a, Limits::none())
             .map_err(|e| Error::Unexpected(format!("auth entry: {e}")))?;
         match &entry.credentials {
-            SorobanCredentials::Address(c) => needs.push(Address::from(&c.address).to_string()),
+            SorobanCredentials::Address(c) | SorobanCredentials::AddressV2(c) => {
+                needs.push(Address::from(&c.address).to_string())
+            }
+            SorobanCredentials::AddressWithDelegates(w) => {
+                needs.push(Address::from(&w.address_credentials.address).to_string())
+            }
             SorobanCredentials::SourceAccount => needs.push(SIMULATION_SOURCE.to_string()),
-            _ => needs.push("other credential type".into()),
         }
     }
     let wait = if sim.error.is_none() && is_first_step(function) {

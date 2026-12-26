@@ -276,7 +276,43 @@ pub struct EventPage {
     pub oldest_ledger: Option<u32>,
 }
 
+/// `executable_update` as an ScVal symbol, the first topic of every code replacement event.
+pub const EXECUTABLE_UPDATE_TOPIC: &str = "AAAADwAAABFleGVjdXRhYmxlX3VwZGF0ZQAAAA==";
+
 impl<T: Transport> Rpc<T> {
+    /// Code replacement events of every contract. Public RPCs refuse an unfiltered system
+    /// event query, so this one filters on the event's first topic.
+    pub fn upgrade_events(
+        &self,
+        start_ledger: Option<u32>,
+        cursor: Option<&str>,
+        limit: u32,
+    ) -> Result<EventPage, Error> {
+        let filters = json!([{ "type": "system", "topics": [[EXECUTABLE_UPDATE_TOPIC, "**"]] }]);
+        let mut params = json!({ "filters": filters, "pagination": { "limit": limit } });
+        match cursor {
+            Some(c) => params["pagination"]["cursor"] = json!(c),
+            None => params["startLedger"] = json!(start_ledger.unwrap_or(0)),
+        }
+        let r = self.call("getEvents", params)?;
+        let events: Vec<Event> =
+            serde_json::from_value(r.get("events").cloned().unwrap_or(json!([]))).map_err(|e| {
+                Error::Json {
+                    url: self.url.clone(),
+                    message: e.to_string(),
+                }
+            })?;
+        Ok(EventPage {
+            events,
+            cursor: r.get("cursor").and_then(Value::as_str).map(str::to_string),
+            latest_ledger: r.get("latestLedger").and_then(Value::as_u64).unwrap_or(0) as u32,
+            oldest_ledger: r
+                .get("oldestLedger")
+                .and_then(Value::as_u64)
+                .map(|l| l as u32),
+        })
+    }
+
     /// System events (contract code replacements) for up to 25 contracts,
     /// starting at `start_ledger`, or after `cursor` to continue a page.
     pub fn system_events(

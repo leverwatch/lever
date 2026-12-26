@@ -29,6 +29,7 @@ fn report_json<C: CodeSource>(code: &C, contract: &str) -> serde_json::Value {
         code,
         max_depth: 3,
         simulate_calls: true,
+        only_code_functions: false,
     };
     serde_json::to_value(r.report("mainnet", contract).unwrap()).unwrap()
 }
@@ -133,6 +134,7 @@ fn an_unread_freeze_setting_is_not_reported_as_no_freeze() {
         code: &code,
         max_depth: 3,
         simulate_calls: false,
+        only_code_functions: false,
     };
     let rep = serde_json::to_value(
         r.report(

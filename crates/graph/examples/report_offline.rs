@@ -15,6 +15,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         code: &code,
         max_depth: 3,
         simulate_calls: true,
+        only_code_functions: false,
     };
     let id = std::env::args()
         .nth(1)

@@ -102,6 +102,15 @@ impl<T: Transport> Horizon<T> {
             })
     }
 
+    /// One transaction as Horizon returns it, including `envelope_xdr`.
+    pub fn transaction(&self, hash: &str) -> Result<Option<serde_json::Value>, Error> {
+        if hash.len() != 64 || !hash.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return Err(Error::Address(hash.to_string()));
+        }
+        self.transport
+            .get(&format!("{}/transactions/{hash}", self.url))
+    }
+
     /// `Ok(None)` when the account does not exist (never funded, or merged).
     pub fn account(&self, id: &str) -> Result<Option<Account>, Error> {
         stellar_strkey::ed25519::PublicKey::from_string(id)

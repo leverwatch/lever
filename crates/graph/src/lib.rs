@@ -12,6 +12,7 @@ pub mod holder;
 pub mod instance;
 pub mod manifest;
 pub mod report;
+pub mod upgrades;
 pub mod value;
 pub mod watch;
 
@@ -19,6 +20,7 @@ pub use account::{AccountControl, Control};
 pub use address::Address;
 pub use holder::{CodeSource, ContractKind, DirCode, Holder, Resolver, RpcCode};
 pub use instance::{fetch_instance, Executable, Instance, Leaf, LeafValue};
+pub use lever_wasm::Category;
 pub use report::{ContractReport, SCHEMA_VERSION};
 
 #[derive(Debug, thiserror::Error)]

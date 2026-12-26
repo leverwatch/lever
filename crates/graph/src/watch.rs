@@ -158,7 +158,7 @@ pub fn diff(contract: &str, ledger: u32, old: &ContractState, new: &ContractStat
     out
 }
 
-fn decode_executable(b64: &str) -> String {
+pub(crate) fn decode_executable(b64: &str) -> String {
     // topics hold ContractExecutable as an ScVal: vec [Wasm, bytes] or [StellarAsset]
     match ScVal::from_xdr_base64(b64, Limits::none()) {
         Ok(ScVal::Vec(Some(v))) => {

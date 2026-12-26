@@ -167,6 +167,8 @@ pub struct Resolver<'a, T, C> {
     pub max_depth: usize,
     /// Check who can call each admin function with simulateTransaction.
     pub simulate_calls: bool,
+    /// Simulate only the functions that replace or set code; enough to name who can upgrade.
+    pub only_code_functions: bool,
 }
 
 impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {

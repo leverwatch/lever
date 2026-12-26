@@ -639,6 +639,14 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
             };
             let mut sim_ledger = None;
             for (f, out) in privileged_fns.iter().zip(admin_functions.iter_mut()) {
+                if self.only_code_functions
+                    && !matches!(
+                        out.category,
+                        Category::ReplaceCode | Category::SetDeployCode
+                    )
+                {
+                    continue;
+                }
                 match crate::callers::who_can_call(self.rpc, &instance, f, wasm_hash, &candidates) {
                     Ok(Some(r)) => {
                         let c = r.check;
