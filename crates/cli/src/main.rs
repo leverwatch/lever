@@ -791,7 +791,7 @@ fn run(cli: Cli) -> Res<ExitCode> {
                 "source": "https://github.com/stellar-expert/public-directory (contract entries)",
                 "limits": [
                     "Only functions that replace the contract's own code are simulated; other powers are in the full reports of mapped contracts.",
-                    "One key at once means a single-key account authorizes an upgrade function with no first step; a two-step upgrade with a wait is not counted as at once.",
+                    "One key at once means a single-key account authorizes a call that, simulated on mainnet, replaced the code there and then (the network's own executable_update event); an upgrade that only starts a wait is not counted.",
                     "A contract whose code is set by another contract (Protocol 28) is listed without following that owner."
                 ],
                 "contracts": entries,

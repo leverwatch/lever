@@ -38,8 +38,8 @@ pub struct CensusEntry {
     pub upgrade: Vec<UpgradePath>,
     /// The wait a first step writes (commit_upgrade and the like), when one was read.
     pub wait_seconds: Option<u64>,
-    /// One key can replace the code at once: a single-key account authorizes an upgrade
-    /// function that has no first step.
+    /// One key can replace the code at once: a single-key account authorizes a call that,
+    /// simulated, replaced the code there and then.
     pub one_key: bool,
     /// New code already scheduled, waiting for its deadline.
     pub pending: Option<PendingUpgrade>,
@@ -55,6 +55,8 @@ pub struct CensusEntry {
 pub struct UpgradePath {
     pub function: String,
     pub needs: Vec<Signer>,
+    /// The simulated call replaced the code there and then.
+    pub at_once: bool,
 }
 
 #[derive(Debug, Serialize)]
@@ -246,10 +248,12 @@ fn one<T: Transport, C: CodeSource>(
                 }
                 if cancels {
                     e.can_cancel = needs;
-                } else {
+                } else if c.check.replaced_code || !needs.is_empty() {
+                    // a call that asks for nobody and replaces nothing is a read
                     e.upgrade.push(UpgradePath {
                         function: func.name.clone(),
                         needs,
+                        at_once: c.check.replaced_code,
                     });
                 }
             }
@@ -265,13 +269,10 @@ fn one<T: Transport, C: CodeSource>(
         .upgrade
         .iter()
         .any(|u| u.needs.iter().any(|n| n.keys == NOT_READ));
-    let first_step = |n: &str| crate::callers::is_first_step(n);
-    e.one_key = e.upgrade.iter().any(|u| {
-        !first_step(&u.function)
-            && !u.function.starts_with("apply_")
-            && u.needs.len() == 1
-            && u.needs[0].keys == "1 of 1"
-    });
+    e.one_key = e
+        .upgrade
+        .iter()
+        .any(|u| u.at_once && u.needs.len() == 1 && u.needs[0].keys == "1 of 1");
     e
 }
 

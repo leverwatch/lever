@@ -204,6 +204,8 @@ pub struct Simulation {
     pub latest_ledger: u32,
     /// Ledger entries the call would create, change or delete, as base64 XDR.
     pub state_changes: Vec<StateChange>,
+    /// Diagnostic events of the simulated call, as base64 XDR.
+    pub events: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -238,6 +240,15 @@ impl<T: Transport> Rpc<T> {
                 .map(str::to_string),
             error: r.get("error").and_then(Value::as_str).map(str::to_string),
             latest_ledger: r.get("latestLedger").and_then(Value::as_u64).unwrap_or(0) as u32,
+            events: r
+                .get("events")
+                .and_then(Value::as_array)
+                .map(|a| {
+                    a.iter()
+                        .filter_map(|e| e.as_str().map(str::to_string))
+                        .collect()
+                })
+                .unwrap_or_default(),
             state_changes: r
                 .get("stateChanges")
                 .and_then(Value::as_array)

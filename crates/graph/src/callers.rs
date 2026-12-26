@@ -34,6 +34,9 @@ pub struct CallCheck {
     pub ledger: u32,
     /// For a first step (commit_, propose_, ...): the deadline the call would write, as a wait.
     pub wait: Option<Wait>,
+    /// The simulated call put code in place there and then: the network emitted its own
+    /// `executable_update` event for this contract. A name never decides this.
+    pub replaced_code: bool,
 }
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
@@ -53,9 +56,16 @@ pub fn is_first_step(name: &str) -> bool {
 
 /// Names that call off a pending action: they never put new code in place.
 pub fn is_cancel(name: &str) -> bool {
-    ["revert_", "cancel_", "abort_", "reject_"]
-        .iter()
-        .any(|p| name.starts_with(p))
+    [
+        "revert_",
+        "cancel_",
+        "abort_",
+        "reject_",
+        "revoke_",
+        "renounce_",
+    ]
+    .iter()
+    .any(|p| name.starts_with(p))
 }
 
 pub fn envelope(
@@ -166,6 +176,23 @@ pub fn written_deadline(
         })
 }
 
+/// Whether the events hold the network's own `executable_update` for this contract.
+pub fn emits_code_replacement(events: &[String], contract: &str) -> bool {
+    use stellar_xdr::{ContractEventBody, ContractEventType, DiagnosticEvent};
+    events.iter().any(|b| {
+        let Ok(d) = DiagnosticEvent::from_xdr_base64(b, Limits::none()) else {
+            return false;
+        };
+        let ContractEventBody::V0(body) = &d.event.body;
+        let of_this = d.event.contract_id.as_ref().is_some_and(|id| {
+            Address::from(&ScAddress::Contract(id.clone())).to_string() == contract
+        });
+        of_this
+            && d.event.type_ == ContractEventType::System
+            && matches!(body.topics.first(), Some(ScVal::Symbol(s)) if s.to_utf8_string_lossy() == "executable_update")
+    })
+}
+
 fn key_label(k: &ScVal) -> String {
     match k {
         ScVal::Symbol(s) => s.to_utf8_string_lossy(),
@@ -196,7 +223,12 @@ pub fn check_call<T: Transport>(
             SorobanCredentials::SourceAccount => needs.push(SIMULATION_SOURCE.to_string()),
         }
     }
-    let wait = if sim.error.is_none() && is_first_step(function) {
+    let replaced_code = sim.error.is_none() && emits_code_replacement(&sim.events, contract);
+    // an `upgrade` that replaced nothing may have scheduled it, whatever it is called
+    let may_schedule = is_first_step(function)
+        || (!is_cancel(function)
+            && (function.contains("upgrade") || function.contains("update_contract")));
+    let wait = if sim.error.is_none() && !replaced_code && may_schedule {
         rpc.latest_close_time()
             .ok()
             .and_then(|close| written_deadline(&sim.state_changes, contract, close))
@@ -205,6 +237,7 @@ pub fn check_call<T: Transport>(
     };
     Ok(CallCheck {
         wait,
+        replaced_code,
         succeeded: sim.error.is_none(),
         needs_auth_from: needs,
         error: sim

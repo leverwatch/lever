@@ -104,13 +104,16 @@ pub fn classify(f: &Function, can_replace_code: bool) -> Option<Category> {
         || n.contains("_code")
         || n.contains("wasm")
         || n.contains("_hash")
-        || n.contains("executable");
+        || n.contains("executable")
+        // Reflector's and others' name for it: update_contract(wasm_hash)
+        || (n == "update_contract" && f.takes("BytesN<32>"));
     if code_like && f.inputs.is_empty() && !n.contains("upgrade") {
         // vault_wasm_hash() and the like are reads
         return None;
     }
     if code_like {
-        let names_this_contract = n.contains("upgrade") || n.contains("update_current");
+        let names_this_contract =
+            n.contains("upgrade") || n.contains("update_current") || n == "update_contract";
         if can_replace_code && names_this_contract {
             return Some(Category::ReplaceCode);
         }
@@ -173,6 +176,14 @@ mod tests {
         let up = f("upgrade", &[("wasm_hash", "BytesN<32>")]);
         assert_eq!(classify(&up, true), Some(Category::ReplaceCode));
         assert_eq!(classify(&up, false), Some(Category::SetDeployCode));
+    }
+
+    #[test]
+    fn update_contract_with_a_hash_replaces_code() {
+        let u = f("update_contract", &[("wasm_hash", "BytesN<32>")]);
+        assert_eq!(classify(&u, true), Some(Category::ReplaceCode));
+        let other = f("update_contract", &[("owner", "Address")]);
+        assert_eq!(classify(&other, true), Some(Category::SetParameters));
     }
 
     #[test]
