@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 250" width="1040" height="250" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Contract or transaction in, four steps, an answer with evidence out">
+<rect width="1040" height="250" fill="#f3f0e9"/>
+<text x="20" y="38" font-size="15" fill="#5f5c55">A contract, or a transaction you are about to sign</text>
+<rect x="20" y="56" width="230" height="96" fill="#fcfbf7" stroke="#d8d4ca"/><rect x="20" y="56" width="4" height="96" fill="#a63a2a"/>
+<text x="38" y="82" font-size="13" fill="#a63a2a">1</text><text x="38" y="107" font-size="18" font-weight="600" fill="#1b1a17">Read the code</text><text x="38" y="132" font-size="14" fill="#5f5c55">Can it replace itself?</text>
+<path d="M255 104h15m-6 -5l6 5l-6 5" fill="none" stroke="#1b1a17" stroke-width="1.6"/>
+<rect x="277" y="56" width="230" height="96" fill="#fcfbf7" stroke="#d8d4ca"/><rect x="277" y="56" width="4" height="96" fill="#a63a2a"/>
+<text x="295" y="82" font-size="13" fill="#a63a2a">2</text><text x="295" y="107" font-size="18" font-weight="600" fill="#1b1a17">Simulate the upgrade</text><text x="295" y="132" font-size="14" fill="#5f5c55">Whose signature does it need?</text>
+<path d="M512 104h15m-6 -5l6 5l-6 5" fill="none" stroke="#1b1a17" stroke-width="1.6"/>
+<rect x="533" y="56" width="230" height="96" fill="#fcfbf7" stroke="#d8d4ca"/><rect x="533" y="56" width="4" height="96" fill="#a63a2a"/>
+<text x="551" y="82" font-size="13" fill="#a63a2a">3</text><text x="551" y="107" font-size="18" font-weight="600" fill="#1b1a17">Follow the signer</text><text x="551" y="132" font-size="14" fill="#5f5c55">Timelock, multisig, keys</text>
+<path d="M768 104h15m-6 -5l6 5l-6 5" fill="none" stroke="#1b1a17" stroke-width="1.6"/>
+<rect x="790" y="56" width="230" height="96" fill="#fcfbf7" stroke="#d8d4ca"/><rect x="790" y="56" width="4" height="96" fill="#a63a2a"/>
+<text x="808" y="82" font-size="13" fill="#a63a2a">4</text><text x="808" y="107" font-size="18" font-weight="600" fill="#1b1a17">Read the history</text><text x="808" y="132" font-size="14" fill="#5f5c55">What have those keys done?</text>
+<path d="M520 158v20m-5 -6l5 6l5 -6" fill="none" stroke="#1b1a17" stroke-width="1.6"/>
+<rect x="20" y="186" width="1000" height="46" fill="#1b1a17"/><text x="520" y="215" text-anchor="middle" font-size="16" fill="#fcfbf7">An answer with its evidence, on the site, and its fingerprint recorded on Stellar testnet</text></svg>

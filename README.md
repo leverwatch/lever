@@ -69,15 +69,7 @@ A scheduled job refreshes the data several times a day. GitHub has started it ev
 
 ## How it works
 
-```mermaid
-flowchart LR
-  A["Contract or transaction"] --> B["Read its code:<br/>can it replace itself?"]
-  B --> C["Simulate the upgrade on mainnet:<br/>whose signature does it need?"]
-  C --> D["Follow the signer:<br/>timelock, multisig, keys"]
-  D --> E["Answer with evidence"]
-  E --> F["Site and directory"]
-  E --> G["Fingerprint on<br/>Stellar testnet"]
-```
+![A contract or a transaction goes in. Lever reads the code, simulates the upgrade, follows the signer and reads the history. An answer with its evidence comes out, and its fingerprint is recorded on Stellar testnet.](docs/images/how-it-works.svg)
 
 1. **Read the code that is running.** A contract can replace itself only if its compiled code asks the network for that power, so no source is needed.
 2. **Ask the network who must sign.** Lever simulates the upgrade on mainnet. Nothing is signed or sent. It counts as an upgrade only when the network's own upgrade event appears.
