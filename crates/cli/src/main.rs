@@ -963,6 +963,16 @@ fn run(cli: Cli) -> Res<ExitCode> {
                     watch_files.push(f);
                 }
             }
+            // the feed goes in the version, covered by SHA256SUMS, and at a fixed path for feed readers
+            let mut feed = None;
+            if let Ok(text) = std::fs::read_to_string(watch_out.join("alerts.atom")) {
+                if !text.starts_with("<?xml") || !text.contains("<feed") {
+                    return Err("alerts.atom is not an Atom feed; refusing to publish it".into());
+                }
+                std::fs::write(version_dir.join("alerts.atom"), &text)?;
+                watch_files.push("alerts.atom");
+                feed = Some(text);
+            }
             std::fs::write(
                 version_dir.join("index.json"),
                 serde_json::to_string_pretty(
@@ -971,6 +981,9 @@ fn run(cli: Cli) -> Res<ExitCode> {
             )?;
             let sums = sha256_sums(&version_dir)?;
             std::fs::write(version_dir.join("SHA256SUMS"), &sums)?;
+            if let Some(text) = &feed {
+                write_atomically(&out.join("alerts.atom"), text)?;
+            }
             // written last, so a reader never sees a version that is still being written
             write_atomically(
                 &out.join("data").join("latest.json"),

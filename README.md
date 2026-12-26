@@ -26,7 +26,7 @@ Since 22 Dec 2026:
 | The site's quick check (lever-web, `index.html`): paste any mainnet contract address | Whether its code can be replaced, and who is stored as admin with how many keys, read live in your browser | under 1 minute | nothing |
 | The site's contract page for the Soroswap aggregator v3 | The authority path down to one key, every admin call with its mainnet simulation | 1 minute | nothing |
 | `node scripts/verify.mjs` in lever-web | Every published file checked against its testnet anchor, ending in PASS or FAIL | 10 seconds | Node 18+ |
-| `docker build -t lever . && docker run --rm lever` here | The full demo: two contracts mapped, three docs-vs-chain checks, an on-chain manifest declaration, one live read | about 4 to 7 minutes | Docker |
+| `docker build -t lever . && docker run --rm lever` here | The full demo: two contracts mapped, three docs-vs-chain checks, an on-chain manifest declaration, then three live reads: the aggregator, its admin key's history (the 23 Nov upgrade included) and what Blend's largest pool holds | about 4 to 7 minutes | Docker |
 | `python3 scripts/validate.py` here | Every reviewed report re-checked without Lever's code | about 1 minute | Stellar CLI 30+ |
 
 ## Who it is for
@@ -34,6 +34,10 @@ Since 22 Dec 2026:
 - **Depositors and their wallets**, before money goes in: who can upgrade, pause or freeze it.
 - **Integrators** (aggregators, vaults, lending markets) deciding which contracts to route funds through, and watching them afterwards.
 - **Protocols** that want to publish their powers in a form anyone can check against the chain.
+
+## How it differs from a security scanner
+
+Scanners read a contract's source before it ships and flag risky code patterns. Lever reads what is already deployed on mainnet, including contracts whose source is not public (the Soroswap aggregator v3's is not), and answers a different question: who can change, pause or drain it today, how many keys that takes, what those keys have done, and how much is at stake.
 
 ## The problem
 
@@ -57,9 +61,9 @@ It reads each contract from the chain: the Wasm (whether it imports a host funct
 
 ## How it meets the judging criteria
 
-- **Working product (30): "Does it build, run and do what your README says?"** One command runs the demo from recorded mainnet responses; `lever scan` reads mainnet live; the site's quick check works on any contract; the registry is deployed on testnet with its source checked against the deployed hash in CI.
-- **Innovation (25): "new for Stellar, or a real twist."** Upgradeability proven from Wasm imports, callers confirmed by simulation with an outsider control, issuer and CAP-77 powers in the same map, manifests checked against the chain and declared on chain by role holders.
-- **Market fit (25): "who is it for, would they use it."** It answers the SDF standards' own requirement, for depositors, integrators and protocols, and keeps watching after the first look.
+- **Working product (30): "Does it build, run and do what your README says?"** One command runs the demo from recorded mainnet responses plus three live reads; `lever scan`, `lever activity` and `lever holdings` read mainnet live; the site's quick check works on any contract; a scheduled job republishes all 22 contracts several times a day and anchors each version on testnet, and `verify.mjs` rechecks every version with no keys; the registry is deployed on testnet with its source checked against the deployed hash in CI.
+- **Innovation (25): "new for Stellar, or a real twist."** It reads what is deployed, not source code: upgradeability proven from Wasm imports, callers confirmed by mainnet simulation with an outsider control, and each role account's history read back from Horizon, so an upgrade can be matched to the exact code running now (the aggregator's key did this on 23 Nov 2026). Holdings are priced by an oracle already on chain, next to who could pause or replace the contract. Issuer and CAP-77 powers are in the same map; manifests are checked against the chain and declared on chain by role holders.
+- **Market fit (25): "who is it for, would they use it."** It answers the SDF standards' own requirement ("Users and integrators should be able to see the full set of powers that exist over a protocol") for depositors, integrators and protocols. Every finding comes with what is at stake (about $98M held by the mapped contracts in the 26 Dec 2026 data; prices move) and is kept current: the register, history and holdings refresh with each scheduled run, and the watcher's alerts are published as an Atom feed anyone can subscribe to.
 - **Code quality (20): "would another developer trust it."** Separate crates for reads, Wasm and the power graph; golden tests on real mainnet Wasm; an independent validator; tests added for the findings of an internal review; CI with pinned actions.
 
 ## The three repositories
@@ -102,7 +106,7 @@ docker build -t lever . && docker run --rm lever
 
 Or with Rust 1.96.0: `cargo build --release && ./demo.sh`.
 
-The demo downloads the contracts' code from mainnet by hash (each checked by SHA-256), then shows: who controls the Soroswap aggregator and a Blend lending pool, three protocols' documented claims checked against the chain, a manifest declared on chain by the admin of Lever's testnet demo protocol, and one live read of the aggregator as it is now. Steps 1 to 4 replay responses recorded on 20 and 22 Dec 2026, so they give the same answer every run; step 5 is live.
+The demo downloads the contracts' code from mainnet by hash (each checked by SHA-256), then shows: who controls the Soroswap aggregator and a Blend lending pool, three protocols' documented claims checked against the chain, a manifest declared on chain by the admin of Lever's testnet demo protocol, then three live reads: the aggregator as it is now, its admin key's history (including the 23 Nov 2026 upgrade and the Wasm hash it installed), and what Blend's "Fixed v2.1" pool holds, priced by the oracle the pool uses. Steps 1 to 4 replay responses recorded on 20 and 22 Dec 2026, so they give the same answer every run; steps 5 to 7 are live.
 
 ## Independent validation
 

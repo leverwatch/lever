@@ -305,3 +305,56 @@ fn publish_writes_reports_checks_and_a_pointer_to_them() {
         assert_eq!(hash, actual, "{rel}");
     }
 }
+
+#[test]
+#[ignore = "needs fixtures/wasm/cache: cargo run -p lever-wasm --example record_wasm"]
+fn publish_copies_the_alert_feed_and_refuses_a_broken_one() {
+    let base = std::env::temp_dir().join("lever-feed-test");
+    let _ = std::fs::remove_dir_all(&base);
+    let watch = base.join("watch");
+    std::fs::create_dir_all(&watch).unwrap();
+    let publish = |out: &std::path::Path| {
+        Command::new(env!("CARGO_BIN_EXE_lever"))
+            .args([
+                "publish",
+                "--offline",
+                "--out",
+                out.to_str().unwrap(),
+                "--watch-out",
+                watch.to_str().unwrap(),
+            ])
+            .current_dir(ROOT)
+            .output()
+            .unwrap()
+    };
+    let feed = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<feed xmlns=\"http://www.w3.org/2005/Atom\">\n<title>Lever alerts</title>\n</feed>\n";
+    std::fs::write(watch.join("alerts.atom"), feed).unwrap();
+    let good = base.join("good");
+    let r = publish(&good);
+    assert!(r.status.success(), "{}", String::from_utf8_lossy(&r.stderr));
+    let pointer: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(good.join("data/latest.json")).unwrap())
+            .unwrap();
+    let dir = good
+        .join(pointer["path"].as_str().unwrap())
+        .parent()
+        .unwrap()
+        .to_path_buf();
+    assert_eq!(
+        std::fs::read_to_string(dir.join("alerts.atom")).unwrap(),
+        feed
+    );
+    assert_eq!(
+        std::fs::read_to_string(good.join("alerts.atom")).unwrap(),
+        feed
+    );
+    let sums = std::fs::read_to_string(dir.join("SHA256SUMS")).unwrap();
+    assert!(sums.lines().any(|l| l.ends_with("  alerts.atom")));
+
+    std::fs::write(watch.join("alerts.atom"), "not a feed").unwrap();
+    let bad = base.join("bad");
+    let r = publish(&bad);
+    assert!(!r.status.success());
+    assert!(String::from_utf8_lossy(&r.stderr).contains("not an Atom feed"));
+    assert!(!bad.join("data/latest.json").exists());
+}

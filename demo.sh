@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 # Lever demo: who can change, pause or drain real Stellar DeFi contracts.
 # Steps 1 to 4 replay responses recorded on 20 and 22 Dec 2026 (fixtures/rpc), so they
-# give the same answer every time. Step 5 reads mainnet live, so it shows today's state.
+# give the same answer every time. Steps 5 to 7 read mainnet live, so they show today's state.
 set -e
 LEVER="${LEVER:-lever}"
 command -v "$LEVER" >/dev/null 2>&1 || LEVER=./target/release/lever
@@ -27,4 +27,12 @@ section "4. A manifest signed on chain by the contract's own admin (Lever's test
 
 section "5. Live: the aggregator right now"
 "$LEVER" scan CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4 --no-simulate \
+  || echo "Live read failed (network or RPC limits); the recorded results above still stand."
+
+section "6. Live: what the aggregator's admin key has done (Horizon history)"
+"$LEVER" activity GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER \
+  || echo "Live read failed (network or Horizon limits); the recorded results above still stand."
+
+section "7. Live: what Blend's \"Fixed v2.1\" pool holds, priced by the oracle the pool itself uses"
+"$LEVER" holdings CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO \
   || echo "Live read failed (network or RPC limits); the recorded results above still stand."
