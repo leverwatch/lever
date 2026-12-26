@@ -7,14 +7,13 @@ A swap looks like one step. This real one can run 17 contracts, and one key can 
 [![The Check page on a real swap: this transaction can run 17 contracts, one can have its code replaced at once by a single key, five more can have their code replaced](docs/images/check-swap.png)](https://leverwatch.pages.dev/sign.html)
 
 **[Live site](https://leverwatch.pages.dev/)** · **[Check a transaction](https://leverwatch.pages.dev/sign.html)** · **[Search 470 contracts](https://leverwatch.pages.dev/directory.html)** · **[Judges: start here](#judges-start-here)** · [Verify it yourself](#check-our-work) · [How it works](docs/how-it-works.md)
-<!-- demo video: add "**[Demo video](URL)** ·" at the start of the line above -->
 
 [![ci](https://github.com/leverwatch/lever/actions/workflows/ci.yml/badge.svg)](https://github.com/leverwatch/lever/actions/workflows/ci.yml) Built for Stellar Hacks: Full Orbit.
 
 ## What Lever found on mainnet
 
 - **One signature can replace the code of 51 contracts at once, across 24 projects.** Lever checked all 470 contracts in StellarExpert's public directory. [Search them](https://leverwatch.pages.dev/directory.html).
-- **One of those keys has been used.** On 23 Nov 2026 a single key replaced the code of the Soroswap aggregator v3. That code is what runs today. [See the transaction](https://stellar.expert/explorer/public/tx/a63e8e58a88623b4a22a0a4cab19c1514ebcc0d28702f04e384bc615e634ad33).
+- **At least one of those keys has been used.** On 23 Nov 2026 a single key replaced the code of the Soroswap aggregator v3. That code is what runs today. [See the transaction](https://stellar.expert/explorer/public/tx/a63e8e58a88623b4a22a0a4cab19c1514ebcc0d28702f04e384bc615e634ad33).
 - **A 3-day safety wait was skipped.** On 6 Dec 2026 one Aquarius key switched on emergency mode, and the 2-of-3 admin then replaced the code of all 5 Aquarius contracts Lever maps, with no wait. [See the router's upgrade](https://stellar.expert/explorer/public/tx/a1d7c2ad2989b0ddfe48b999524d3127fcdab178027af161b1a4d4f38b7e913a).
 
 These powers are not proof of bad intent: teams use them to fix bugs. The point is that you can now see them before your money moves. Counts are from 26 Dec 2026; the live site refreshes them.
@@ -47,7 +46,7 @@ Today you mostly have the protocol's own docs. The Soroswap docs we read never s
 | Who | When they use it | What Lever tells them |
 | --- | --- | --- |
 | **Someone about to swap or deposit** | Before they sign | Every contract the transaction can run, and who can change each one |
-| **Wallets and apps** | On each transaction | The same check as [a small browser module](https://github.com/leverwatch/lever-web/blob/main/assets/guard.js) with no outside dependencies |
+| **Wallets and apps** | On each transaction | The check itself, as [a small browser module](https://github.com/leverwatch/lever-web/blob/main/assets/guard.js) with no outside dependencies |
 | **Aggregators, vaults and lending markets** | Before they route money through a contract, and after | How many keys control it, plus a [feed](https://leverwatch.pages.dev/alerts.html) of upgrades and changes |
 | **Protocols** | When they publish their admin powers | Each claim checked against the chain, and the powers they left out |
 
@@ -62,7 +61,7 @@ Since 22 Dec 2026:
 | Checked every contract in StellarExpert's directory | 470 contracts, 57 projects. 287 can have their code replaced, and Lever names who must sign for 283 | [Directory](https://leverwatch.pages.dev/directory.html) |
 | Tested its answers against real upgrades | On 26 Dec: 33 mainnet upgrades in the 7 days before. Lever could check 30, and all 30 matched: 8 signed by the key it names, 7 through the contract it names, and 15 smart wallets upgrading themselves ([how](docs/how-it-works.md#checking-the-answers-against-real-upgrades)) | [Data of 26 Dec](https://leverwatch.pages.dev/data/20261226T203605Z/upgrade-check.json), [today's check](https://leverwatch.pages.dev/alerts.html) |
 | Found new code already scheduled | On 23 Dec one key scheduled new code for 97 contracts of a second deployment labelled Aquarius, one that its docs do not list. 2 of the 97 are in the Directory. The code had not been put in place when we last checked, on 26 Dec, and this key has often reverted earlier schedules | The 4 mainnet transactions, by number of contracts: [32](https://stellar.expert/explorer/public/tx/3557a991bd1a6da350e9ab837a9791342574b0e74ad1d20aa0cd68911b847e11), [32](https://stellar.expert/explorer/public/tx/49aa7dc3bb9492307185cc7746c8eec8f5ada26671f556edf7eaf40ed8747df0), [32](https://stellar.expert/explorer/public/tx/ef7b7c00a668b365e4be7630f9d159c994d40b6dcc977f9df74c378fe74e679f), [1](https://stellar.expert/explorer/public/tx/1391e150e1aa5d24687b8639b3bb12080fd256d00de34bb84db914daaf9234eb). [The 2 in the Directory](https://leverwatch.pages.dev/directory.html?q=aqua), [record of 26 Dec](https://stellar.expert/explorer/testnet/tx/056d55c335f0a15c2d6848f98db014a932b3232080774c6509f65fe9463f254a) |
-| Mapped 22 contracts in full | Blend, Soroswap, Aquarius, DeFindex and FxDAO: roles, keys, pause switches and about $98M held | [Register](https://leverwatch.pages.dev/) |
+| Mapped 22 contracts in full | Blend, Soroswap, Aquarius, DeFindex and FxDAO: roles, keys, pause switches and about $98M held on 26 Dec | [Register](https://leverwatch.pages.dev/) |
 | Kept a public record | More than 20 data versions, several added each day, each with its fingerprint recorded on Stellar testnet | [First record](https://stellar.expert/explorer/testnet/tx/a08b2afbf4cc18fdcd756aa2df8340ac0a785a9a8961474ee0506d980eb718e4), [all of them](https://leverwatch.pages.dev/data/anchors.json) |
 
 A scheduled job refreshes the data several times a day. GitHub has started it every 4 to 9 hours. Its watcher has found no change in the mapped contracts since it began.
@@ -74,7 +73,7 @@ A scheduled job refreshes the data several times a day. GitHub has started it ev
 1. **Read the code that is running.** A contract can replace itself only if its compiled code asks the network for that power, so no source is needed.
 2. **Ask the network who must sign.** Lever simulates the upgrade on mainnet. Nothing is signed or sent. It counts as an upgrade only when the network's own upgrade event appears.
 3. **Follow the signer to real keys.** Through a timelock or multisig, to its wait, its signers and any role that can skip the wait.
-4. **Read what those keys have done.** The last 90 days of admin calls, each linked to its transaction.
+4. **Read what those keys have done.** The last 90 days of admin calls. Each code or control change on a mapped contract links to its transaction.
 
 The full method, with the source file for each part, is in [docs/how-it-works.md](docs/how-it-works.md).
 
@@ -90,7 +89,7 @@ Two of the powers Lever looks for did not exist before 2026: validators can now 
 | Say who can freeze funds a protocol holds | Stellar Asset Contracts: the issuer's AUTH_REVOCABLE flag and each balance entry's clawback flag | `crates/graph/src/assets.rs` |
 | Catch freezes at the network level | CAP-77 frozen ledger keys (config settings 17 and 19), **new in 2026 with Protocol 26** | `crates/graph/src/freeze.rs` |
 | Catch upgrades as they happen | `executable_update` system events | `crates/graph/src/watch.rs` |
-| Let a protocol sign its powers on chain | A Soroban registry where each address records its own manifest hash; Lever counts only declarations by addresses that hold a role in the contract | `leverwatch/lever-contracts` |
+| Let a protocol sign its powers on chain | A Soroban registry where each address records its own manifest hash; Lever counts only declarations by addresses that hold a role in the contract | [lever-contracts](https://github.com/leverwatch/lever-contracts) |
 
 ## How it meets the judging criteria
 
@@ -127,17 +126,18 @@ node scripts/verify.mjs https://leverwatch.pages.dev/
 python3 scripts/validate.py --self-test && python3 scripts/validate.py
 ```
 
-The first compares every file with its fingerprint on Stellar testnet and ends in PASS or FAIL. The second reads mainnet live, so a mismatch can also mean the chain has changed. On 22 Dec 2026 all 8 reports agreed, and it caught every error planted to test it.
+The first compares every file with its fingerprint on Stellar testnet and ends in PASS or FAIL. The second reads mainnet live, so a mismatch can also mean the chain has changed. On 26 Dec 2026 all 8 reports agreed, and it caught every error planted to test it.
 
 ## How to run
 
 With Docker, nothing else needed:
 
 ```sh
+git clone https://github.com/leverwatch/lever && cd lever
 docker build -t lever . && docker run --rm lever
 ```
 
-Or with Rust 1.96.0 (pinned in `rust-toolchain.toml`):
+Or, in the same folder, with Rust 1.96.0 (pinned in `rust-toolchain.toml`):
 
 ```sh
 cargo build --release
