@@ -6,6 +6,8 @@ Before you put money into a DeFi protocol, you should know who can change its ru
 
 [![ci](https://github.com/leverwatch/lever/actions/workflows/ci.yml/badge.svg)](https://github.com/leverwatch/lever/actions/workflows/ci.yml)
 
+**Live:** [leverwatch.github.io/lever-web](https://leverwatch.github.io/lever-web/), nothing to install and no wallet.
+
 **Links:** [site and data (lever-web)](https://github.com/leverwatch/lever-web) · [contracts (lever-contracts)](https://github.com/leverwatch/lever-contracts) · [verify the record](https://github.com/leverwatch/lever-web/blob/main/scripts/verify.mjs) · [independent validation](scripts/validate.py) · [open data](https://github.com/leverwatch/lever-web/tree/main/data)
 
 ## What it has done so far
@@ -13,6 +15,8 @@ Before you put money into a DeFi protocol, you should know who can change its ru
 Since 22 Dec 2026:
 
 - **22 mainnet contracts mapped** from Blend v2, Soroswap, Aquarius, DeFindex and FxDAO: code, roles, signers, pause switches, asset powers, each with its evidence. 12 since 22 Dec, 10 more (Aquarius pools, a Soroswap pair, DeFindex strategies, FxDAO) since 26 Dec.
+- **Every contract in StellarExpert's public directory checked**: 470 contracts from 57 projects, read on 26 Dec 2026. 287 can have their code replaced, one key can do it at once in 39, and Lever names who must sign for 283 of the 287, each confirmed by simulating the upgrade on mainnet. Where a timelock or multisig signs, it is followed to its wait, its signers and any role that can skip the wait (`lever census`, repeated daily).
+- **A scheduled upgrade published before it was put in place**: on 23 Dec 2026 one key scheduled new code for 97 contracts of a second Aquarius deployment, ready from 26 Dec 17:03 UTC (not the router Aquarius's docs list, and it had no activity in the day before). Lever's record naming its router and fee collector was [anchored on testnet at 18:27:06 UTC](https://stellar.expert/explorer/testnet/tx/056d55c335f0a15c2d6848f98db014a932b3232080774c6509f65fe9463f254a), while both still ran their old code.
 - **The history of every role account**, read from Horizon: when it last sent a transaction, on how many of the last 30 days, and each call it sent in the last 90 days whose name says it changes code, control, funds or a pause switch, including calls made from inside a batch, linked to its mainnet transaction (`keys.json` in each data version).
 - **Its answers checked against real upgrades**: every code upgrade on mainnet that the RPC still keeps (about 7 days) is compared with the signer Lever's simulation names. On 26 Dec 2026, all 30 of the 32 upgrades it could check matched: 8 signed by the key Lever names, 15 smart wallets authorizing themselves, 7 made through the governance contract Lever names; the other 2 had no signer Lever could name (`lever upgrades`, and `upgrade-check.json` in each data version).
 - **Upgrade waiting times** read from simulation: a first step such as Aquarius's `commit_upgrade` writes a deadline, and Lever reports the wait (3 days for Aquarius).
@@ -25,9 +29,11 @@ Since 22 Dec 2026:
 
 | Path | What you will see | Time | What you need |
 | --- | --- | --- | --- |
-| The site's quick check (lever-web, `index.html`): paste any mainnet contract address | Whether its code can be replaced, and who is stored as admin with how many keys, read live in your browser | under 1 minute | nothing |
-| The site's contract page for the Soroswap aggregator v3 | The authority path down to one key, every admin call with its mainnet simulation | 1 minute | nothing |
-| `node scripts/verify.mjs` in lever-web | Every published file checked against its testnet anchor, ending in PASS or FAIL | 10 seconds | Node 18+ |
+| [The site's home page](https://leverwatch.github.io/lever-web/): paste any mainnet contract address | Whether its code can be replaced, and who is stored as admin with how many keys, read live in your browser | under 1 minute | nothing |
+| [The site's Check page](https://leverwatch.github.io/lever-web/sign.html): press "A real swap", or paste your own transaction | Every contract that transaction can run, nested ones included (17 for that swap), and who can change each one, before anyone signs | 1 minute | nothing |
+| [The site's Directory page](https://leverwatch.github.io/lever-web/directory.html): search a project by name | For any of 470 listed contracts: can its code be replaced, whose signature that takes, any wait, and upgrades already scheduled | 1 minute | nothing |
+| [The contract page for the Soroswap aggregator v3](https://leverwatch.github.io/lever-web/contract.html?id=CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4) | The authority path down to one key, every admin call with its mainnet simulation | 1 minute | nothing |
+| `node scripts/verify.mjs https://leverwatch.github.io/lever-web/` in lever-web | Every published file checked against its testnet anchor, ending in PASS or FAIL | 10 seconds | Node 18+ |
 | `docker build -t lever . && docker run --rm lever` here | The full demo: two contracts mapped, three docs-vs-chain checks, an on-chain manifest declaration, then three live reads: the aggregator, its admin key's history (the 23 Nov upgrade included) and what Blend's largest pool holds | about 4 to 7 minutes | Docker |
 | `python3 scripts/validate.py` here | Every reviewed report re-checked without Lever's code | about 1 minute | Stellar CLI 30+ |
 
@@ -39,7 +45,7 @@ Since 22 Dec 2026:
 
 ## How it differs from a security scanner
 
-Scanners read a contract's source before it ships and flag risky code patterns. Lever reads what is already deployed on mainnet, including contracts whose source is not public (the Soroswap aggregator v3's is not), and answers a different question: who can change, pause or drain it today, how many keys that takes, what those keys have done, and how much is at stake.
+Scanners read a contract's source before it ships and flag risky code patterns. Lever reads what is already deployed on mainnet, including contracts whose source is not public (the Soroswap aggregator v3's is not), and answers a different question, for a contract or for a transaction you are about to sign: who can change, pause or drain it today, how many keys that takes, what those keys have done, and how much is at stake.
 
 ## The problem
 
@@ -64,8 +70,8 @@ It reads each contract from the chain: the Wasm (whether it imports a host funct
 ## How it meets the judging criteria
 
 - **Working product (30): "Does it build, run and do what your README says?"** One command runs the demo from recorded mainnet responses plus three live reads; `lever scan`, `lever activity` and `lever holdings` read mainnet live; the site's quick check works on any contract; a scheduled job republishes all 22 contracts several times a day and anchors each version on testnet, and `verify.mjs` rechecks every version with no keys; the registry is deployed on testnet with its source checked against the deployed hash in CI.
-- **Innovation (25): "new for Stellar, or a real twist."** It reads what is deployed, not source code: upgradeability proven from Wasm imports, callers confirmed by mainnet simulation with an outsider control, and each role account's history read back from Horizon, so an upgrade can be matched to the exact code running now (the aggregator's key did this on 23 Nov 2026). Holdings are priced by an oracle already on chain, next to who could pause or replace the contract. Issuer and CAP-77 powers are in the same map; manifests are checked against the chain and declared on chain by role holders.
-- **Market fit (25): "who is it for, would they use it."** It answers the SDF standards' own requirement ("Users and integrators should be able to see the full set of powers that exist over a protocol") for depositors, integrators and protocols. Every finding comes with what is at stake (about $98M held by the mapped contracts in the 26 Dec 2026 data; prices move) and is kept current: the register, history and holdings refresh with each scheduled run, and the watcher's alerts are published as an Atom feed anyone can subscribe to.
+- **Innovation (25): "new for Stellar, or a real twist."** It reads what is deployed, not source code: upgradeability proven from Wasm imports, callers confirmed by mainnet simulation with an outsider control, and each role account's history read back from Horizon, so an upgrade can be matched to the exact code running now (the aggregator's key did this on 23 Nov 2026). It finds upgrades already scheduled and publishes them before they happen, and it tests its own answers against every recent upgrade on mainnet. Holdings are priced by an oracle already on chain, next to who could pause or replace the contract. Issuer and CAP-77 powers are in the same map; manifests are checked against the chain and declared on chain by role holders.
+- **Market fit (25): "who is it for, would they use it."** It answers the SDF standards' own requirement ("Users and integrators should be able to see the full set of powers that exist over a protocol") for depositors, integrators and protocols, and covers every contract in StellarExpert's directory, so a user can search the project they are about to use. Every finding comes with what is at stake (about $98M held by the mapped contracts in the 26 Dec 2026 data; prices move) and is kept current: the register, history and holdings refresh with each scheduled run, and the watcher's alerts are published as an Atom feed anyone can subscribe to.
 - **Code quality (20): "would another developer trust it."** Separate crates for reads, Wasm and the power graph; golden tests on real mainnet Wasm; an independent validator; tests added for the findings of an internal review; CI with pinned actions.
 
 ## The three repositories
@@ -85,6 +91,10 @@ Reports also cover powers outside the protocol: for each Stellar asset contract 
 For each candidate admin function, Lever asks the network who must authorize it: it builds the call with current storage values (role addresses as candidate callers) and runs it through `simulateTransaction`, which reports every authorization the call needs. Nothing is signed or submitted. A call that fails in simulation leaves its caller unconfirmed rather than guessed.
 
 `lever_graph::activity` reads each role account's operations from Horizon: the newest one it sent, the days in the last 30 on which it sent anything (days, because one batch can hold hundreds of calls), and every contract call in the last 90 days whose function name the same classifier marks as privileged, including the calls inside a batch (a call passed as a contract, a function name and its arguments, as Aquarius's admins send theirs), with the Wasm hash a code call names and the on/off value a switch call sets. That hash is how the site can say an upgrade installed the code running now. Horizon lists only operations the account sent itself, and public Horizon keeps about a year of history; both limits are written into each result.
+
+`lever_graph::census` makes the wide pass: instances in batches, each Wasm once, and only the functions that replace code are simulated. Whether a call replaces code is not decided by its name but by the network's own `executable_update` event in the simulation; a call that only writes a deadline is reported with its wait. `lever_graph::pending` finds upgrades already scheduled (a stored upgrade deadline and the code waiting), and `lever_graph::behind` follows a contract that signs, such as a timelock or a grouped multisig, through its storage and its `get_role_member`, `get_min_delay` and `get_config` getters to the keys. The roles it lists are the ones that contract keeps; only the upgrade signer itself is proven by simulation.
+
+`lever_graph::upgrades` checks those answers against reality: it reads every recent `executable_update` event on mainnet and compares the addresses that authorized each transaction with the signer Lever names.
 
 `lever_graph::value` prices what a contract holds with a SEP-40 oracle read by simulation. The default is the oracle both mapped Blend pools store as `Config.oracle` (code fixed, admin locked), whose `base()` is USD and which prices XLM, USDC and EURC. Lever checks the contract's balance of every token that oracle lists plus every token the contract references; other tokens are not seen, and funds a contract has lent out or placed in another contract are not counted.
 
