@@ -32,6 +32,23 @@ pub struct CallCheck {
     pub needs_auth_from: Vec<String>,
     pub error: Option<String>,
     pub ledger: u32,
+    /// For a first step (commit_, propose_, ...): the deadline the call would write, as a wait.
+    pub wait: Option<Wait>,
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub struct Wait {
+    /// Seconds from the latest ledger's close time to the deadline the simulated call writes.
+    pub seconds: u64,
+    /// Storage key the deadline is written under, e.g. `UpgradeDeadline`.
+    pub key: String,
+}
+
+/// Names of the first step of a two-step action: the second can only follow after a wait.
+pub fn is_first_step(name: &str) -> bool {
+    ["commit_", "propose_", "schedule_", "queue_", "prepare_"]
+        .iter()
+        .any(|p| name.starts_with(p))
 }
 
 pub fn envelope(
@@ -72,6 +89,85 @@ pub fn envelope(
     .map_err(|e| Error::Unexpected(e.to_string()))
 }
 
+/// A time in the future that the call would write into the contract's own storage: the
+/// deadline a two-step action waits for. Only values up to 400 days ahead count.
+pub fn written_deadline(
+    changes: &[lever_rpc::StateChange],
+    contract: &str,
+    close: u64,
+) -> Option<Wait> {
+    use stellar_xdr::{LedgerEntry, LedgerEntryData};
+    let decode = |s: &Option<String>| {
+        s.as_ref()
+            .and_then(|b| LedgerEntry::from_xdr_base64(b, Limits::none()).ok())
+    };
+    let mut found: Vec<(String, u64)> = Vec::new();
+    for ch in changes {
+        let Some(LedgerEntry {
+            data: LedgerEntryData::ContractData(after),
+            ..
+        }) = decode(&ch.after)
+        else {
+            continue;
+        };
+        if Address::from(&after.contract).to_string() != contract {
+            continue;
+        }
+        if let ScVal::ContractInstance(inst) = &after.val {
+            let before: Vec<(ScVal, ScVal)> = match decode(&ch.before) {
+                Some(LedgerEntry {
+                    data: LedgerEntryData::ContractData(b),
+                    ..
+                }) => match b.val {
+                    ScVal::ContractInstance(i) => i
+                        .storage
+                        .map(|m| m.iter().map(|e| (e.key.clone(), e.val.clone())).collect())
+                        .unwrap_or_default(),
+                    _ => vec![],
+                },
+                _ => vec![],
+            };
+            for e in inst.storage.iter().flat_map(|m| m.iter()) {
+                if before.iter().any(|(k, v)| *k == e.key && *v == e.val) {
+                    continue;
+                }
+                if let ScVal::U64(t) = e.val {
+                    found.push((key_label(&e.key), t));
+                }
+            }
+        } else if let ScVal::U64(t) = after.val {
+            found.push((key_label(&after.key), t));
+        }
+    }
+    let ahead: Vec<(String, u64)> = found
+        .into_iter()
+        .filter(|(_, t)| *t > close && *t <= close + 400 * 86_400)
+        .collect();
+    let named = |k: &str| {
+        let k = k.to_ascii_lowercase();
+        ["deadline", "delay", "eta", "time", "ready", "unlock"]
+            .iter()
+            .any(|w| k.contains(w))
+    };
+    ahead
+        .iter()
+        .find(|(k, _)| named(k))
+        .or(ahead.first())
+        .map(|(k, t)| Wait {
+            seconds: t - close,
+            key: k.clone(),
+        })
+}
+
+fn key_label(k: &ScVal) -> String {
+    match k {
+        ScVal::Symbol(s) => s.to_utf8_string_lossy(),
+        ScVal::Vec(Some(v)) => v.first().map(key_label).unwrap_or_default(),
+        ScVal::String(s) => s.to_utf8_string_lossy(),
+        other => format!("{other:?}").chars().take(40).collect(),
+    }
+}
+
 pub fn check_call<T: Transport>(
     rpc: &Rpc<T>,
     contract: &str,
@@ -89,7 +185,15 @@ pub fn check_call<T: Transport>(
             _ => needs.push("other credential type".into()),
         }
     }
+    let wait = if sim.error.is_none() && is_first_step(function) {
+        rpc.latest_close_time()
+            .ok()
+            .and_then(|close| written_deadline(&sim.state_changes, contract, close))
+    } else {
+        None
+    };
     Ok(CallCheck {
+        wait,
         succeeded: sim.error.is_none(),
         needs_auth_from: needs,
         error: sim
@@ -306,6 +410,98 @@ pub fn who_can_call<T: Transport>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn instance_entry(contract: [u8; 32], storage: Vec<(&str, ScVal)>) -> String {
+        use stellar_xdr::{
+            ContractDataDurability, ContractDataEntry, ContractExecutable, ExtensionPoint, Hash,
+            LedgerEntry, LedgerEntryData, LedgerEntryExt, ScContractInstance, ScMap, ScMapEntry,
+        };
+        let map = ScMap(
+            storage
+                .into_iter()
+                .map(|(k, v)| ScMapEntry {
+                    key: ScVal::Symbol(ScSymbol(k.try_into().unwrap())),
+                    val: v,
+                })
+                .collect::<Vec<_>>()
+                .try_into()
+                .unwrap(),
+        );
+        LedgerEntry {
+            last_modified_ledger_seq: 1,
+            data: LedgerEntryData::ContractData(ContractDataEntry {
+                ext: ExtensionPoint::V0,
+                contract: ScAddress::Contract(Hash(contract).into()),
+                key: ScVal::LedgerKeyContractInstance,
+                durability: ContractDataDurability::Persistent,
+                val: ScVal::ContractInstance(ScContractInstance {
+                    executable: ContractExecutable::Wasm(Hash([0; 32])),
+                    storage: Some(map),
+                }),
+            }),
+            ext: LedgerEntryExt::V0,
+        }
+        .to_xdr_base64(Limits::none())
+        .unwrap()
+    }
+
+    #[test]
+    fn a_first_step_that_writes_a_deadline_gives_the_wait() {
+        let id = stellar_strkey::Contract([4; 32])
+            .to_string()
+            .as_str()
+            .to_string();
+        let close = 1_798_286_450;
+        let before = instance_entry(
+            [4; 32],
+            vec![("Admin", ScVal::U32(1)), ("UpgradeDeadline", ScVal::U64(0))],
+        );
+        let after = instance_entry(
+            [4; 32],
+            vec![
+                ("Admin", ScVal::U32(1)),
+                ("UpgradeDeadline", ScVal::U64(close + 259_200)),
+            ],
+        );
+        let change = lever_rpc::StateChange {
+            key: String::new(),
+            before: Some(before),
+            after: Some(after.clone()),
+        };
+        assert_eq!(
+            written_deadline(&[change], &id, close),
+            Some(Wait {
+                seconds: 259_200,
+                key: "UpgradeDeadline".into()
+            })
+        );
+        // another contract's storage, a past time, or a value years ahead is not a wait
+        let other = stellar_strkey::Contract([5; 32])
+            .to_string()
+            .as_str()
+            .to_string();
+        let fresh = |a: String| lever_rpc::StateChange {
+            key: String::new(),
+            before: None,
+            after: Some(a),
+        };
+        assert_eq!(written_deadline(&[fresh(after)], &other, close), None);
+        let past = instance_entry([4; 32], vec![("UpgradeDeadline", ScVal::U64(close - 5))]);
+        assert_eq!(written_deadline(&[fresh(past)], &id, close), None);
+        let far = instance_entry(
+            [4; 32],
+            vec![("UpgradeDeadline", ScVal::U64(close + 5 * 365 * 86_400))],
+        );
+        assert_eq!(written_deadline(&[fresh(far)], &id, close), None);
+    }
+
+    #[test]
+    fn first_steps_are_named_as_such() {
+        assert!(is_first_step("commit_upgrade"));
+        assert!(is_first_step("propose_admin"));
+        assert!(!is_first_step("apply_upgrade"));
+        assert!(!is_first_step("upgrade"));
+    }
 
     #[test]
     fn caller_params_exclude_targets() {

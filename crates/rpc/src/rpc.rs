@@ -186,6 +186,15 @@ pub struct Simulation {
     /// The host's error text when it did not.
     pub error: Option<String>,
     pub latest_ledger: u32,
+    /// Ledger entries the call would create, change or delete, as base64 XDR.
+    pub state_changes: Vec<StateChange>,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct StateChange {
+    pub key: String,
+    pub before: Option<String>,
+    pub after: Option<String>,
 }
 
 impl<T: Transport> Rpc<T> {
@@ -213,7 +222,31 @@ impl<T: Transport> Rpc<T> {
                 .map(str::to_string),
             error: r.get("error").and_then(Value::as_str).map(str::to_string),
             latest_ledger: r.get("latestLedger").and_then(Value::as_u64).unwrap_or(0) as u32,
+            state_changes: r
+                .get("stateChanges")
+                .and_then(Value::as_array)
+                .map(|a| {
+                    a.iter()
+                        .map(|c| StateChange {
+                            key: c["key"].as_str().unwrap_or_default().to_string(),
+                            before: c["before"].as_str().map(str::to_string),
+                            after: c["after"].as_str().map(str::to_string),
+                        })
+                        .collect()
+                })
+                .unwrap_or_default(),
         })
+    }
+
+    /// Close time of the newest ledger, in seconds since 1970.
+    pub fn latest_close_time(&self) -> Result<u64, Error> {
+        let r = self.call("getLatestLedger", json!({}))?;
+        r.get("closeTime")
+            .and_then(|v| v.as_str().and_then(|s| s.parse().ok()).or(v.as_u64()))
+            .ok_or_else(|| Error::Json {
+                url: self.url.clone(),
+                message: "no closeTime".into(),
+            })
     }
 }
 

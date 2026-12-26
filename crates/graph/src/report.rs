@@ -171,6 +171,9 @@ pub struct SimulatedCall {
     pub callers: Vec<String>,
     /// For such a function: whether an address holding no role succeeded too.
     pub outsider_succeeded: Option<bool>,
+    /// For a first step such as `commit_upgrade`: the wait the simulated call writes.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub wait: Option<crate::callers::Wait>,
 }
 
 pub const WHO_UNKNOWN: &str = "not known: listed by name and signature";
@@ -659,6 +662,7 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
                             ledger: c.ledger,
                             callers,
                             outsider_succeeded: r.outsider_succeeded,
+                            wait: c.wait,
                         });
                     }
                     Ok(None) => {}

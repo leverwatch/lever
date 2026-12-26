@@ -11,7 +11,7 @@ mod transport;
 
 pub use error::Error;
 pub use horizon::{Account, AccountFlags, Horizon, Signer, Thresholds};
-pub use rpc::{Entry, Event, EventPage, Rpc, Simulation, MAX_KEYS_PER_REQUEST};
+pub use rpc::{Entry, Event, EventPage, Rpc, Simulation, StateChange, MAX_KEYS_PER_REQUEST};
 pub use transport::{FixtureTransport, HttpTransport, Transport};
 
 pub const MAINNET_PASSPHRASE: &str = "Public Global Stellar Network ; September 2015";
