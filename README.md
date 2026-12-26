@@ -148,6 +148,15 @@ All commands are listed in [docs/commands.md](docs/commands.md).
 - The directory is the contracts StellarExpert lists, not every contract on Stellar.
 - The fingerprints prove when data was published, not that it is right. That is what the validator is for.
 
+## What's next
+
+None of this is built yet.
+
+- **Put the check inside wallets.** The module works in any browser app today. The next step is a wallet that shows the warning on its own signing screen.
+- **Alerts for the contracts you use.** Pick the contracts you have money in, and hear when new code is scheduled or a key changes. Today there is one feed for all mapped contracts.
+- **Find every wait that can be skipped.** Lever knows Aquarius's emergency mode skips its wait because it happened. It should test for this in every contract that has a wait.
+- **Powers declared by the protocols themselves.** Move the registry to mainnet, so teams can sign their own list of admin powers and Lever can check it against the chain.
+
 ## The three repositories
 
 | Repo | What it holds |
