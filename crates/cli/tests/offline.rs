@@ -1,4 +1,4 @@
-//! The CLI end to end against recorded mainnet responses (20 to 22 Dec 2026).
+//! The CLI end to end against recorded mainnet responses (20 to 25 Dec 2026).
 
 use std::process::Command;
 
