@@ -6,7 +6,7 @@ Before you put money into a DeFi protocol, you should know who can change its ru
 
 [![ci](https://github.com/leverwatch/lever/actions/workflows/ci.yml/badge.svg)](https://github.com/leverwatch/lever/actions/workflows/ci.yml)
 
-**Live:** [leverwatch.github.io/lever-web](https://leverwatch.github.io/lever-web/), nothing to install and no wallet.
+**Live:** [leverwatch.pages.dev](https://leverwatch.pages.dev/), nothing to install and no wallet. Same site on GitHub Pages: [leverwatch.github.io/lever-web](https://leverwatch.github.io/lever-web/).
 
 **Links:** [site and data (lever-web)](https://github.com/leverwatch/lever-web) · [contracts (lever-contracts)](https://github.com/leverwatch/lever-contracts) · [verify the record](https://github.com/leverwatch/lever-web/blob/main/scripts/verify.mjs) · [independent validation](scripts/validate.py) · [open data](https://github.com/leverwatch/lever-web/tree/main/data)
 
@@ -29,11 +29,11 @@ Since 22 Dec 2026:
 
 | Path | What you will see | Time | What you need |
 | --- | --- | --- | --- |
-| [The site's home page](https://leverwatch.github.io/lever-web/): paste any mainnet contract address | Whether its code can be replaced, and who is stored as admin with how many keys, read live in your browser | under 1 minute | nothing |
-| [The site's Check page](https://leverwatch.github.io/lever-web/sign.html): press "A real swap", or paste your own transaction | Every contract that transaction can run, nested ones included (17 for that swap), and who can change each one, before anyone signs | 1 minute | nothing |
-| [The site's Directory page](https://leverwatch.github.io/lever-web/directory.html): search a project by name | For any of 470 listed contracts: can its code be replaced, whose signature that takes, any wait, and upgrades already scheduled | 1 minute | nothing |
-| [The contract page for the Soroswap aggregator v3](https://leverwatch.github.io/lever-web/contract.html?id=CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4) | The authority path down to one key, every admin call with its mainnet simulation | 1 minute | nothing |
-| `node scripts/verify.mjs https://leverwatch.github.io/lever-web/` in lever-web | Every published file checked against its testnet anchor, ending in PASS or FAIL | 10 seconds | Node 18+ |
+| [The site's home page](https://leverwatch.pages.dev/): paste any mainnet contract address | Whether its code can be replaced, and who is stored as admin with how many keys, read live in your browser | under 1 minute | nothing |
+| [The site's Check page](https://leverwatch.pages.dev/sign.html): press "A real swap", or paste your own transaction | Every contract that transaction can run, nested ones included (17 for that swap), and who can change each one, before anyone signs | 1 minute | nothing |
+| [The site's Directory page](https://leverwatch.pages.dev/directory.html): search a project by name | For any of 470 listed contracts: can its code be replaced, whose signature that takes, any wait, and upgrades already scheduled | 1 minute | nothing |
+| [The contract page for the Soroswap aggregator v3](https://leverwatch.pages.dev/contract.html?id=CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4) | The authority path down to one key, every admin call with its mainnet simulation | 1 minute | nothing |
+| `node scripts/verify.mjs https://leverwatch.pages.dev/` in lever-web | Every published file checked against its testnet anchor, ending in PASS or FAIL | 15 seconds | Node 18+ |
 | `docker build -t lever . && docker run --rm lever` here | The full demo: two contracts mapped, three docs-vs-chain checks, an on-chain manifest declaration, then three live reads: the aggregator, its admin key's history (the 23 Nov upgrade included) and what Blend's largest pool holds | about 4 to 7 minutes | Docker |
 | `python3 scripts/validate.py` here | Every reviewed report re-checked without Lever's code | about 1 minute | Stellar CLI 30+ |
 
