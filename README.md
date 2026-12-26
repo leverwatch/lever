@@ -37,7 +37,7 @@ Today you mostly have the protocol's own docs. The Soroswap docs we read never s
 | Do this | What you will see | Time | You need |
 | --- | --- | --- | --- |
 | Open [Check](https://leverwatch.pages.dev/sign.html) and press **A real swap** | All 17 contracts that swap can run, and who can change each one | 1 minute | nothing |
-| Click [this live check of AllBridge's contract](https://leverwatch.pages.dev/?check=CAWGFKEL4XSE7JHVZLFIXSDVK7HNI57VFU4OPVRV7NHECRXCZ3ZNDNTR), then press the other sample addresses, or paste your own | Three different answers: replaceable at once by one key, only after 3 days, and never | 1 minute | nothing |
+| Open the [home page](https://leverwatch.pages.dev/). Under the address box, press **AllBridge**, **An Aquarius pool** or **Blend's pool factory**. Or paste any contract address and press **Check it** | Three different answers: replaceable at once by one key, only after 3 days, and never | 1 minute | nothing |
 | Search a project in the [Directory](https://leverwatch.pages.dev/directory.html) | Who must sign to replace its code, any wait, and upgrades already scheduled | 1 minute | nothing |
 | Open the [Soroswap aggregator v3 report](https://leverwatch.pages.dev/contract.html?id=CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4) | The path down to one key, with the evidence for each step | 1 minute | nothing |
 | Run `docker build -t lever . && docker run --rm lever` here | The full engine, on recorded and live mainnet data | 4 to 7 minutes | Docker |
