@@ -71,6 +71,8 @@ const FUNDS: &[&str] = &[
     "collect_fee",
     "claim_fee",
     "withdraw_protocol",
+    "claim_protocol",
+    "collect_protocol",
     "clawback",
 ];
 const SETTERS: &[&str] = &["set_", "update_", "config_", "configure"];
@@ -89,6 +91,14 @@ pub fn classify(f: &Function, can_replace_code: bool) -> Option<Category> {
     let n = f.name.to_ascii_lowercase();
     if n.starts_with("get_") || n.starts_with("is_") || n.starts_with("query") {
         return None;
+    }
+    // an allowlist of code hashes (add_allowed_hash) changes who may use the contract, not its code
+    if n.contains("allowed_hash") {
+        return if has_any(&n, SETTERS) || has_any(&n, LIST_EDITS) {
+            Some(Category::SetParameters)
+        } else {
+            None
+        };
     }
     let code_like = n.contains("upgrade")
         || n.contains("_code")
@@ -163,6 +173,25 @@ mod tests {
         let up = f("upgrade", &[("wasm_hash", "BytesN<32>")]);
         assert_eq!(classify(&up, true), Some(Category::ReplaceCode));
         assert_eq!(classify(&up, false), Some(Category::SetDeployCode));
+    }
+
+    #[test]
+    fn claiming_protocol_fees_moves_funds() {
+        let c = f(
+            "claim_protocol_fees",
+            &[("token", "Address"), ("to", "Address")],
+        );
+        assert_eq!(classify(&c, true), Some(Category::MoveFunds));
+    }
+
+    #[test]
+    fn an_allowlist_of_hashes_is_a_setting() {
+        let add = f("add_allowed_hash", &[("hash", "BytesN<32>")]);
+        assert_eq!(classify(&add, true), Some(Category::SetParameters));
+        assert_eq!(
+            classify(&f("is_allowed_hash", &[("hash", "BytesN<32>")]), true),
+            None
+        );
     }
 
     #[test]

@@ -68,10 +68,16 @@ impl WasmFacts {
     /// Declared functions that look like admin actions, with their category.
     pub fn privileged(&self) -> Result<Vec<(Function, Category)>, Error> {
         let replace = self.can_replace_own_code();
+        let deploys = self.has(Power::DeployContracts);
         Ok(self
             .functions()?
             .into_iter()
             .filter_map(|f| privilege::classify(&f, replace).map(|c| (f, c)))
+            // a code hash in a contract that cannot deploy is a setting, not code it deploys
+            .map(|(f, c)| match c {
+                Category::SetDeployCode if !deploys => (f, Category::SetParameters),
+                other => (f, other),
+            })
             .collect())
     }
 }
