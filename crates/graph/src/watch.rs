@@ -52,6 +52,9 @@ pub struct Alert {
     pub ledger: u32,
     /// Transaction hash for event-based alerts.
     pub tx: Option<String>,
+    /// When the watcher first recorded it; older histories have none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seen: Option<String>,
 }
 
 pub fn executable_label(e: &Executable) -> String {
@@ -117,6 +120,7 @@ fn diff_maps(
                 detail,
                 ledger,
                 tx: None,
+                seen: None,
             });
         }
     }
@@ -132,6 +136,7 @@ pub fn diff(contract: &str, ledger: u32, old: &ContractState, new: &ContractStat
             detail: format!("code changed from {} to {}", old.executable, new.executable),
             ledger,
             tx: None,
+            seen: None,
         });
     }
     out.extend(diff_maps(
@@ -208,6 +213,7 @@ pub fn code_events<T: Transport>(
                     ),
                     ledger: e.ledger,
                     tx: Some(e.tx_hash.clone()),
+                    seen: None,
                 });
             }
             // getEvents scans a limited window per call (10,000 ledgers on public
@@ -303,6 +309,7 @@ pub fn run<T: Transport>(
                 detail: format!("could not read the contract; kept its last snapshot ({e})"),
                 ledger: latest,
                 tx: None,
+                seen: None,
             }),
         }
     }
@@ -323,21 +330,28 @@ fn xml_escape(s: &str) -> String {
 
 /// An Atom feed of alerts, newest first. `updated` is an RFC 3339 time supplied by the caller.
 pub fn atom(title: &str, feed_id: &str, updated: &str, alerts: &[Alert]) -> String {
+    use sha2::{Digest, Sha256};
     let mut sorted: Vec<&Alert> = alerts.iter().collect();
     sorted.sort_by_key(|a| std::cmp::Reverse(a.ledger));
     let mut out = format!(
-        "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<feed xmlns=\"http://www.w3.org/2005/Atom\">\n<title>{}</title>\n<id>{}</id>\n<updated>{}</updated>\n",
+        "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<feed xmlns=\"http://www.w3.org/2005/Atom\">\n<title>{}</title>\n<id>{}</id>\n<updated>{}</updated>\n<author><name>Lever</name></author>\n",
         xml_escape(title),
         xml_escape(feed_id),
         xml_escape(updated)
     );
     for a in sorted {
-        let id = format!("{feed_id}:{}:{}:{}", a.contract, a.ledger, a.detail.len());
+        // the detail's hash, so two alerts on one contract at one ledger keep separate ids
+        let digest: String = Sha256::digest(format!("{:?}|{}", a.kind, a.detail).as_bytes())
+            .iter()
+            .take(8)
+            .map(|b| format!("{b:02x}"))
+            .collect();
+        let id = format!("{feed_id}:{}:{}:{digest}", a.contract, a.ledger);
         out.push_str(&format!(
             "<entry>\n<title>{}</title>\n<id>{}</id>\n<updated>{}</updated>\n<summary>{}</summary>\n</entry>\n",
             xml_escape(&format!("{}: {}", Address::Contract(a.contract.clone()), a.detail)),
             xml_escape(&id),
-            xml_escape(updated),
+            xml_escape(a.seen.as_deref().unwrap_or(updated)),
             xml_escape(&match &a.tx {
                 Some(t) => format!("ledger {}, transaction {t}", a.ledger),
                 None => format!("seen at ledger {}", a.ledger),
@@ -360,6 +374,7 @@ mod tests {
             detail: String::new(),
             ledger: 1,
             tx: tx.map(String::from),
+            seen: None,
         };
         let events = vec![alert("CA", AlertKind::CodeReplaced, Some("t"))];
         let diffs = vec![
@@ -458,6 +473,7 @@ mod tests {
             detail: d.into(),
             ledger: l,
             tx: None,
+            seen: None,
         };
         let feed = atom(
             "Lever <test>",
@@ -467,5 +483,35 @@ mod tests {
         );
         assert!(feed.contains("Lever &lt;test&gt;"));
         assert!(feed.find("new &amp; shiny").unwrap() < feed.find("old").unwrap());
+    }
+
+    #[test]
+    fn feed_entries_keep_their_own_id_and_first_seen_date() {
+        let a = |d: &str, seen: Option<&str>| Alert {
+            contract: "C1".into(),
+            kind: AlertKind::RoleChanged,
+            detail: d.into(),
+            ledger: 5,
+            tx: None,
+            seen: seen.map(String::from),
+        };
+        // same contract, ledger and detail length: the ids must still differ
+        let feed = atom(
+            "t",
+            "urn:lever",
+            "2026-12-26T00:00:00Z",
+            &[
+                a("EmergencyAdmin", Some("2026-12-24T01:00:00Z")),
+                a("SystemFeeAdmin", None),
+            ],
+        );
+        let ids: Vec<&str> = feed
+            .lines()
+            .filter(|l| l.starts_with("<id>urn:lever:"))
+            .collect();
+        assert_eq!(ids.len(), 2);
+        assert_ne!(ids[0], ids[1]);
+        assert!(feed.contains("<updated>2026-12-24T01:00:00Z</updated>"));
+        assert!(feed.contains("<author><name>Lever</name></author>"));
     }
 }

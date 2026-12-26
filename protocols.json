@@ -67,22 +67,22 @@
         {
           "id": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
           "name": "pool XLM/USDC (concentrated)",
-          "source": "returned by the router's get_pools for this token pair, simulated 25 Dec 2026; the largest pools by reserves"
+          "source": "returned by the router's get_pools for this token pair, simulated 25 Dec 2026; the largest of those pools by reserves at the time"
         },
         {
           "id": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
           "name": "pool XLM/USDC (constant product)",
-          "source": "returned by the router's get_pools for this token pair, simulated 25 Dec 2026; the largest pools by reserves"
+          "source": "returned by the router's get_pools for this token pair, simulated 25 Dec 2026; the largest of those pools by reserves at the time"
         },
         {
           "id": "CCY2PXGMKNQHO7WNYXEWX76L2C5BH3JUW3RCATGUYKY7QQTRILBZIFWV",
           "name": "pool AQUA/XLM (constant product)",
-          "source": "returned by the router's get_pools for this token pair, simulated 25 Dec 2026; the largest pools by reserves"
+          "source": "returned by the router's get_pools for this token pair, simulated 25 Dec 2026; the largest of those pools by reserves at the time"
         },
         {
           "id": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
           "name": "pool AQUA/USDC (constant product)",
-          "source": "returned by the router's get_pools for this token pair, simulated 25 Dec 2026; the largest pools by reserves"
+          "source": "returned by the router's get_pools for this token pair, simulated 25 Dec 2026; the largest of those pools by reserves at the time"
         }
       ]
     },

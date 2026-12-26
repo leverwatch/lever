@@ -1,7 +1,7 @@
 {
   "manifest": 1,
   "protocol": "Soroswap aggregator",
-  "author": "Drafted by Lever from Soroswap's public docs on 20 Dec 2026. Not published by Soroswap. The docs make no claim about upgrades or how many keys control the admin.",
+  "author": "Drafted by Lever from Soroswap's public docs on 20 Dec 2026. Not published by Soroswap. The docs call the AMM non-upgradeable and warn that protocols the aggregator calls may upgrade; they never say that the aggregator's own code can be replaced, or how many keys control its admin (rechecked 26 Dec 2026).",
   "network": "mainnet",
   "contracts": [
     {

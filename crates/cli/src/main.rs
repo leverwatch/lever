@@ -423,16 +423,21 @@ fn print_activity(a: &lever_graph::activity::KeyActivity) {
         a.contracts_called_recent
     );
     println!(
-        "  privileged-looking calls in the last {} days: {}",
+        "  privileged-looking calls in the last {} days: {} ({} calls found inside batches)",
         a.history_days,
-        a.privileged_calls.len()
+        a.privileged_calls.len(),
+        a.batched_calls
     );
     for c in &a.privileged_calls {
         println!(
-            "    {}  {}  {} ({})  tx {}",
+            "    {}  {}  {}{} ({})  tx {}",
             c.time,
             c.contract,
             c.function,
+            c.via
+                .as_ref()
+                .map(|v| format!(" inside {v}"))
+                .unwrap_or_default(),
             c.category.label(),
             c.tx
         );
@@ -788,7 +793,11 @@ fn run(cli: Cli) -> Res<ExitCode> {
             let (alerts, next) = (&run.alerts, &run.snapshot);
             std::fs::create_dir_all(&out)?;
             // keep a bounded history so the feed never grows without limit
-            history.extend(alerts.iter().cloned());
+            let seen = now_rfc3339();
+            history.extend(alerts.iter().cloned().map(|mut a| {
+                a.seen = Some(seen.clone());
+                a
+            }));
             history.sort_by_key(|a| std::cmp::Reverse(a.ledger));
             history.truncate(500);
             write_atomically(&history_path, &serde_json::to_string_pretty(&history)?)?;
@@ -929,10 +938,15 @@ fn run(cli: Cli) -> Res<ExitCode> {
                     ),
                 }
             }
+            let mapped: std::collections::BTreeSet<String> = index
+                .iter()
+                .filter_map(|c| c["id"].as_str().map(str::to_string))
+                .collect();
             let mut keys = Vec::new();
             for (account, roles) in holders {
                 let entry = match lever_graph::activity::read(&c.horizon, &account) {
-                    Ok(a) => {
+                    Ok(mut a) => {
+                        a.focus(&mapped);
                         serde_json::json!({ "account": account, "roles": roles, "activity": a })
                     }
                     Err(e) => {
@@ -1076,6 +1090,7 @@ mod tests {
             detail: String::new(),
             ledger: 101,
             tx: None,
+            seen: None,
         };
         let second = run_entry("t", &ids, &snap, &run(vec![unreadable], Some(50)));
         assert_eq!(second["first_run"], false);
