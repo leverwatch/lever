@@ -36,7 +36,7 @@ Today you mostly have the protocol's own docs. The Soroswap docs we read never s
 
 | Do this | What you will see | Time | You need |
 | --- | --- | --- | --- |
-| Open [Check](https://leverwatch.pages.dev/sign.html) and press **A real swap** | All 17 contracts that swap can run, and who can change each one | 1 minute | nothing |
+| Open [Check](https://leverwatch.pages.dev/sign.html) and press **A real swap** | All 17 contracts that swap can run, and who can change each one, or that it is not confirmed | 1 minute | nothing |
 | Open the [home page](https://leverwatch.pages.dev/). Under the address box, press **AllBridge**, **An Aquarius pool** or **Blend's pool factory**. Or paste any contract address and press **Check it** | Three different answers: replaceable at once by one key, normally after 3 days, and never | 1 minute | nothing |
 | Search a project in the [Directory](https://leverwatch.pages.dev/directory.html) | Who must sign to replace its code, any wait, and upgrades already scheduled | 1 minute | nothing |
 | Open the [Soroswap aggregator v3 report](https://leverwatch.pages.dev/contract.html?id=CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4) | The path down to one key, with the evidence for each step | 1 minute | nothing |
@@ -60,12 +60,12 @@ Since 22 Dec 2026:
 | Done | Result | Proof |
 | --- | --- | --- |
 | Checked every contract in StellarExpert's directory | 470 contracts, 57 projects. 287 can have their code replaced, and Lever names who must sign for 283 | [Directory](https://leverwatch.pages.dev/directory.html) |
-| Tested its answers against real upgrades | 33 mainnet upgrades in about 7 days. Lever could check 30, and all 30 matched: 8 signed by the key it names, 7 through the contract it names, and 15 smart wallets upgrading themselves ([how](docs/how-it-works.md#checking-the-answers-against-real-upgrades)) | [Alerts](https://leverwatch.pages.dev/alerts.html) |
-| Found new code already scheduled | One key had scheduled new code for 97 contracts of a second deployment labelled Aquarius, one that its docs do not list. The code had not been put in place when we last checked, and this key has often reverted earlier schedules | [Directory](https://leverwatch.pages.dev/directory.html?q=aqua), [record of 26 Dec](https://stellar.expert/explorer/testnet/tx/056d55c335f0a15c2d6848f98db014a932b3232080774c6509f65fe9463f254a) |
+| Tested its answers against real upgrades | On 26 Dec: 33 mainnet upgrades in the 7 days before. Lever could check 30, and all 30 matched: 8 signed by the key it names, 7 through the contract it names, and 15 smart wallets upgrading themselves ([how](docs/how-it-works.md#checking-the-answers-against-real-upgrades)) | [Data of 26 Dec](https://leverwatch.pages.dev/data/20261226T203605Z/upgrade-check.json), [today's check](https://leverwatch.pages.dev/alerts.html) |
+| Found new code already scheduled | On 23 Dec one key scheduled new code for 97 contracts of a second deployment labelled Aquarius, one that its docs do not list. 2 of the 97 are in the Directory. The code had not been put in place when we last checked, on 26 Dec, and this key has often reverted earlier schedules | The 4 mainnet transactions, by number of contracts: [32](https://stellar.expert/explorer/public/tx/3557a991bd1a6da350e9ab837a9791342574b0e74ad1d20aa0cd68911b847e11), [32](https://stellar.expert/explorer/public/tx/49aa7dc3bb9492307185cc7746c8eec8f5ada26671f556edf7eaf40ed8747df0), [32](https://stellar.expert/explorer/public/tx/ef7b7c00a668b365e4be7630f9d159c994d40b6dcc977f9df74c378fe74e679f), [1](https://stellar.expert/explorer/public/tx/1391e150e1aa5d24687b8639b3bb12080fd256d00de34bb84db914daaf9234eb). [The 2 in the Directory](https://leverwatch.pages.dev/directory.html?q=aqua), [record of 26 Dec](https://stellar.expert/explorer/testnet/tx/056d55c335f0a15c2d6848f98db014a932b3232080774c6509f65fe9463f254a) |
 | Mapped 22 contracts in full | Blend, Soroswap, Aquarius, DeFindex and FxDAO: roles, keys, pause switches and about $98M held | [Register](https://leverwatch.pages.dev/) |
 | Kept a public record | More than 20 data versions, several added each day, each with its fingerprint recorded on Stellar testnet | [First record](https://stellar.expert/explorer/testnet/tx/a08b2afbf4cc18fdcd756aa2df8340ac0a785a9a8961474ee0506d980eb718e4), [all of them](https://leverwatch.pages.dev/data/anchors.json) |
 
-A scheduled job refreshes the data several times a day. GitHub has started it every 5 to 9 hours. Its watcher has found no change in the mapped contracts since it began.
+A scheduled job refreshes the data several times a day. GitHub has started it every 4 to 9 hours. Its watcher has found no change in the mapped contracts since it began.
 
 ## How it works
 
@@ -119,7 +119,7 @@ The mainnet transactions on this page are **not ours**. They were sent by the pr
 You need no account and no keys.
 
 ```sh
-# 1. every published data version (15 seconds, Node 18+)
+# 1. every published data version (about 30 seconds, Node 18+)
 git clone https://github.com/leverwatch/lever-web && cd lever-web
 node scripts/verify.mjs https://leverwatch.pages.dev/
 
