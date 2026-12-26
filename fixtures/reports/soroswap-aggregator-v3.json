@@ -111,7 +111,8 @@
         "error": null,
         "ledger": 66132262,
         "callers": [],
-        "outsider_succeeded": null
+        "outsider_succeeded": null,
+        "replaced_code": true
       }
     },
     {

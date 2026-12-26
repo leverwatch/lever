@@ -177,6 +177,9 @@ pub struct SimulatedCall {
     /// For a first step such as `commit_upgrade`: the wait the simulated call writes.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub wait: Option<crate::callers::Wait>,
+    /// The simulated call put new code in place there and then, by the network's own event.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub replaced_code: bool,
 }
 
 pub const WHO_UNKNOWN: &str = "not known: listed by name and signature";
@@ -674,6 +677,7 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
                             callers,
                             outsider_succeeded: r.outsider_succeeded,
                             wait: c.wait,
+                            replaced_code: c.replaced_code,
                         });
                     }
                     Ok(None) => {}
