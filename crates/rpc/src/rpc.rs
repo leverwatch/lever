@@ -42,7 +42,23 @@ impl<T: Transport> Rpc<T> {
         &self.url
     }
 
+    /// The transport already retries HTTP failures; a full simulation queue comes back as an
+    /// RPC error with HTTP 200, so it is retried here.
     fn call(&self, method: &str, params: Value) -> Result<Value, Error> {
+        let mut delay = std::time::Duration::from_millis(500);
+        for _ in 0..4 {
+            match self.call_once(method, params.clone()) {
+                Err(e) if e.is_queue_full() => {
+                    std::thread::sleep(delay);
+                    delay *= 2;
+                }
+                other => return other,
+            }
+        }
+        self.call_once(method, params)
+    }
+
+    fn call_once(&self, method: &str, params: Value) -> Result<Value, Error> {
         let body = json!({ "jsonrpc": "2.0", "id": 1, "method": method, "params": params });
         let resp = self.transport.post(&self.url, &body)?;
         if let Some(err) = resp.get("error") {

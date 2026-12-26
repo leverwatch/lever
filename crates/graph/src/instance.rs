@@ -71,6 +71,35 @@ pub fn fetch_instance<T: Transport>(rpc: &Rpc<T>, contract: &str) -> Result<Inst
     let entry = entries
         .first()
         .ok_or_else(|| Error::NoInstance(contract.to_string()))?;
+    instance_from_entry(contract, entry)
+}
+
+/// Many instances in a few requests (200 keys each); a contract without one is an error in its slot.
+pub fn fetch_instances<T: Transport>(
+    rpc: &Rpc<T>,
+    contracts: &[String],
+) -> Result<Vec<Result<Instance, Error>>, Error> {
+    let mut keys_list = Vec::new();
+    for c in contracts {
+        keys_list.push(keys::contract_instance(&keys::contract_id(c)?));
+    }
+    let entries = rpc.ledger_entries(&keys_list)?;
+    let mut by_contract = std::collections::HashMap::new();
+    for e in &entries {
+        if let LedgerEntryData::ContractData(cd) = &e.data {
+            by_contract.insert(Address::from(&cd.contract).to_string(), e);
+        }
+    }
+    Ok(contracts
+        .iter()
+        .map(|c| match by_contract.get(c) {
+            Some(e) => instance_from_entry(c, e),
+            None => Err(Error::NoInstance(c.clone())),
+        })
+        .collect())
+}
+
+pub fn instance_from_entry(contract: &str, entry: &lever_rpc::Entry) -> Result<Instance, Error> {
     let LedgerEntryData::ContractData(cd) = &entry.data else {
         return Err(Error::Unexpected(contract.to_string()));
     };

@@ -123,6 +123,7 @@ python3 scripts/validate.py --self-test && python3 scripts/validate.py   # needs
 ```sh
 lever scan <contract-id>              # who can change, pause or drain it (add --json for the report)
 lever activity <G-account>            # when a role account last sent a transaction, how often, and its privileged-looking calls (90 days of Horizon history)
+lever census --directory <public-directory clone>   # every contract in StellarExpert's directory: can its code be replaced, and by whom
 lever upgrades --out check.json      # every code upgrade the RPC still keeps (about 7 days), checked against who Lever names
 lever holdings <contract-id>          # what it holds, priced by the on-chain oracle the mapped Blend pools use
 lever check manifests/examples/blend.json   # verdict per claim; exits 1 if any claim differs, 3 if none could be checked

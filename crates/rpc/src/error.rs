@@ -22,7 +22,12 @@ impl Error {
         match self {
             Error::Http { status, .. } => *status == 429 || *status >= 500,
             Error::Network { .. } => true,
-            _ => false,
+            _ => self.is_queue_full(),
         }
+    }
+
+    /// The RPC's simulation queue was full; the same call can succeed a moment later.
+    pub fn is_queue_full(&self) -> bool {
+        matches!(self, Error::Rpc { code: -32004, message } if message.contains("queue"))
     }
 }

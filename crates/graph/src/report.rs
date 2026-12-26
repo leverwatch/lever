@@ -262,7 +262,7 @@ pub fn is_pending(path: &str) -> bool {
         .any(|w| p.contains(w))
 }
 
-pub(crate) fn is_role(path: &str) -> bool {
+pub fn is_role(path: &str) -> bool {
     let p = path.to_ascii_lowercase();
     ROLE_WORDS.iter().any(|w| p.contains(w))
 }

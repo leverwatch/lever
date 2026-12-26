@@ -51,6 +51,13 @@ pub fn is_first_step(name: &str) -> bool {
         .any(|p| name.starts_with(p))
 }
 
+/// Names that call off a pending action: they never put new code in place.
+pub fn is_cancel(name: &str) -> bool {
+    ["revert_", "cancel_", "abort_", "reject_"]
+        .iter()
+        .any(|p| name.starts_with(p))
+}
+
 pub fn envelope(
     source: &str,
     contract: &str,
@@ -503,6 +510,8 @@ mod tests {
     fn first_steps_are_named_as_such() {
         assert!(is_first_step("commit_upgrade"));
         assert!(is_first_step("propose_admin"));
+        assert!(is_cancel("revert_upgrade"));
+        assert!(!is_cancel("commit_upgrade"));
         assert!(!is_first_step("apply_upgrade"));
         assert!(!is_first_step("upgrade"));
     }
