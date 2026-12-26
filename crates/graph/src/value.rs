@@ -58,7 +58,8 @@ pub struct Holdings {
     pub total: f64,
 }
 
-fn call<T: Transport>(
+/// A read-only call, simulated: `Ok(Err(reason))` when the contract refused it.
+pub(crate) fn call<T: Transport>(
     rpc: &Rpc<T>,
     oracle: &str,
     function: &str,

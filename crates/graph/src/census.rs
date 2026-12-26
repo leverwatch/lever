@@ -10,7 +10,7 @@ use serde::Serialize;
 use lever_rpc::{Horizon, Rpc, Transport};
 use lever_wasm::{Category, WasmFacts};
 
-use crate::account::{self, Control};
+use crate::behind::{account_keys, follow, Behind};
 use crate::callers::{who_can_call, Wait};
 use crate::holder::CodeSource;
 use crate::instance::{fetch_instances, Executable, Instance};
@@ -64,7 +64,12 @@ pub struct Signer {
     pub address: String,
     /// `1 of 1`, `2 of 3`, `locked`, `contract`, or `not read`.
     pub keys: String,
+    /// For a contract: its delay, signers and role holders, followed to the keys.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub behind: Option<Behind>,
 }
+
+type KeyCache = Mutex<HashMap<String, (String, Option<Behind>)>>;
 
 pub fn run<T, C>(
     rpc: &Rpc<T>,
@@ -82,7 +87,7 @@ where
     let instances = fetch_instances(rpc, &ids)?;
     let facts: Mutex<HashMap<String, Result<std::sync::Arc<WasmFacts>, String>>> =
         Mutex::new(HashMap::new());
-    let keys_cache: Mutex<HashMap<String, String>> = Mutex::new(HashMap::new());
+    let keys_cache: KeyCache = Mutex::new(HashMap::new());
     let jobs: Vec<(usize, &Listed, &Result<Instance, Error>)> = list
         .iter()
         .zip(instances.iter())
@@ -140,7 +145,7 @@ fn one<T: Transport, C: CodeSource>(
     listed: &Listed,
     inst: &Result<Instance, Error>,
     facts: &Mutex<HashMap<String, Result<std::sync::Arc<WasmFacts>, String>>>,
-    keys_cache: &Mutex<HashMap<String, String>>,
+    keys_cache: &KeyCache,
 ) -> CensusEntry {
     let mut e = CensusEntry {
         contract: listed.contract.clone(),
@@ -241,9 +246,11 @@ fn one<T: Transport, C: CodeSource>(
                 }
                 let mut needs = Vec::new();
                 for a in &c.check.needs_auth_from {
+                    let (keys, behind) = keys_of(rpc, horizon, a, &inst.contract, keys_cache);
                     needs.push(Signer {
                         address: a.clone(),
-                        keys: keys_of(horizon, a, keys_cache),
+                        keys,
+                        behind,
                     });
                 }
                 if cancels {
@@ -277,23 +284,26 @@ fn one<T: Transport, C: CodeSource>(
 }
 
 fn keys_of<T: Transport>(
+    rpc: &Rpc<T>,
     horizon: &Horizon<T>,
     address: &str,
-    cache: &Mutex<HashMap<String, String>>,
-) -> String {
-    if !address.starts_with('G') {
-        return "contract".into();
+    upgraded: &Address,
+    cache: &KeyCache,
+) -> (String, Option<Behind>) {
+    // a smart wallet that signs its own upgrade has nobody else behind it to follow
+    if address == upgraded.as_str() {
+        return ("the contract itself".into(), None);
     }
     if let Some(k) = cache.lock().unwrap().get(address) {
         return k.clone();
     }
-    let k = match horizon.account(address) {
-        Ok(Some(acc)) => match account::control(&acc).contract_calls {
-            Control::Keys { needed, of, .. } => format!("{needed} of {of}"),
-            Control::Locked => "locked".into(),
-        },
-        Ok(None) => "missing account".into(),
-        Err(_) => return NOT_READ.into(),
+    let read = if address.starts_with('G') {
+        account_keys(horizon, address).map(|k| (k, None))
+    } else {
+        follow(rpc, horizon, address).map(|b| ("contract".to_string(), Some(b)))
+    };
+    let Ok(k) = read else {
+        return (NOT_READ.into(), None);
     };
     cache.lock().unwrap().insert(address.to_string(), k.clone());
     k

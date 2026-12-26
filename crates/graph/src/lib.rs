@@ -5,6 +5,7 @@ pub mod activity;
 mod adapters;
 mod address;
 pub mod assets;
+pub mod behind;
 pub mod callers;
 pub mod census;
 pub mod declarations;
