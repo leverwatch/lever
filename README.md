@@ -134,7 +134,9 @@ The first compares every file with its fingerprint on Stellar testnet and ends i
 
 ## How to run
 
-With Docker, nothing else needed:
+You need an internet connection. There are no environment variables, keys or accounts to set up.
+
+With Docker, one command builds and starts the demo:
 
 ```sh
 git clone https://github.com/leverwatch/lever && cd lever
