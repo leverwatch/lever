@@ -44,13 +44,13 @@ Today you mostly have the protocol's own docs. The Soroswap docs we read never s
 
 ## Who it is for
 
-| Who | When they use it | What Lever tells them |
-| --- | --- | --- |
-| **Someone about to swap or deposit** | Before they sign | Every contract the transaction can run, and who can change each one |
-| **Wallets and apps** | On each transaction | The check itself, as [a small browser module](https://github.com/leverwatch/lever-web/blob/main/assets/guard.js) with no outside dependencies |
-| **Aggregators, vaults and lending markets** | Before they route money through a contract, and after | How many keys control it, plus a [feed](https://leverwatch.pages.dev/alerts.html) of upgrades and changes |
-| **Protocol teams** | Before they release new code | What the new build can do that the running code cannot, as [a command and a GitHub Action](docs/release-check.md) that stops the release |
-| **Protocols** | When they publish their admin powers | Each claim checked against the chain, and the powers they left out |
+| Who | When they use it | What Lever tells them | Try it |
+| --- | --- | --- | --- |
+| **Someone about to swap or deposit** | Before they sign | Every contract the transaction can run, and who can change each one | [Open Check](https://leverwatch.pages.dev/sign.html) and press **A real swap** |
+| **Wallets and apps** | On each transaction | The check itself, as [a small browser module](https://github.com/leverwatch/lever-web/blob/main/assets/guard.js) with no outside dependencies | [Copy the code](https://github.com/leverwatch/lever-web#check-before-you-sign-in-your-own-wallet-or-app) |
+| **Aggregators, vaults and lending markets** | Before they route money through a contract, and after | How many keys control it, plus a [feed](https://leverwatch.pages.dev/alerts.html) of upgrades and changes | [Check AllBridge's contract](https://leverwatch.pages.dev/?check=CAWGFKEL4XSE7JHVZLFIXSDVK7HNI57VFU4OPVRV7NHECRXCZ3ZNDNTR), or [search for yours](https://leverwatch.pages.dev/directory.html) |
+| **Protocol teams** | Before they release new code | What the new build can do that the running code cannot, as [a command and a GitHub Action](docs/release-check.md) that stops the release | [Watch it stop an unsafe build](docs/release-check.md#try-it-now) |
+| **Protocols** | When they publish their admin powers | Each claim checked against the chain, and the powers they left out | [See the checked examples](https://leverwatch.pages.dev/manifests.html) |
 
 Security scanners read source code before launch and look for bugs. Lever reads what is already running, even when its source is not public, and answers a different question: who can change it today?
 

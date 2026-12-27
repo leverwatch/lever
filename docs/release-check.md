@@ -2,6 +2,28 @@
 
 `lever compare` answers one question before new code goes live: **what could this build do that the running code cannot?** It reads the compiled code of both, so it needs no source.
 
+## Try it now
+
+This repository has a build that must be stopped: its `upgrade` asks nobody for a signature. Compare it with our demo protocol on testnet:
+
+```sh
+git clone https://github.com/leverwatch/lever && cd lever
+docker build -t lever .
+docker run --rm --entrypoint lever lever compare CDEFOOEGJMAV5XWDHXKSLEYQJXWORA3TI7VGKGCIBQZPWNNX4PRQQE3Z fixtures/wasm/upg/upg-v1.wasm --network testnet
+```
+
+It exits 1 and prints, among other lines:
+
+```text
+New powers:
+  NEW POWER  upgrade(h: BytesN<32>) could ask for a signature before; the new build never does  [upgrade:unsigned]
+Who can replace the running code:
+  upgrade(wasm_hash: BytesN<32>): authorization from GCEBXLS4CRVLYDVLBRQKPQUXJWC3YV6CM45C2TF22IK5RT6NHMKIXNPE (Config.admin) (simulated at ledger 6475645)
+Result: 1 new power to look at. Accept one with --allow and the ID in brackets.
+```
+
+The GitHub Action [runs on the same build](https://github.com/leverwatch/lever/actions/workflows/release-check.yml). GitHub shows the logs only when you are signed in.
+
 ## For a team, before a release
 
 ```sh
