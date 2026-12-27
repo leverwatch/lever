@@ -4,6 +4,8 @@ Build first with `cargo build --release` (Rust 1.96.0). The binary is `./target/
 
 ```sh
 lever scan <contract-id>              # who can change, pause or drain it (add --json for the report)
+lever compare <contract-id> new.wasm  # release check: what a new build could do that the running code cannot; exits 1 on a new power
+lever compare <contract-id> --scheduled   # the same for an upgrade the contract has already scheduled
 lever activity <G-account>            # when a role account last sent a transaction, how often, and its privileged-looking calls (90 days of Horizon history)
 lever census --directory <public-directory clone>   # every contract in StellarExpert's directory: can its code be replaced, and by whom
 lever upgrades --out check.json      # every code upgrade the RPC still keeps (about 7 days), checked against who Lever names
@@ -13,7 +15,7 @@ lever watch                            # one watcher run over protocols.json; wr
 lever publish                          # reports for protocols.json, manifest checks, keys.json (activity of every role account), values.json (holdings priced by that oracle) and watcher files under public/data/<version>/, pointer written last
 ```
 
-All commands read mainnet live by default. `--record <dir>` saves every response a command reads; `--offline` replays the responses recorded in `fixtures/rpc` and needs the contracts' Wasm locally: `lever fetch-wasm` downloads it by hash. The watcher only runs live.
+All commands read mainnet live by default. `--record <dir>` saves every response a command reads; `--offline` replays the responses recorded in `fixtures/rpc` and needs the contracts' Wasm locally: `lever fetch-wasm` downloads it by hash. The watcher only runs live. The release check has [its own page](release-check.md), with the GitHub Action.
 
 ## What the demo shows
 

@@ -1,0 +1,55 @@
+name: Lever release check
+description: Stop a Soroban release that gives a live contract a power its running code does not have.
+
+inputs:
+  contract:
+    description: ID of the live contract.
+    required: true
+  wasm:
+    description: Path of the new build, a .wasm file.
+    required: true
+  network:
+    description: mainnet or testnet.
+    default: mainnet
+  allow:
+    description: Findings to accept, by the ID printed in brackets, separated by spaces or new lines.
+    default: ""
+
+outputs:
+  result:
+    description: no-new-power, new-power, or error when the check could not run.
+    value: ${{ steps.check.outputs.result }}
+
+runs:
+  using: composite
+  steps:
+    - name: Build Lever
+      shell: bash
+      env:
+        SOURCE: ${{ github.action_path }}
+      run: |
+        rustup toolchain install 1.96.0 --profile minimal --no-self-update
+        cd "$SOURCE"
+        cargo +1.96.0 build --release --locked --quiet -p lever-cli --target-dir "$RUNNER_TEMP/lever"
+    - name: Compare the new build with the running code
+      id: check
+      shell: bash
+      env:
+        CONTRACT: ${{ inputs.contract }}
+        WASM: ${{ inputs.wasm }}
+        NETWORK: ${{ inputs.network }}
+        ALLOW: ${{ inputs.allow }}
+      run: |
+        read -r -d '' -a ids <<< "$ALLOW" || true
+        allow=()
+        for id in "${ids[@]}"; do allow+=("--allow=$id"); done
+        status=0
+        "$RUNNER_TEMP/lever/release/lever" compare --network "$NETWORK" "${allow[@]}" -- "$CONTRACT" "$WASM" > "$RUNNER_TEMP/lever.txt" 2>&1 || status=$?
+        cat "$RUNNER_TEMP/lever.txt"
+        { echo '### Lever release check'; echo '```'; cat "$RUNNER_TEMP/lever.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        case $status in
+          0) echo result=no-new-power ;;
+          1) echo result=new-power ;;
+          *) echo result=error ;;
+        esac >> "$GITHUB_OUTPUT"
+        exit $status

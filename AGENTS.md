@@ -5,9 +5,9 @@ Instructions for working on this repository.
 ## Layout
 
 - `crates/rpc`: Stellar RPC and Horizon client. `Transport` is live HTTP or `FixtureTransport` (replay or record by request hash).
-- `crates/wasm`: reads a contract's Wasm: imports (host powers), exports, `contractspecv0` functions, candidate admin functions.
+- `crates/wasm`: reads a contract's Wasm: imports (host powers), exports, `contractspecv0` functions, candidate admin functions. `compare.rs` follows calls to find what a new build adds.
 - `crates/graph`: instance storage paths, account control, contract holders, asset powers, CAP-77, callers by simulation, the Blend adapter, reports, manifests, registry declarations, the watcher.
-- `crates/cli`: the `lever` binary.
+- `crates/cli`: the `lever` binary. `action.yml` runs its `compare` command as a GitHub Action.
 - `fixtures/rpc`: recorded responses. `fixtures/reports`: reviewed golden reports. `fixtures/wasm/SOURCES.tsv`: hashes of mainnet Wasm (the binaries are not committed). `fixtures/wasm/own`, `fixtures/wasm/upg`: Lever's own Wasm.
 - `manifests/`: powers manifests. `protocols.json`: contracts mapped by default. `scripts/validate.py`: independent re-check of the golden reports.
 

@@ -49,6 +49,7 @@ Today you mostly have the protocol's own docs. The Soroswap docs we read never s
 | **Someone about to swap or deposit** | Before they sign | Every contract the transaction can run, and who can change each one |
 | **Wallets and apps** | On each transaction | The check itself, as [a small browser module](https://github.com/leverwatch/lever-web/blob/main/assets/guard.js) with no outside dependencies |
 | **Aggregators, vaults and lending markets** | Before they route money through a contract, and after | How many keys control it, plus a [feed](https://leverwatch.pages.dev/alerts.html) of upgrades and changes |
+| **Protocol teams** | Before they release new code | What the new build can do that the running code cannot, as [a command and a GitHub Action](docs/release-check.md) that stops the release |
 | **Protocols** | When they publish their admin powers | Each claim checked against the chain, and the powers they left out |
 
 Security scanners read source code before launch and look for bugs. Lever reads what is already running, even when its source is not public, and answers a different question: who can change it today?
@@ -75,6 +76,8 @@ A scheduled job refreshes the data several times a day. GitHub has started it ev
 2. **Ask the network who must sign.** Lever simulates the upgrade on mainnet. Nothing is signed or sent. It counts as an upgrade only when the network's own upgrade event appears.
 3. **Follow the signer to real keys.** Through a timelock or multisig, to its wait, its signers and any role that can skip the wait.
 4. **Read what those keys have done.** The last 90 days of admin calls. Each code or control change on a mapped contract links to its transaction.
+
+The same reading works on code that is not live yet. `lever compare` shows what a new build, or an upgrade already scheduled, could do that the running code cannot. On 27 Dec 2026 it showed that the code waiting for one Aquarius-labelled router adds the power to publish code that other contracts run ([how](docs/release-check.md)).
 
 The full method, with the source file for each part, is in [docs/how-it-works.md](docs/how-it-works.md).
 
@@ -144,6 +147,7 @@ Or, in the same folder, with Rust 1.96.0 (pinned in `rust-toolchain.toml`):
 cargo build --release
 ./demo.sh                                    # the same demo
 ./target/release/lever scan <contract-id>    # who can change, pause or drain it
+./target/release/lever compare <contract-id> new.wasm   # what a new build adds, before release
 cargo test --workspace --locked              # the tests
 ```
 

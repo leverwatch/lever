@@ -1,6 +1,6 @@
 # Internal security review
 
-This is the Lever team's own review, first done on 22 Dec 2026 and updated on 26 Dec for the directory census, scheduled upgrades and the upgrade check. It is not an audit. The website has its own page: [lever-web/SECURITY.md](https://github.com/leverwatch/lever-web/blob/main/SECURITY.md).
+This is the Lever team's own review, first done on 22 Dec 2026 and updated on 26 Dec for the directory census, scheduled upgrades and the upgrade check, and on 27 Dec for the release check. It is not an audit. The website has its own page: [lever-web/SECURITY.md](https://github.com/leverwatch/lever-web/blob/main/SECURITY.md).
 
 ## What was checked
 
@@ -12,6 +12,7 @@ This is the Lever team's own review, first done on 22 Dec 2026 and updated on 26
 - **Simulation.** Callers are confirmed with `simulateTransaction`, which never signs or submits. The simulated source is the all-zero ed25519 key: nobody holds its private key and it holds no role in any mapped contract. A function that takes its caller as an argument is simulated with every role address and with that key as an outsider, so a success for one role is never read as "only this role".
 - **Wrong answers.** For a tool like this, a wrong "nobody can change it" is the worst bug. A call counts as an upgrade only when the network's own `executable_update` event appears in the simulation, never because of its name. A failed read is an error or "not read", never "no": a review on 26 Dec found one place where a failed clock read was published as "no wait", and it now has a test (`an_unread_clock_is_an_error_not_a_missing_wait`).
 - **Checks against reality.** Recent mainnet upgrades are compared with the signer Lever names, and `scripts/validate.py` rechecks the reviewed reports without Lever's code.
+- **Release check.** The GitHub Action passes its inputs as environment variables, never as part of a script, and uses no secrets. An error exits 2, so it is never read as a pass. Known gaps are listed in [docs/release-check.md](docs/release-check.md#what-it-does-not-see).
 - **CI.** GitHub Actions with `permissions: contents: read`, third-party actions pinned to commit SHAs, no secrets used.
 - **Container.** The demo image runs as an unprivileged user (uid 10001), not root.
 

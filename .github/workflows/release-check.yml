@@ -1,0 +1,45 @@
+name: release check action
+
+# Runs action.yml against Lever's own demo protocol on testnet, including a build it must stop.
+on:
+  push:
+    paths: [action.yml, .github/workflows/release-check.yml, "crates/**", Cargo.lock]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DEMO: CDEFOOEGJMAV5XWDHXKSLEYQJXWORA3TI7VGKGCIBQZPWNNX4PRQQE3Z
+
+jobs:
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The code already running passes
+        uses: ./
+        with:
+          contract: ${{ env.DEMO }}
+          wasm: fixtures/wasm/own/lever-demo-protocol.wasm
+          network: testnet
+      - name: An upgrade anyone can call is stopped
+        id: bad
+        continue-on-error: true
+        uses: ./
+        with:
+          contract: ${{ env.DEMO }}
+          wasm: fixtures/wasm/upg/upg-v1.wasm
+          network: testnet
+      - name: The step above must have failed because of the new power
+        env:
+          OUTCOME: ${{ steps.bad.outcome }}
+          RESULT: ${{ steps.bad.outputs.result }}
+        run: test "$OUTCOME" = failure && test "$RESULT" = new-power
+      - name: The same build passes once accepted by ID
+        uses: ./
+        with:
+          contract: ${{ env.DEMO }}
+          wasm: fixtures/wasm/upg/upg-v1.wasm
+          network: testnet
+          allow: upgrade:unsigned
