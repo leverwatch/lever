@@ -1,3 +1,5 @@
+mod compare;
+
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -54,6 +56,9 @@ enum Command {
         #[arg(long)]
         no_simulate: bool,
     },
+    /// Release check: what a new build could do that the contract's running code cannot. Exits 1
+    /// if it adds a power that --allow does not accept.
+    Compare(compare::CompareArgs),
     /// Check a powers manifest against the chain, and look for its declaration on the Lever
     /// registry by an address that holds a role. Exits 1 if any claim differs, 3 if no claim
     /// could be checked.
@@ -485,9 +490,13 @@ fn print_activity(a: &lever_graph::activity::KeyActivity) {
 }
 
 fn now_rfc3339() -> String {
-    let secs = std::time::SystemTime::now()
+    utc(std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| d.as_secs()) as i64;
+        .map_or(0, |d| d.as_secs()) as i64)
+}
+
+/// A Unix time as RFC 3339 UTC.
+fn utc(secs: i64) -> String {
     let (days, rem) = (secs.div_euclid(86_400), secs.rem_euclid(86_400));
     // civil-from-days, Howard Hinnant's algorithm
     let z = days + 719_468;
@@ -684,6 +693,7 @@ fn run(cli: Cli) -> Res<ExitCode> {
             }
             Ok(ExitCode::SUCCESS)
         }
+        Command::Compare(args) => compare::run(&args),
         Command::Activity { account, net, json } => {
             let c = connect(&net)?;
             let a = lever_graph::activity::read(&c.horizon, &account)?;

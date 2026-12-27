@@ -15,5 +15,6 @@ path = "src/main.rs"
 clap.workspace = true
 lever-graph = { path = "../graph" }
 lever-rpc = { path = "../rpc" }
+lever-wasm = { path = "../wasm" }
 serde_json.workspace = true
 sha2.workspace = true

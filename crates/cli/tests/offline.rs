@@ -358,3 +358,78 @@ fn publish_copies_the_alert_feed_and_refuses_a_broken_one() {
     assert!(String::from_utf8_lossy(&r.stderr).contains("not an Atom feed"));
     assert!(!bad.join("data/latest.json").exists());
 }
+
+const DEMO: &str = "CDEFOOEGJMAV5XWDHXKSLEYQJXWORA3TI7VGKGCIBQZPWNNX4PRQQE3Z";
+
+fn compare_demo(build: &str, extra: &[&str]) -> (Option<i32>, String) {
+    let out = Command::new(env!("CARGO_BIN_EXE_lever"))
+        .args(["compare", DEMO, build, "--network", "testnet", "--offline"])
+        .args(extra)
+        .args([
+            "--fixtures",
+            &format!("{ROOT}/fixtures/rpc"),
+            "--wasm-dir",
+            &format!("{ROOT}/fixtures/wasm/own"),
+        ])
+        .current_dir(ROOT)
+        .output()
+        .unwrap();
+    let text = [out.stdout, out.stderr].concat();
+    (
+        out.status.code(),
+        String::from_utf8_lossy(&text).into_owned(),
+    )
+}
+
+#[test]
+fn compare_passes_the_code_already_running() {
+    let (code, text) = compare_demo("fixtures/wasm/own/lever-demo-protocol.wasm", &[]);
+    assert_eq!(code, Some(0), "{text}");
+    assert!(text.contains("New powers: none found"), "{text}");
+    assert!(text.contains("is the code already running"), "{text}");
+}
+
+#[test]
+fn compare_stops_a_build_whose_upgrade_lost_its_signature_check() {
+    // upg-v1 is a real test contract whose upgrade() asks nobody
+    let build = "fixtures/wasm/upg/upg-v1.wasm";
+    let (code, text) = compare_demo(build, &[]);
+    assert_eq!(code, Some(1), "{text}");
+    assert!(text.contains("[upgrade:unsigned]"), "{text}");
+    assert!(text.contains("authorization from GCEBXLS4"), "{text}");
+
+    // accepting "upgrade" is not accepting an upgrade anyone can call
+    let (code, text) = compare_demo(build, &["--allow", "upgrade"]);
+    assert_eq!(code, Some(1), "{text}");
+    let (code, text) = compare_demo(build, &["--allow", "upgrade:unsigned"]);
+    assert_eq!(code, Some(0), "{text}");
+
+    let (code, text) = compare_demo(build, &["--json", "--no-simulate"]);
+    assert_eq!(code, Some(1), "{text}");
+    let v: serde_json::Value = serde_json::from_str(&text).unwrap();
+    assert_eq!(v["adds_unaccepted_power"], true);
+    assert_eq!(v["new_powers"][0]["kind"], "auth_removed");
+    assert_eq!(v["new_powers"][0]["accepted"], false);
+}
+
+#[test]
+fn compare_errors_are_not_mistaken_for_a_result() {
+    let (code, text) = compare_demo("no-such-build.wasm", &[]);
+    assert_eq!(code, Some(2), "{text}");
+    assert!(text.contains("no-such-build.wasm"), "{text}");
+    let (code, text) = compare_demo("Cargo.toml", &[]);
+    assert_eq!(code, Some(2), "{text}");
+}
+
+#[test]
+fn compare_scheduled_reads_the_waiting_code_from_the_contract() {
+    // recorded on 27 Dec 2026; the waiting code itself is not ours to commit
+    let router = "CA7RQDMMV6E53P5EDZA5GPWBZ33AMW2ZNO42XLI2RGRIAP4QXIARUOJQ";
+    let out = lever(&["compare", router, "--scheduled", "--no-simulate"]);
+    assert_eq!(out.status.code(), Some(2));
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        err.contains("279e70c6e54208ba7b0825d0f3658dda5488a1d606133d7caa2178d146b42993"),
+        "{err}"
+    );
+}

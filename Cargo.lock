@@ -461,6 +461,7 @@ dependencies = [
  "clap",
  "lever-graph",
  "lever-rpc",
+ "lever-wasm",
  "serde_json",
  "sha2",
 ]

@@ -5,6 +5,7 @@
 //! If a contract does not import a function that replaces its executable, no
 //! call into it can replace that executable.
 
+pub mod compare;
 mod host;
 pub mod privilege;
 pub mod spec;
