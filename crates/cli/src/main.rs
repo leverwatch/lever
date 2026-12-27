@@ -1080,6 +1080,7 @@ fn run(cli: Cli) -> Res<ExitCode> {
             let version_dir = out.join("data").join(&stamp);
             std::fs::create_dir_all(version_dir.join("reports"))?;
             let mut index = Vec::new();
+            let mut second_tries = 4;
             let mut holders: std::collections::BTreeMap<String, Vec<Value>> = Default::default();
             // read once; a failure leaves values.json saying why instead of a missing file
             let oracle = lever_graph::value::oracle(&c.rpc, lever_graph::value::DEFAULT_ORACLE);
@@ -1087,7 +1088,14 @@ fn run(cli: Cli) -> Res<ExitCode> {
             for p in doc["protocols"].as_array().ok_or("no protocols list")? {
                 for k in p["contracts"].as_array().cloned().unwrap_or_default() {
                     let id = k["id"].as_str().ok_or("contract without id")?;
-                    match report(&c, &net, id, true) {
+                    let mut read = report(&c, &net, id, true);
+                    // a busy RPC can outlast the short retries; give a few contracts a second try
+                    if read.is_err() && !net.offline && second_tries > 0 {
+                        second_tries -= 1;
+                        std::thread::sleep(std::time::Duration::from_secs(30));
+                        read = report(&c, &net, id, true);
+                    }
+                    match read {
                         Ok(r) => {
                             if let Ok(o) = &oracle {
                                 match lever_graph::value::holdings(&c.rpc, o, &r) {
