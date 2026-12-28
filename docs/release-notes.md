@@ -8,4 +8,4 @@ cd lever && ./demo.sh
 
 On an ARM Linux computer use `lever-aarch64-linux`, on a Mac `lever-aarch64-macos` (Apple chips) or `lever-x86_64-macos` (Intel).
 
-Each file was built on GitHub from this tag, and ran the whole demo on that system before it was published. Its SHA-256 is beside it.
+GitHub built each file from this tag. Its SHA-256 is beside it. The [try-release](https://github.com/leverwatch/lever/actions/workflows/try-release.yml) check downloads each one and runs the whole demo with it.

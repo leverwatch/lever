@@ -1,0 +1,29 @@
+# Started by hand: downloads the published files the way a user does, checks their SHA-256 and runs
+# the whole demo with each, on the system it was made for.
+name: try-release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  try:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: x86_64-linux, runner: ubuntu-latest }
+          - { name: aarch64-linux, runner: ubuntu-24.04-arm }
+          - { name: aarch64-macos, runner: macos-15 }
+          - { name: x86_64-macos, runner: macos-15-intel }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    env:
+      FILE: lever-${{ matrix.name }}.tar.gz
+      FROM: https://github.com/leverwatch/lever/releases/latest/download
+    steps:
+      - run: curl -fsSLO "$FROM/$FILE" && curl -fsSLO "$FROM/$FILE.sha256"
+      - run: shasum -a 256 -c "$FILE.sha256"
+      - run: tar xzf "$FILE" && cd lever && ./demo.sh

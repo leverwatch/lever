@@ -1,6 +1,7 @@
 # On a version tag such as v0.1.0: builds lever for Linux and macOS, runs the whole demo with each
-# build on that system, then publishes them as a GitHub release. Started by hand, it builds and
-# runs them but publishes nothing.
+# build, then publishes them as a GitHub release. Started by hand, it publishes nothing.
+# Macs with Apple chips are often all taken on GitHub, so that build is made on an Intel Mac, which
+# cannot run it. try-release.yml runs it, and the others, as downloaded.
 name: release
 
 on:
@@ -34,7 +35,7 @@ jobs:
         include:
           - { name: x86_64-linux, target: x86_64-unknown-linux-musl, runner: ubuntu-latest }
           - { name: aarch64-linux, target: aarch64-unknown-linux-musl, runner: ubuntu-24.04-arm }
-          - { name: aarch64-macos, target: aarch64-apple-darwin, runner: macos-15 }
+          - { name: aarch64-macos, target: aarch64-apple-darwin, runner: macos-15-intel }
           - { name: x86_64-macos, target: x86_64-apple-darwin, runner: macos-15-intel }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 40
@@ -50,7 +51,8 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends musl-tools
       - run: scripts/package.sh ${{ matrix.name }} ${{ matrix.target }}
-      - run: scripts/try-package.sh dist/lever-${{ matrix.name }}.tar.gz
+      - if: matrix.name != 'aarch64-macos'
+        run: scripts/try-package.sh dist/lever-${{ matrix.name }}.tar.gz
       - if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
