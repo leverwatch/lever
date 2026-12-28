@@ -2,6 +2,8 @@
 
 This is the Lever team's own review, first done on 22 Dec 2026 and updated on 26 Dec for the directory census, scheduled upgrades and the upgrade check, and on 27 Dec for the release check. It is not an audit. The website has its own page: [lever-web/SECURITY.md](https://github.com/leverwatch/lever-web/blob/main/SECURITY.md).
 
+What could go wrong, and the test that stops each case, is listed in [docs/threats.md](docs/threats.md).
+
 ## What was checked
 
 - **Dependencies.** `cargo audit` against the RustSec database (1,691 advisories loaded on 26 Dec 2026) found no advisories for the 132 crates in `Cargo.lock`.

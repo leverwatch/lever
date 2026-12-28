@@ -286,3 +286,69 @@ fn the_contract_marker_is_ignored_only_while_it_does_nothing() {
         [(Kind::UnsignedFunctionAdded, Some("_"))]
     );
 }
+
+#[test]
+fn every_kind_of_new_power_stops_a_release() {
+    use Kind::*;
+    for k in [
+        BecameReplaceable,
+        CodeFunctionAdded,
+        AdminFunctionAdded,
+        AuthRemoved,
+        UnsignedFunctionAdded,
+        HostPowerAdded,
+    ] {
+        assert!(k.adds_power(), "{k:?}");
+    }
+    for k in [
+        BecameFixed,
+        Disabled,
+        FunctionAdded,
+        FunctionRemoved,
+        SignatureChanged,
+    ] {
+        assert!(!k.adds_power(), "{k:?}");
+    }
+}
+
+#[test]
+fn new_powers_are_listed_before_other_changes() {
+    let old = build(&format!("{AUTH}{PUT}{}", func("deposit", &["auth"])));
+    let new = build(&format!("{AUTH}{PUT}{}", func("sweep", &["auth", "put"])));
+    assert_eq!(
+        kinds(&compare(&old, &new).unwrap()),
+        [
+            (Kind::AdminFunctionAdded, Some("sweep")),
+            (Kind::FunctionRemoved, Some("deposit"))
+        ]
+    );
+}
+
+#[test]
+fn a_power_the_contract_already_had_is_not_new() {
+    let deploy = r#"(import "l" "3" (func $deploy (param i64) (result i64)))"#;
+    let old = build(&format!(
+        "{AUTH}{deploy}{}",
+        func("go", &["auth", "deploy"])
+    ));
+    assert_eq!(compare(&old, &old).unwrap(), vec![]);
+}
+
+#[test]
+fn a_call_through_a_function_reference_is_followed() {
+    // no table here: "sync" reaches the swap only through the reference it takes itself
+    let module = |sync: &str| {
+        build(&format!(
+            r#"{AUTH}{SWAP}(type $t (func (result i64)))
+               (func $swapper (export "upgrade") (result i64)
+                 (drop (call $auth (i64.const 0))) (call $swap (i64.const 0)))
+               (func (export "sync") (result i64) {sync})"#
+        ))
+    };
+    let (old, new) = (
+        module("(i64.const 2)"),
+        module("(call_ref $t (ref.func $swapper))"),
+    );
+    let c = compare(&old, &new).unwrap();
+    assert_eq!(kinds(&c), [(Kind::CodeFunctionAdded, Some("sync"))]);
+}
