@@ -2,7 +2,7 @@
 
 **See who can change, pause or drain a Stellar contract before you trust it with money.**
 
-A swap looks like one step. This real one can run 17 contracts, and one key can replace the code of the contract it calls, at once. Lever shows you that before you sign, read from the chain, with no wallet needed. And if the code or the fee changes after you approve a payment, [Lever's guard contract](#stop-a-payment-if-the-contract-changes) refuses it.
+A swap looks like one step. This real one can run 17 contracts, and one key can replace the code of the contract it calls, at once. Lever shows you that before you sign, with the most your signature can cost you, read from the chain and with no wallet needed. And if the code or the fee changes after you approve a payment, [Lever's guard contract](#stop-a-payment-if-the-contract-changes) refuses it.
 
 [![The Check page on a real swap: this transaction can run 17 contracts, one can have its code replaced at once by a single key, five more can have their code replaced](docs/images/check-swap.png)](https://leverwatch.pages.dev/sign.html)
 
@@ -51,18 +51,19 @@ Today you mostly have the protocol's own docs. The Soroswap docs we read never s
 | Do this | What you will see | Time | You need |
 | --- | --- | --- | --- |
 | Watch the [demo video](https://www.youtube.com/watch?v=J7_agKoUnVM) | What Lever finds and how, and the guard refusing a payment on testnet (AI-generated voice, captions on screen) | 2.5 minutes | nothing |
-| Open [Check](https://leverwatch.pages.dev/sign.html) and press **A real swap** | All 17 contracts that swap can run, and who can change each one, or that it is not confirmed | 1 minute | nothing |
+| Open [Check](https://leverwatch.pages.dev/sign.html) and press **A real swap** | The most that can leave the account (10 XLM), all 17 contracts the swap can run, and who can change each one, or that it is not confirmed | 1 minute | nothing |
 | Open the [home page](https://leverwatch.pages.dev/). Under the address box, press **AllBridge**, **An Aquarius pool** or **Blend's pool factory**. Or paste any contract address and press **Check it** | Three different answers: replaceable at once by one key, normally after 3 days, and never | 1 minute | nothing |
 | Search a project in the [Directory](https://leverwatch.pages.dev/directory.html) | Who must sign to replace its code, any wait, and upgrades already scheduled | 1 minute | nothing |
 | Open the [Soroswap aggregator v3 report](https://leverwatch.pages.dev/contract.html?id=CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4) | The path down to one key, with the evidence for each step | 1 minute | nothing |
 | Press **Run this test now** on the [home page](https://leverwatch.pages.dev/#guard), under Lever Guard | Your browser sends an approved payment on testnet after the contract's fee is raised, and after its code is replaced. The guard refuses both | 1 minute | nothing |
-| Run `docker build -t lever . && docker run --rm lever` here | The full engine, on recorded and live mainnet data | 4 to 7 minutes | Docker |
+| [Download `lever`](#how-to-run) and run its demo, on Linux or a Mac | The engine, on recorded and live mainnet data | 1 minute | a terminal |
+| Or build it yourself: `docker build -t lever . && docker run --rm lever` here | The same demo, built from this source | 4 to 7 minutes | Docker |
 
 ## Who it is for
 
 | Who | When they use it | What Lever tells them | Try it |
 | --- | --- | --- | --- |
-| **Someone about to swap or deposit** | Before they sign | Every contract the transaction can run, and who can change each one | [Open Check](https://leverwatch.pages.dev/sign.html) and press **A real swap** |
+| **Someone about to swap or deposit** | Before they sign | The most the signature can cost, every contract the transaction can run, and who can change each one | [Open Check](https://leverwatch.pages.dev/sign.html) and press **A real swap** |
 | **Wallets and apps** | On each transaction | The check and the guard's list, on npm as [`lever-check`](https://www.npmjs.com/package/lever-check), with no outside dependencies | `npm install lever-check`, then [copy the code](https://github.com/leverwatch/lever-web#check-before-you-sign-in-your-own-wallet-or-app) |
 | **Relayers, passkey wallets and agents** | When they send a call the user approved earlier | Whether the code and settings are still what the user checked. If not, the guard contract refuses the call | [Run the test](https://leverwatch.pages.dev/#guard) |
 | **Aggregators, vaults and lending markets** | Before they route money through a contract, and after | How many keys control it, plus a [feed](https://leverwatch.pages.dev/alerts.html) of upgrades and changes | [Check AllBridge's contract](https://leverwatch.pages.dev/?check=CAWGFKEL4XSE7JHVZLFIXSDVK7HNI57VFU4OPVRV7NHECRXCZ3ZNDNTR), or [search for yours](https://leverwatch.pages.dev/directory.html) |
@@ -81,6 +82,7 @@ Since 22 Dec 2026:
 | --- | --- | --- |
 | Checked every contract in StellarExpert's directory | 470 contracts, 57 projects. 287 can have their code replaced, and Lever names who must sign for more than 280 | [Directory](https://leverwatch.pages.dev/directory.html) |
 | Tested its answers against real upgrades | On 26 Dec: 33 mainnet upgrades in the 7 days before. Lever could check 30, and all 30 matched: 8 signed by the key it names, 7 through the contract it names, and 15 smart wallets upgrading themselves ([how](docs/how-it-works.md#checking-the-answers-against-real-upgrades)) | [Data of 26 Dec](https://leverwatch.pages.dev/data/20261226T203605Z/upgrade-check.json), [today's check](https://leverwatch.pages.dev/alerts.html) |
+| Tested "the most you can lose" against real transactions | 801 mainnet transactions from the 7 days before 28 Dec. None let out more than Lever's limit | [How, and the script](https://github.com/leverwatch/lever-web#the-most-a-signature-can-cost) |
 | Found new code already scheduled | On 23 Dec one key scheduled new code for 97 contracts of a second deployment labelled Aquarius, one that its docs do not list. 2 of the 97 are in the Directory. The code had not been put in place when we last checked, on 27 Dec, and this key has often reverted earlier schedules | The 4 mainnet transactions, by number of contracts: [32](https://stellarchain.io/transactions/3557a991bd1a6da350e9ab837a9791342574b0e74ad1d20aa0cd68911b847e11), [32](https://stellarchain.io/transactions/49aa7dc3bb9492307185cc7746c8eec8f5ada26671f556edf7eaf40ed8747df0), [32](https://stellarchain.io/transactions/ef7b7c00a668b365e4be7630f9d159c994d40b6dcc977f9df74c378fe74e679f), [1](https://stellarchain.io/transactions/1391e150e1aa5d24687b8639b3bb12080fd256d00de34bb84db914daaf9234eb). [The 2 in the Directory](https://leverwatch.pages.dev/directory.html?q=aqua), [record of 26 Dec](https://stellar.expert/explorer/testnet/tx/056d55c335f0a15c2d6848f98db014a932b3232080774c6509f65fe9463f254a) |
 | Mapped 22 contracts in full | Blend, Soroswap, Aquarius, DeFindex and FxDAO: roles, keys, pause switches and about $98M held on 26 Dec | [Register](https://leverwatch.pages.dev/) |
 | Kept a public record | More than 20 data versions, several added each day, each with its fingerprint recorded on Stellar testnet | [First record](https://stellar.expert/explorer/testnet/tx/a08b2afbf4cc18fdcd756aa2df8340ac0a785a9a8961474ee0506d980eb718e4), [all of them](https://leverwatch.pages.dev/data/anchors.json) |
@@ -119,10 +121,10 @@ Two of the powers Lever looks for did not exist before 2026: validators can now 
 
 | Scored | Where to look |
 | --- | --- |
-| **Working product (30):** "Does it build, run and do what your README says?" | The live site needs no wallet. One Docker command runs the engine. A keyless script [rechecks every published version](#check-our-work). The registry and the guard are live on testnet, and CI checks their source against the deployed code. |
-| **Innovation (25):** "Is this new for Stellar, or a real twist on a known idea?" | It turns a check into a rule the chain enforces: Lever lists the code and settings behind your transaction, and [its guard](#stop-a-payment-if-the-contract-changes) refuses the call if any of them changed (on testnet today). It proves who can upgrade a contract by simulating the upgrade, without source code. It checks all the contracts inside one transaction. It tests its answers against upgrades that really happened. |
+| **Working product (30):** "Does it build, run and do what your README says?" | The live site needs no wallet. The engine is a [ready-made download](#how-to-run) for Linux and Mac, or one Docker command. GitHub runs its demo on every push. A keyless script [rechecks every published version](#check-our-work). The registry and the guard are live on testnet, and CI checks their source against the deployed code. |
+| **Innovation (25):** "Is this new for Stellar, or a real twist on a known idea?" | It turns a check into a rule the chain enforces: Lever lists the code and settings behind your transaction, and [its guard](#stop-a-payment-if-the-contract-changes) refuses the call if any of them changed (on testnet today). It proves who can upgrade a contract by simulating the upgrade, without source code. It checks all the contracts inside one transaction, and puts the most your signature can cost beside who can change the code that decides what you get back. It tests its answers against upgrades that really happened. |
 | **Market fit (25):** "Who is it for, and would they actually use it?" | Anyone about to sign, and the wallets and apps that serve them. It answers a need SDF's own standards describe, for every contract in StellarExpert's directory. |
-| **Code quality (20):** "Would another developer trust it and build on it?" | Separate crates for network reads, Wasm and the power map. [273 tests with their coverage](#tests-and-coverage), many on real mainnet contracts, a validator that uses none of Lever's code, pinned CI, an [internal security review](SECURITY.md), and [a list of what could go wrong](docs/threats.md) that names the test for each case, or says nothing stops it. |
+| **Code quality (20):** "Would another developer trust it and build on it?" | Separate crates for network reads, Wasm and the power map, and one file per command. [299 tests with their coverage](#tests-and-coverage), many on real mainnet contracts, a validator that uses none of Lever's code, pinned CI, an [internal security review](SECURITY.md), and [a list of what could go wrong](docs/threats.md) that names the test for each case, or says nothing stops it. |
 
 ## On-chain references
 
@@ -159,17 +161,18 @@ An outside service has checked one part too. [Soroban Verifier](https://sv.block
 
 ## Tests and coverage
 
-273 tests, run on every push. Line coverage, measured on 28 Dec 2026:
+299 tests, run on every push. Line coverage, measured on 28 Dec 2026:
 
 | Part | Tests | Lines covered |
 | --- | --- | --- |
 | Guard, registry and demo protocol contracts | 35 | **100%** |
-| Site: reading and checking a transaction (its page display code is not unit tested) | 63 | 90% |
+| Site: reading and checking a transaction (its page display code is not unit tested) | 77 | 90% |
 | Engine: reading compiled code (`crates/wasm`) | included below | 96% |
 | Engine: finding who must sign (`callers.rs`) | included below | 94% |
-| Engine, all of it | 175 | 74% |
+| Engine: the directory scan (`census.rs`) | included below | 97% |
+| Engine, all of it | 187 | 79% |
 
-Most of the engine's gap is code that reads the live network: the directory scan (`census.rs`) has no unit tests. Its answers are checked against [real upgrades](docs/how-it-works.md#checking-the-answers-against-real-upgrades) instead.
+Most of the engine's gap is the command line itself and code that reads the live network. The demo runs the main commands on every push, and Lever's answers are checked against [real upgrades](docs/how-it-works.md#checking-the-answers-against-real-upgrades).
 
 We also break the code on purpose, one small change at a time, and see whether a test notices ([cargo-mutants](https://github.com/sourcefrog/cargo-mutants), 28 Dec 2026). This found real gaps in our tests, now closed. Changes that did not compile are left out.
 
@@ -178,6 +181,7 @@ We also break the code on purpose, one small change at a time, and see whether a
 | Guard, registry and demo protocol contracts | **30 of 30** |
 | Engine: reading compiled code | **124 of 126**. The other two only change the wording of a label |
 | Engine: finding who must sign, and the wait (`callers.rs`, `account.rs`) | **107 of 108** |
+| Engine: the directory scan (`census.rs`) | **27 of 27** |
 
 To measure it yourself, with [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov): `cargo run -p lever-cli -- fetch-wasm`, then `cargo llvm-cov --workspace -- --include-ignored`.
 
@@ -185,14 +189,23 @@ To measure it yourself, with [cargo-llvm-cov](https://github.com/taiki-e/cargo-l
 
 You need an internet connection. There are no environment variables, keys or accounts to set up.
 
-With Docker, one command builds and starts the demo:
+**Fastest: download it.** This gets the ready-made program and runs the demo, in about a minute:
+
+```sh
+curl -fsSL https://github.com/leverwatch/lever/releases/latest/download/lever-x86_64-linux.tar.gz | tar xz
+cd lever && ./demo.sh
+```
+
+On a Mac, use `lever-aarch64-macos` (Apple chips) or `lever-x86_64-macos` (Intel) in the link. On ARM Linux, use `lever-aarch64-linux`. GitHub builds each file from the tagged source, and [a separate check](https://github.com/leverwatch/lever/actions/workflows/try-release.yml) downloads each one and runs the whole demo with it. [All files and their SHA-256](https://github.com/leverwatch/lever/releases/latest).
+
+**From source, with Docker.** One command builds it and starts the demo:
 
 ```sh
 git clone https://github.com/leverwatch/lever && cd lever
 docker build -t lever . && docker run --rm lever
 ```
 
-Or, in the same folder, with Rust 1.96.0 (pinned in `rust-toolchain.toml`):
+**From source, with Rust.** In the same folder, with Rust 1.96.0 (pinned in `rust-toolchain.toml`):
 
 ```sh
 cargo build --release
@@ -220,6 +233,7 @@ All commands are listed in [docs/commands.md](docs/commands.md).
 - The directory is the contracts StellarExpert lists, not every contract on Stellar.
 - The fingerprints live on testnet, which Stellar resets a few times a year. None is left for 2026. After a reset, the old records are gone from the network and new ones start again.
 - The fingerprints prove when data was published, not that it is right. That is what the validator is for.
+- "The most you can lose" covers this signature only: not the network fee, allowances you gave earlier, or money a contract already holds. For a token that is not a Stellar asset, the token's own code keeps the limit, and Lever says so.
 - The guard holds only what you pin, and a setting only if the contract lets others read it. When only the code changes, a transaction fully prepared before the change already fails on Stellar without it.
 
 ## What's next

@@ -7,7 +7,7 @@ Instructions for working on this repository.
 - `crates/rpc`: Stellar RPC and Horizon client. `Transport` is live HTTP or `FixtureTransport` (replay or record by request hash).
 - `crates/wasm`: reads a contract's Wasm: imports (host powers), exports, `contractspecv0` functions, candidate admin functions. `compare.rs` follows calls to find what a new build adds.
 - `crates/graph`: instance storage paths, account control, contract holders, asset powers, CAP-77, callers by simulation, the Blend adapter, reports, manifests, registry declarations, the watcher.
-- `crates/cli`: the `lever` binary. `action.yml` runs its `compare` command as a GitHub Action.
+- `crates/cli`: the `lever` binary, one file per command; `main.rs` only reads the arguments. `action.yml` runs its `compare` command as a GitHub Action.
 - `fixtures/rpc`: recorded responses. `fixtures/reports`: reviewed golden reports. `fixtures/wasm/SOURCES.tsv`: hashes of mainnet Wasm (the binaries are not committed). `fixtures/wasm/own`, `fixtures/wasm/upg`: Lever's own Wasm.
 - `manifests/`: powers manifests. `protocols.json`: contracts mapped by default. `scripts/validate.py`: independent re-check of the golden reports.
 
@@ -21,6 +21,7 @@ cargo run --locked -p lever-cli -- fetch-wasm          # mainnet Wasm by hash, n
 cargo test --workspace --locked -- --ignored            # golden tests on mainnet Wasm
 python3 scripts/validate.py --self-test && python3 scripts/validate.py   # needs Stellar CLI 30+ on PATH
 ./demo.sh                                               # or: docker build -t lever . && docker run --rm lever
+scripts/package.sh x86_64-linux && scripts/try-package.sh dist/lever-x86_64-linux.tar.gz   # what release.yml publishes on a tag
 ```
 
 ## Rules
