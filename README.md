@@ -6,7 +6,7 @@ A swap looks like one step. This real one can run 17 contracts, and one key can 
 
 [![The Check page on a real swap: this transaction can run 17 contracts, one can have its code replaced at once by a single key, five more can have their code replaced](docs/images/check-swap.png)](https://leverwatch.pages.dev/sign.html)
 
-**[Demo video, 2 minutes](https://www.youtube.com/watch?v=ZgG4gN7AUKk)** · **[Live site](https://leverwatch.pages.dev/)** · **[Check a transaction](https://leverwatch.pages.dev/sign.html)** · **[Search 470 contracts](https://leverwatch.pages.dev/directory.html)** · **[Judges: start here](#judges-start-here)** · [Verify it yourself](#check-our-work) · [How it works](docs/how-it-works.md)
+**[Demo video, 2.5 minutes](https://www.youtube.com/watch?v=J7_agKoUnVM)** · **[Live site](https://leverwatch.pages.dev/)** · **[Check a transaction](https://leverwatch.pages.dev/sign.html)** · **[Search 470 contracts](https://leverwatch.pages.dev/directory.html)** · **[Judges: start here](#judges-start-here)** · [Verify it yourself](#check-our-work) · [How it works](docs/how-it-works.md)
 
 [![ci](https://github.com/leverwatch/lever/actions/workflows/ci.yml/badge.svg)](https://github.com/leverwatch/lever/actions/workflows/ci.yml) Built for Stellar Hacks: Full Orbit.
 
@@ -46,7 +46,7 @@ Today you mostly have the protocol's own docs. The Soroswap docs we read never s
 
 | Do this | What you will see | Time | You need |
 | --- | --- | --- | --- |
-| Watch the [demo video](https://www.youtube.com/watch?v=ZgG4gN7AUKk) | What Lever finds and how, on the live site (AI-generated voice, captions on screen) | 2 minutes | nothing |
+| Watch the [demo video](https://www.youtube.com/watch?v=J7_agKoUnVM) | What Lever finds and how, and the guard refusing a payment on testnet (AI-generated voice, captions on screen) | 2.5 minutes | nothing |
 | Open [Check](https://leverwatch.pages.dev/sign.html) and press **A real swap** | All 17 contracts that swap can run, and who can change each one, or that it is not confirmed | 1 minute | nothing |
 | Open the [home page](https://leverwatch.pages.dev/). Under the address box, press **AllBridge**, **An Aquarius pool** or **Blend's pool factory**. Or paste any contract address and press **Check it** | Three different answers: replaceable at once by one key, normally after 3 days, and never | 1 minute | nothing |
 | Search a project in the [Directory](https://leverwatch.pages.dev/directory.html) | Who must sign to replace its code, any wait, and upgrades already scheduled | 1 minute | nothing |
