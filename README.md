@@ -239,6 +239,24 @@ None of this is built yet.
 | [lever-web](https://github.com/leverwatch/lever-web) | The site, its data, the scheduled job and the verify script |
 | [lever-contracts](https://github.com/leverwatch/lever-contracts) | The Soroban contracts: the guard, the registry (testnet `CBDZQDWPP5GIDULOOEBPPNL5DFOV6GDDFHLR27VTQWGXU4SY25KMB6YJ`) and the demo protocol |
 
+## When it was built, and what it uses
+
+**All of Lever's own code was written during the hackathon.** Submissions opened on 14 Dec 2026. The first commit is from [20 Dec](https://github.com/leverwatch/lever/commit/7f5a38f), and the full history of all three repositories is public.
+
+Lever builds on other people's work, with thanks:
+
+| What | Used for |
+| --- | --- |
+| [Stellar SDK for JavaScript](https://github.com/stellar/js-stellar-sdk), [Soroban SDK](https://github.com/stellar/rs-soroban-sdk), [stellar-xdr](https://github.com/stellar/rs-stellar-xdr) and the [Stellar CLI](https://github.com/stellar/stellar-cli) | The contracts, the guard test, and reading Stellar's data. The site carries an unchanged copy of the JavaScript SDK, with its Apache 2.0 license |
+| [wasmparser](https://github.com/bytecodealliance/wasm-tools) and the other Rust libraries in [Cargo.toml](Cargo.toml) | Reading compiled contracts, and the command line tool |
+| [StellarExpert's public directory](https://github.com/stellar-expert/public-directory) | The names and the list of 470 contracts |
+| Stellar's Horizon, and the public RPC servers of Lightsail Network and Gateway.fm | Reading mainnet |
+| The price oracle that the mapped Blend pools use | Dollar values |
+| [Soroban Verifier](https://sv.blocksmith.co) | Rebuilding the guard and the demo protocol from source, independently |
+| GitHub Actions, Cloudflare Pages and npm | Scheduled jobs, the site and the package |
+| Manrope, Newsreader and DM Mono, from Google Fonts | The site's text |
+| [ElevenLabs](https://elevenlabs.io) | The demo video's AI-generated voice |
+
 ## License
 
 MIT
