@@ -9,9 +9,11 @@ use lever_graph::pending::{pending_upgrade, PendingUpgrade};
 use lever_graph::{fetch_instance, Category, CodeSource, Executable, Resolver};
 use lever_wasm::compare::{compare, Change};
 use serde_json::{json, Value};
-use sha2::{Digest, Sha256};
 
-use crate::{code, connect, utc, Conn, Net, Res};
+use crate::clock::utc;
+use crate::files::sha256;
+use crate::net::{code, connect, Conn, Net};
+use crate::Res;
 
 #[derive(Args)]
 pub struct CompareArgs {
@@ -222,11 +224,4 @@ fn who_can_replace(c: &Conn, a: &CompareArgs) -> Res<Vec<Value>> {
             })
         })
         .collect())
-}
-
-fn sha256(bytes: &[u8]) -> String {
-    Sha256::digest(bytes)
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect()
 }
