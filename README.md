@@ -118,7 +118,7 @@ Two of the powers Lever looks for did not exist before 2026: validators can now 
 | **Working product (30):** "Does it build, run and do what your README says?" | The live site needs no wallet. One Docker command runs the engine. A keyless script [rechecks every published version](#check-our-work). The registry and the guard are live on testnet, and CI checks their source against the deployed code. |
 | **Innovation (25):** "Is this new for Stellar, or a real twist on a known idea?" | It proves who can upgrade a contract by simulating the upgrade, without source code. It checks all the contracts inside one transaction. Its guard refuses an approved call when the code behind it was replaced. It tests its answers against upgrades that really happened. |
 | **Market fit (25):** "Who is it for, and would they actually use it?" | Anyone about to sign, and the wallets and apps that serve them. It answers a need SDF's own standards describe, for every contract in StellarExpert's directory. |
-| **Code quality (20):** "Would another developer trust it and build on it?" | Separate crates for network reads, Wasm and the power map. [253 tests with their coverage](#tests-and-coverage), many on real mainnet contracts, a validator that uses none of Lever's code, pinned CI, an [internal security review](SECURITY.md), and [a list of what could go wrong](docs/threats.md) that names the test for each case, or says nothing stops it. |
+| **Code quality (20):** "Would another developer trust it and build on it?" | Separate crates for network reads, Wasm and the power map. [257 tests with their coverage](#tests-and-coverage), many on real mainnet contracts, a validator that uses none of Lever's code, pinned CI, an [internal security review](SECURITY.md), and [a list of what could go wrong](docs/threats.md) that names the test for each case, or says nothing stops it. |
 
 ## On-chain references
 
@@ -154,16 +154,15 @@ An outside service has checked one part too. [Soroban Verifier](https://sv.block
 
 ## Tests and coverage
 
-253 tests, run on every push. Line coverage, measured on 28 Dec 2026:
+257 tests, run on every push. Line coverage, measured on 28 Dec 2026:
 
 | Part | Tests | Lines covered |
 | --- | --- | --- |
-| Guard and registry contracts | 21 | **100%** |
-| Demo protocol contract | 6 | 87% |
+| Guard, registry and demo protocol contracts | 27 | **100%** |
 | Site: reading and checking a transaction (its page display code is not unit tested) | 55 | 90% |
-| Engine: reading compiled code (`crates/wasm`) | included below | 95% |
+| Engine: reading compiled code (`crates/wasm`) | included below | 96% |
 | Engine: finding who must sign (`callers.rs`) | included below | 94% |
-| Engine, all of it | 171 | 74% |
+| Engine, all of it | 175 | 74% |
 
 Most of the engine's gap is code that reads the live network: the directory scan (`census.rs`) has no unit tests. Its answers are checked against [real upgrades](docs/how-it-works.md#checking-the-answers-against-real-upgrades) instead.
 
@@ -173,6 +172,7 @@ We also break the code on purpose, one small change at a time, and see whether a
 | --- | --- |
 | Guard, registry and demo protocol contracts | **24 of 24** |
 | Engine: reading compiled code | **124 of 126**. The other two only change the wording of a label |
+| Engine: finding who must sign, and the wait (`callers.rs`, `account.rs`) | **107 of 108** |
 
 To measure it yourself, with [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov): `cargo run -p lever-cli -- fetch-wasm`, then `cargo llvm-cov --workspace -- --include-ignored`.
 

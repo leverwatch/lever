@@ -544,6 +544,69 @@ mod tests {
     }
 
     #[test]
+    fn only_a_time_the_call_itself_writes_is_a_wait() {
+        let id = stellar_strkey::Contract([4; 32])
+            .to_string()
+            .as_str()
+            .to_string();
+        let close = 1_798_286_450;
+        let entry = |fee: u32, unlock: u64| {
+            let storage = vec![("Fee", ScVal::U32(fee)), ("Unlock", ScVal::U64(unlock))];
+            Some(instance_entry([4; 32], storage))
+        };
+        let wait = |before, after| {
+            let change = lever_rpc::StateChange {
+                key: String::new(),
+                before,
+                after,
+            };
+            written_deadline(&[change], &id, close).map(|w| w.seconds)
+        };
+        // an older schedule was already there: this call only changed the fee
+        assert_eq!(wait(entry(1, close + 500), entry(2, close + 500)), None);
+        assert_eq!(
+            wait(entry(1, close + 500), entry(1, close + 900)),
+            Some(900)
+        );
+        // a time equal to now is not ahead
+        assert_eq!(wait(None, entry(1, close)), None);
+        assert_eq!(wait(None, entry(1, close + 1)), Some(1));
+    }
+
+    #[test]
+    fn the_clock_is_read_only_for_calls_that_may_schedule() {
+        let reads_clock = |function: &str| {
+            let rpc = Rpc::new(
+                "http://noclock",
+                NoClock(|| lever_rpc::Error::Http {
+                    status: 429,
+                    url: "x".into(),
+                }),
+            );
+            check_call(&rpc, instance().contract.as_str(), function, vec![]).is_err()
+        };
+        for f in ["commit_admin", "upgrade", "update_contract"] {
+            assert!(reads_clock(f), "{f}");
+        }
+        for f in ["cancel_upgrade", "set_fee"] {
+            assert!(!reads_clock(f), "{f}");
+        }
+    }
+
+    #[test]
+    fn numbers_are_passed_on_whole() {
+        use stellar_xdr::{Int128Parts, UInt128Parts};
+        assert_eq!(int_val("i32", "-7"), Some(ScVal::I32(-7)));
+        assert_eq!(int_val("i64", "-7"), Some(ScVal::I64(-7)));
+        // 2^64 + 5
+        let big = "18446744073709551621";
+        let unsigned = UInt128Parts { hi: 1, lo: 5 };
+        assert_eq!(int_val("u128", big), Some(ScVal::U128(unsigned)));
+        let signed = Int128Parts { hi: 1, lo: 5 };
+        assert_eq!(int_val("i128", big), Some(ScVal::I128(signed)));
+    }
+
+    #[test]
     fn first_steps_are_named_as_such() {
         assert!(is_first_step("commit_upgrade"));
         assert!(is_first_step("propose_admin"));
@@ -648,6 +711,11 @@ mod tests {
         let ScVal::Bytes(b) = &args[0] else { panic!() };
         assert_eq!(b.as_slice(), [0xab; 32]);
         assert!(synth_args(&func(&[("cfg", "ReserveConfig")]), &instance(), None, None).is_none());
+        let empty = func(&[("note", "String"), ("limit", "Option<u32>")]);
+        assert_eq!(
+            synth_args(&empty, &instance(), None, None).unwrap(),
+            [ScVal::String(Default::default()), ScVal::Void]
+        );
     }
 
     /// Answers simulateTransaction with success, and the caller's authorization,
@@ -857,6 +925,75 @@ mod tests {
         assert!(matches!(call(limited), Err(Error::Rpc(e)) if e.is_transient()));
         let replay = call(|| lever_rpc::Error::Fixture("no recorded response".into())).unwrap();
         assert!(replay.succeeded && replay.wait.is_none());
+    }
+
+    /// Succeeds for one caller, but asks for a stored address to sign. Everyone else is refused
+    /// with an error that names them.
+    struct StoredSigner {
+        works_for: &'static str,
+    }
+
+    impl Transport for StoredSigner {
+        fn post(
+            &self,
+            url: &str,
+            body: &serde_json::Value,
+        ) -> Result<serde_json::Value, lever_rpc::Error> {
+            let everyone = [ADMIN, OPERATOR, PAUSER, OUTSIDER];
+            let answers = |who: &str| {
+                let gate = Gate {
+                    allowed: vec![who.into()],
+                };
+                let v = gate.post(url, body)?;
+                Ok::<_, lever_rpc::Error>(v["result"]["error"].is_null())
+            };
+            let mut caller = "";
+            for who in everyone {
+                if answers(who)? {
+                    caller = who;
+                }
+            }
+            if caller != self.works_for {
+                return Ok(
+                    serde_json::json!({"result": {"error": format!("refused {caller}"), "latestLedger": 7}}),
+                );
+            }
+            Ok(
+                serde_json::json!({"result": {"results": [{"auth": [], "xdr": "AAAAAQ=="}], "latestLedger": 7}}),
+            )
+        }
+        fn get(&self, _url: &str) -> Result<Option<serde_json::Value>, lever_rpc::Error> {
+            unreachable!()
+        }
+    }
+
+    #[test]
+    fn the_answer_shown_is_the_attempt_that_explains_it() {
+        // only an outsider can call: that attempt is shown, not a role's failure
+        let r = run(&[OUTSIDER]);
+        assert!(r.check.succeeded);
+        assert_eq!(r.check.needs_auth_from, [OUTSIDER]);
+
+        let stored = |works_for| {
+            let rpc = Rpc::new("http://stored", StoredSigner { works_for });
+            let candidates = [("Admin".to_string(), Address::Account(ADMIN.into()))];
+            let f = func(&[("user", "Address")]);
+            who_can_call(&rpc, &instance(), &f, None, &candidates)
+                .unwrap()
+                .unwrap()
+        };
+        // the call works, but not with the caller's own signature: no role is credited
+        for works_for in [ADMIN, OUTSIDER] {
+            let r = stored(works_for);
+            assert!(r.check.succeeded, "{works_for}");
+            assert!(r.succeeded_for.is_empty());
+            assert_eq!(r.outsider_succeeded, Some(false));
+        }
+        // nobody can call: a role's refusal is shown, not the outsider's
+        let nobody = stored("");
+        assert!(!nobody.check.succeeded);
+        let error = nobody.check.error.unwrap();
+        assert!(error.contains(ADMIN), "{error}");
     }
 
     #[test]
