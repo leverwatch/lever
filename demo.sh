@@ -3,8 +3,12 @@
 # Steps 1 to 4 replay responses recorded on 20 and 22 Dec 2026 (fixtures/rpc), so they
 # give the same answer every time. Steps 5 to 7 read mainnet live, so they show today's state.
 set -e
-LEVER="${LEVER:-lever}"
-command -v "$LEVER" >/dev/null 2>&1 || LEVER=./target/release/lever
+# the program beside this script (a downloaded release), else on PATH (Docker), else built here
+if [ -z "$LEVER" ]; then
+  if [ -x ./lever ]; then LEVER=./lever
+  elif command -v lever >/dev/null 2>&1; then LEVER=lever
+  else LEVER=./target/release/lever; fi
+fi
 
 section() { printf '\n==== %s ====\n' "$1"; }
 
