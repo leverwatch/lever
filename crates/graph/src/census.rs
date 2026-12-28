@@ -329,9 +329,10 @@ mod tests {
         ContractDataEntry, ContractEvent, ContractEventBody, ContractEventType, ContractEventV0,
         ContractExecutable, ContractExecutableExternalRef, ContractId, DiagnosticEvent,
         ExtensionPoint, Hash, InvokeContractArgs, LedgerEntryData, LedgerKey, Limits, ReadXdr,
-        ScAddress, ScContractInstance, ScString, ScVal, SorobanAddressCredentials,
+        ScAddress, ScContractInstance, ScMap, ScMapEntry, ScSpecEntry, ScSpecFunctionInputV0,
+        ScSpecFunctionV0, ScSpecTypeDef, ScString, ScVal, SorobanAddressCredentials,
         SorobanAuthorizationEntry, SorobanAuthorizedFunction, SorobanAuthorizedInvocation,
-        SorobanCredentials, WriteXdr,
+        SorobanCredentials, TransactionEnvelope, WriteXdr,
     };
 
     // our own test contract: one `upgrade(hash)` function (fixtures/wasm/upg)
@@ -353,13 +354,91 @@ mod tests {
     }
 
     /// A made-up chain. Contract 1 is upgradable, 2 is not, 3 is a Stellar asset, 4 runs shared
-    /// code, 5 does not exist, 6 runs code nobody can fetch.
+    /// code, 5 does not exist, 6 runs code nobody can fetch. 7 to 9 can schedule an upgrade and
+    /// call it off, and take the caller as an argument: 7 has nothing scheduled, 8 does, 9 does
+    /// not store its admin. 10 has an upgrade scheduled and can only call it off.
     struct Chain {
         /// Weights of the admin's keys, and the weight a contract call needs. None: not readable.
         keys: Option<(Vec<u8>, u8)>,
         /// The simulated `upgrade` call replaces the code there and then.
         replaces: bool,
         simulations: AtomicU32,
+        /// This many simulations are turned away first.
+        busy: AtomicU32,
+    }
+
+    const NOW: u64 = 1_798_000_000;
+    const READY: u64 = NOW + 3 * 86_400;
+
+    fn storage(contract: u8) -> Option<ScMap> {
+        let entry = |k: &str, val| ScMapEntry {
+            key: ScVal::Symbol(k.try_into().unwrap()),
+            val,
+        };
+        // more addresses than Lever tries, all ahead of the admin
+        let mut all: Vec<_> = (20..32)
+            .map(|n| {
+                entry(
+                    &format!("Asset{n}"),
+                    ScVal::Address(ScAddress::Contract(id(n))),
+                )
+            })
+            .collect();
+        if contract != 9 {
+            let admin = crate::assets::sc_address(&Address::Account(ADMIN.into())).unwrap();
+            all.push(entry("SuperAdmin", ScVal::Address(admin)));
+        }
+        if matches!(contract, 8 | 10) {
+            all.push(entry("UpgradeDeadline", ScVal::U64(READY)));
+        }
+        (contract >= 7).then(|| ScMap(all.try_into().unwrap()))
+    }
+
+    /// Code that can replace itself and describes these functions, each taking its caller.
+    fn code_with(functions: &[&str]) -> Vec<u8> {
+        let spec: String = functions
+            .iter()
+            .flat_map(|name| {
+                let caller = ScSpecFunctionInputV0 {
+                    doc: Default::default(),
+                    name: "admin".try_into().unwrap(),
+                    type_: ScSpecTypeDef::Address,
+                };
+                ScSpecEntry::FunctionV0(ScSpecFunctionV0 {
+                    doc: Default::default(),
+                    name: (*name).try_into().unwrap(),
+                    inputs: vec![caller].try_into().unwrap(),
+                    outputs: Default::default(),
+                })
+                .to_xdr(Limits::none())
+                .unwrap()
+            })
+            .map(|b| format!("\\{b:02x}"))
+            .collect();
+        wat::parse_str(format!(
+            r#"(module (import "l" "6" (func (param i64) (result i64)))
+                (@custom "contractspecv0" "{spec}"))"#
+        ))
+        .unwrap()
+    }
+
+    /// The function a simulated transaction calls, and whether it names someone other than
+    /// the admin as its caller.
+    fn asked(body: &Value) -> (String, bool) {
+        let b64 = body["params"]["transaction"].as_str().unwrap();
+        let TransactionEnvelope::Tx(t) =
+            TransactionEnvelope::from_xdr_base64(b64, Limits::none()).unwrap()
+        else {
+            panic!()
+        };
+        let stellar_xdr::OperationBody::InvokeHostFunction(op) = &t.tx.operations[0].body else {
+            panic!()
+        };
+        let stellar_xdr::HostFunction::InvokeContract(call) = &op.host_function else {
+            panic!()
+        };
+        let stranger = matches!(call.args.first(), Some(ScVal::Address(a)) if Address::from(a).as_str() != ADMIN);
+        (call.function_name.to_utf8_string_lossy(), stranger)
     }
 
     impl Chain {
@@ -368,6 +447,7 @@ mod tests {
                 keys,
                 replaces,
                 simulations: AtomicU32::new(0),
+                busy: AtomicU32::new(0),
             }
         }
     }
@@ -380,8 +460,10 @@ mod tests {
         let ScAddress::Contract(ContractId(Hash(h))) = &k.contract else {
             panic!()
         };
+        let storage = storage(h[0]);
         let executable = match h[0] {
-            1 | 2 | 6 => ContractExecutable::Wasm(Hash(*h)),
+            1 | 2 | 6 | 10 => ContractExecutable::Wasm(Hash(*h)),
+            7..=9 => ContractExecutable::Wasm(Hash([7; 32])),
             3 => ContractExecutable::StellarAsset,
             4 => ContractExecutable::ExternalRef(ContractExecutableExternalRef {
                 executable_owner: ScAddress::Contract(id(1)),
@@ -396,7 +478,7 @@ mod tests {
             durability: k.durability,
             val: ScVal::ContractInstance(ScContractInstance {
                 executable,
-                storage: None,
+                storage,
             }),
         });
         Some(json!({
@@ -409,7 +491,7 @@ mod tests {
     impl Transport for Chain {
         fn post(&self, _url: &str, body: &Value) -> Result<Value, lever_rpc::Error> {
             let result = match body["method"].as_str().unwrap() {
-                "getLatestLedger" => json!({ "sequence": 7, "closeTime": "1000" }),
+                "getLatestLedger" => json!({ "sequence": 7, "closeTime": NOW.to_string() }),
                 "getLedgerEntries" => {
                     let keys = body["params"]["keys"].as_array().unwrap();
                     let found: Vec<Value> = keys
@@ -420,6 +502,14 @@ mod tests {
                 }
                 "simulateTransaction" => {
                     self.simulations.fetch_add(1, Ordering::Relaxed);
+                    if self.busy.load(Ordering::Relaxed) > 0 {
+                        self.busy.fetch_sub(1, Ordering::Relaxed);
+                        return Err(lever_rpc::Error::Http {
+                            status: 429,
+                            url: "x".into(),
+                        });
+                    }
+                    let (function, stranger) = asked(body);
                     let admin = crate::assets::sc_address(&Address::Account(ADMIN.into())).unwrap();
                     let auth = SorobanAuthorizationEntry {
                         credentials: SorobanCredentials::Address(SorobanAddressCredentials {
@@ -458,11 +548,15 @@ mod tests {
                         .then(|| replaced.to_xdr_base64(Limits::none()).unwrap())
                         .into_iter()
                         .collect();
-                    json!({
+                    let mut answer = json!({
                         "results": [{ "auth": [auth.to_xdr_base64(Limits::none()).unwrap()], "xdr": "AAAAAQ==" }],
-                        "events": events,
+                        "events": if function == "upgrade" { events } else { vec![] },
                         "latestLedger": 7
-                    })
+                    });
+                    if stranger {
+                        answer["error"] = json!("not the admin");
+                    }
+                    answer
                 }
                 other => panic!("unexpected {other}"),
             };
@@ -490,7 +584,7 @@ mod tests {
         }
     }
 
-    /// Serves the code of contracts 1 and 2; the first `busy` reads are turned away.
+    /// Serves the code of every contract but 6; the first `busy` reads are turned away.
     struct Shelf {
         busy: AtomicU32,
         reads: AtomicU32,
@@ -519,6 +613,8 @@ mod tests {
             match &hash[..2] {
                 "01" => Ok(UPGRADABLE.to_vec()),
                 "02" => Ok(wat::parse_str("(module (func (export \"get\")))").unwrap()),
+                "07" => Ok(code_with(&["commit_upgrade", "revert_upgrade"])),
+                "0a" => Ok(code_with(&["revert_upgrade"])),
                 _ => Err(Error::Unexpected("no such code".into())),
             }
         }
@@ -628,6 +724,61 @@ mod tests {
 
         let shelf = Shelf::new(0);
         census(&chain, &shelf, &[1, 1, 1], 1);
+        assert_eq!(shelf.reads.load(Ordering::Relaxed), 1);
+    }
+
+    #[test]
+    fn who_can_call_off_an_upgrade_is_listed_only_while_one_is_scheduled() {
+        let chain = Chain::new(Some((vec![1], 1)), true);
+        let v = census(&chain, &Shelf::new(0), &[7, 8], 1);
+        for e in &v {
+            let [path] = &e.upgrade[..] else {
+                panic!("{e:?}")
+            };
+            // the admin is found although a dozen other addresses are stored before it
+            assert_eq!(path.function, "commit_upgrade");
+            assert_eq!(path.needs[0].address, ADMIN);
+            assert!(!path.at_once && !e.one_key && !e.transient, "{e:?}");
+        }
+        assert!(v[0].pending.is_none() && v[0].can_cancel.is_empty());
+        assert_eq!(v[1].pending.as_ref().unwrap().ready_at, READY);
+        let [who] = &v[1].can_cancel[..] else {
+            panic!("{v:?}")
+        };
+        assert_eq!((who.address.as_str(), who.keys.as_str()), (ADMIN, "1 of 1"));
+    }
+
+    #[test]
+    fn a_refused_call_names_nobody() {
+        let chain = Chain::new(Some((vec![1], 1)), true);
+        let e = &census(&chain, &Shelf::new(0), &[9], 1)[0];
+        assert_eq!(e.replaceable, Some(true));
+        assert!(e.upgrade.is_empty() && !e.one_key, "{e:?}");
+        assert!(chain.simulations.load(Ordering::Relaxed) > 0);
+    }
+
+    #[test]
+    fn keys_that_can_call_off_an_upgrade_are_asked_for_again_when_not_read() {
+        let e = census(&Chain::new(None, true), &Shelf::new(0), &[10], 1).remove(0);
+        assert_eq!(e.can_cancel[0].keys, NOT_READ);
+        assert!(e.upgrade.is_empty() && e.transient, "{e:?}");
+    }
+
+    #[test]
+    fn a_simulation_turned_away_is_asked_again() {
+        let chain = Chain::new(Some((vec![1], 1)), true);
+        chain.busy.store(1, Ordering::Relaxed);
+        let e = &census(&chain, &Shelf::new(0), &[1], 1)[0];
+        assert!(e.one_key && e.error.is_none() && !e.transient, "{e:?}");
+        assert_eq!(chain.simulations.load(Ordering::Relaxed), 2);
+    }
+
+    #[test]
+    fn an_answer_that_will_not_change_is_not_asked_for_again() {
+        let chain = Chain::new(Some((vec![1], 1)), true);
+        let shelf = Shelf::new(0);
+        let e = &census(&chain, &shelf, &[6], 1)[0];
+        assert!(e.error.is_some() && !e.transient);
         assert_eq!(shelf.reads.load(Ordering::Relaxed), 1);
     }
 }
