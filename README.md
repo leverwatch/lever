@@ -269,6 +269,7 @@ Lever builds on other people's work, with thanks:
 | [Soroban Verifier](https://sv.blocksmith.co) | Rebuilding the guard and the demo protocol from source, independently |
 | GitHub Actions, Cloudflare Pages and npm | Scheduled jobs, the site and the package |
 | Manrope, Newsreader and DM Mono, from Google Fonts | The site's text |
+| [Claude Code](https://claude.com/claude-code) | AI coding assistant, used to write, test and review the code. I directed the work and made the product decisions |
 | [ElevenLabs](https://elevenlabs.io) | The demo video's AI-generated voice |
 
 ## License
