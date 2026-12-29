@@ -1,8 +1,12 @@
 # Lever
 
-**See who can change, pause or drain a Stellar contract before you trust it with money.**
+**Who can drain the Stellar contract holding your money? See the keys. Stop the payment. Get out in time.**
 
-A swap looks like one step. This real one can run 17 contracts, and one key can replace the code of the contract it calls, at once. Lever shows you that before you sign, with the most your signature can cost you, read from the chain and with no wallet needed. And if the code or the fee changes after you approve a payment, [Lever's guard contract](#stop-a-payment-if-the-contract-changes) refuses it. If a pool schedules new code, [Lever Exit](#get-out-before-the-new-code-arrives) can send the withdrawal you signed in advance.
+A swap looks like one step. This real one can run 17 contracts, and one key can replace the code of the contract it calls, at once.
+
+- **See the keys.** Paste a transaction or an address. Lever shows who can change, pause or drain each contract, and the most your signature can cost you. *Live on mainnet, no wallet needed.*
+- **Stop the payment.** If the code or the fee changes after you approve a payment, [Lever's guard](#stop-a-payment-if-the-contract-changes) refuses it. *On testnet.*
+- **Get out in time.** Sign your withdrawal in advance. If new code is scheduled, [anyone can send it for you](#get-out-before-the-new-code-arrives) while the old code still runs. *On testnet.*
 
 [![The Check page on a real swap: this transaction can run 17 contracts, one can have its code replaced at once by a single key, five more can have their code replaced](docs/images/check-swap.png)](https://leverwatch.pages.dev/sign.html)
 
@@ -20,7 +24,9 @@ A swap looks like one step. This real one can run 17 contracts, and one key can 
 
 These powers are not proof of bad intent: teams use them to fix bugs. The point is that you can now see them before your money moves. Counts are from 26 Dec 2026, the waits from 29 Dec; the live site refreshes them.
 
-## Stop a payment if the contract changes
+## What Lever does about it
+
+### Stop a payment if the contract changes
 
 **A report about a contract goes out of date the moment the contract changes. Lever turns the report into a rule the chain enforces.**
 
@@ -35,7 +41,7 @@ On Stellar you can approve a call and let a relayer, a wallet's backend or an ag
 
 The check and the guard work together. [Check](https://leverwatch.pages.dev/sign.html) finds who could change each contract in your transaction, then "Make the pins" lists the code and settings to hold each one to. You sign the call together with those pins, and nobody can remove them later. The guard is on testnet only. [How it works and its limits](https://github.com/leverwatch/lever-contracts#guard).
 
-## Get out before the new code arrives
+### Get out before the new code arrives
 
 Some pools make new code wait, often three days, so that people can leave first. That helps only the people who notice. With Lever Exit you sign your withdrawal in advance and leave it on chain. Once new code is waiting, **anyone can send it for you**. The money goes to you, and whoever sends it earns the small tip you chose.
 
@@ -146,7 +152,7 @@ Two of the powers Lever looks for did not exist before 2026: validators can now 
 | Scored | Where to look |
 | --- | --- |
 | **Working product (30):** "Does it build, run and do what your README says?" | The live site needs no wallet. The engine is a [ready-made download](#how-to-run) for Linux and Mac, or one Docker command. GitHub runs its demo on every push. A keyless script [rechecks every published version](#check-our-work). The registry, the guard and the exit are live on testnet, and CI checks their source against the deployed code. |
-| **Innovation (25):** "Is this new for Stellar, or a real twist on a known idea?" | It turns a check into a rule the chain enforces: Lever lists the code and settings behind your transaction, and [its guard](#stop-a-payment-if-the-contract-changes) refuses the call if any of them changed. [Its exit](#get-out-before-the-new-code-arrives) lets a stranger send your withdrawal while bad code is still waiting, and pays them for it (both on testnet today). It proves who can upgrade a contract by simulating the upgrade, without source code. It checks all the contracts inside one transaction, and puts the most your signature can cost beside who can change the code that decides what you get back. It tries to skip each upgrade's wait instead of trusting it, and runs your call under code that is scheduled but not live. It tests its answers against upgrades that really happened. |
+| **Innovation (25):** "Is this new for Stellar, or a real twist on a known idea?" | **It acts on what it finds.** [The guard](#stop-a-payment-if-the-contract-changes) refuses a payment if a contract changed after you approved it. [The exit](#get-out-before-the-new-code-arrives) pays a stranger to send your withdrawal while new code is still waiting. **It proves its answers.** Lever simulates the upgrade itself to see whose signature it takes, tries to skip each safety wait, and runs your swap under code that is scheduled but not live. |
 | **Market fit (25):** "Who is it for, and would they actually use it?" | Anyone about to sign, and the wallets and apps that serve them. It answers a need SDF's own standards describe, for every contract in StellarExpert's directory. |
 | **Code quality (20):** "Would another developer trust it and build on it?" | Separate crates for network reads, Wasm and the power map, and one file per command. [372 tests with their coverage](#tests-and-coverage), many on real mainnet contracts, a validator that uses none of Lever's code, pinned CI, an [internal security review](SECURITY.md), and [a list of what could go wrong](docs/threats.md) that names the test for each case, or says nothing stops it. |
 
