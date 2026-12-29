@@ -2,7 +2,9 @@
 
 **Who can drain the Stellar contract holding your money? See the keys. Stop the payment. Get out in time.**
 
-**[Demo video, 2.5 minutes](https://www.youtube.com/watch?v=J7_agKoUnVM)** · **[Live site](https://leverwatch.pages.dev/)** · **[Check a transaction](https://leverwatch.pages.dev/sign.html)** · **[Search 470 contracts](https://leverwatch.pages.dev/directory.html)** · **[Judges: start here](#judges-start-here)** · [Verify it yourself](#check-our-work) · [How it works](docs/how-it-works.md)
+**[See a real swap checked, live](https://leverwatch.pages.dev/sign.html#try=1)** · **[Demo video, 2.5 minutes](https://www.youtube.com/watch?v=J7_agKoUnVM)** · **[Judges: start here](#judges-start-here)**
+
+[Live site](https://leverwatch.pages.dev/) · [Get out in time: run the test](https://leverwatch.pages.dev/#exit) · [Search 470 contracts](https://leverwatch.pages.dev/directory.html) · [Verify it yourself](#check-our-work) · [How it works](docs/how-it-works.md)
 
 [![ci](https://github.com/leverwatch/lever/actions/workflows/ci.yml/badge.svg)](https://github.com/leverwatch/lever/actions/workflows/ci.yml) Built for Stellar Hacks: Full Orbit.
 
@@ -12,7 +14,7 @@ A swap looks like one step. This real one can run 17 contracts, and one key can 
 - **Stop the payment.** If the code or the fee changes after you approve a payment, [Lever's guard](#stop-a-payment-if-the-contract-changes) refuses it. *On testnet.*
 - **Get out in time.** Sign your withdrawal in advance. If new code is scheduled, [anyone can send it for you](#get-out-before-the-new-code-arrives) while the old code still runs. *On testnet.*
 
-[![The Check page on a real swap: this transaction can run 17 contracts, one can have its code replaced at once by a single key, five more can have their code replaced](docs/images/check-swap.png)](https://leverwatch.pages.dev/sign.html)
+[![The Check page on a real swap: this transaction can run 17 contracts, one can have its code replaced at once by a single key, five more can have their code replaced](docs/images/check-swap.png)](https://leverwatch.pages.dev/sign.html#try=1)
 
 ## What Lever found on mainnet
 
@@ -72,7 +74,7 @@ Today you mostly have the protocol's own docs. The Soroswap docs we read never s
 | Do this | What you will see | Time | You need |
 | --- | --- | --- | --- |
 | Watch the [demo video](https://www.youtube.com/watch?v=J7_agKoUnVM) | What Lever finds and how, and the guard refusing a payment on testnet (AI-generated voice, captions on screen) | 2.5 minutes | nothing |
-| Open [Check](https://leverwatch.pages.dev/sign.html) and press **A real swap** | The most that can leave the account (10 XLM), all 17 contracts the swap can run, and who can change each one, or that it is not confirmed. While new code is waiting for some of them, also what the swap would give you once it is live | 1 minute | nothing |
+| [Open a real swap, already checked](https://leverwatch.pages.dev/sign.html#try=1) | The most that can leave the account (10 XLM), all 17 contracts the swap can run, and who can change each one, or that it is not confirmed. While new code is waiting for some of them, also what the swap would give you once it is live | 1 minute | nothing |
 | On the same page, press **A swap with new code waiting** | What 1 XLM buys today, and what it would buy once the scheduled code of 2 contracts is live. If that upgrade has landed or been called off since, the page shows no such box | 1 minute | nothing |
 | Open [Wallet](https://leverwatch.pages.dev/wallet.html) and press **A wallet that swaps**, or paste your own Stellar address | Every contract its last 200 transactions ran, who can change each one, which waits can be skipped, and what changed since an earlier reading | 1 minute | nothing |
 | Open [Signers](https://leverwatch.pages.dev/signer.html) and press **See them** on the first row | Every contract one signer has a part in changing, and whether it needs anyone else | 1 minute | nothing |
