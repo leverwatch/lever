@@ -711,7 +711,7 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
             Some(_) => match self.rpc.latest_close_time() {
                 Ok(now) => {
                     let p = crate::pending::pending_upgrade(&instance, now);
-                    scheduled = p.as_ref().is_some_and(|p| p.ready_at > now);
+                    scheduled = p.as_ref().is_some_and(|p| p.waiting(now));
                     p
                 }
                 Err(e) => {

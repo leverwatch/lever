@@ -9,6 +9,8 @@ The worst thing Lever can do is tell you a contract is safe from change when it 
 | A contract can replace its code, and Lever says it cannot | Both network calls that replace code are looked for in the compiled code, not in the docs or the function names | `update_current_contract_wasm_means_replaceable`, `executable_ref_update_also_means_replaceable` |
 | A function called `upgrade` is reported as an upgrade although the contract cannot replace its code | Lever checks that the compiled code can do it | `upgrade_named_functions_only_replace_code_where_the_wasm_can` |
 | A failed read is shown as "no wait" | It is an error | `an_unread_clock_is_an_error_not_a_missing_wait` |
+| A wait is shown, and a switch can skip it | The upgrade is simulated with each switch and delay setting that might remove the wait | `an_emergency_switch_that_removes_the_wait_is_found_with_everyone_who_signs`, `a_delay_that_can_be_set_to_zero_is_found` |
+| The skip test could not run, and Lever says the wait holds | It is shown as not tested | `a_batch_that_cannot_run_is_not_an_answer` |
 | A failed read is shown as "nothing is frozen" | It is shown as not read | `an_unread_freeze_setting_is_not_reported_as_no_freeze` |
 | A failed lookup is shown as "no declaration" | It is shown as not read | `a_failed_registry_lookup_is_not_reported_as_no_declaration` |
 | Lever names one role although others can also make the call | Every role is tried, and also an outsider with no role | `every_role_that_can_call_is_found_not_just_the_first`, `who_is_never_one_role_when_several_or_anyone_can_call` |
@@ -37,7 +39,7 @@ The worst thing Lever can do is tell you a contract is safe from change when it 
 ## What nothing stops
 
 - **A dishonest RPC server.** Lever believes the network server it reads from. `scripts/validate.py` rechecks the reports without Lever's code, but it can only be as honest as the server you give it.
-- **An emergency switch that skips a wait.** Lever reports the wait of a normal upgrade. It does not test whether something can skip it.
+- **An unusual way to skip a wait.** Lever tries switches and delay settings, one at a time. A contract that needs two of them together, or a real value Lever cannot guess, is reported as refused. The answer says another way may exist.
 - **A role under an unusual name.** Roles are found by name in the contract's storage. One under a name Lever does not know is listed as a dependency, and one in persistent storage is not seen.
 - **A stolen Lever key.** Someone with the key that records the fingerprints on testnet, and access to the site, could publish wrong data with a valid fingerprint. The fingerprint proves when data was published, not that it is right.
 - **Code that is dangerous from the start.** Lever says who can change a contract, not whether its code is safe.

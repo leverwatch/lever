@@ -36,7 +36,23 @@ For each candidate admin function, Lever asks the network who must authorize it:
 
 In the census, "one signature at once" means an account that needs one signature (its only key, or any one of several) for a call that, simulated on mainnet, replaced the code there and then. On 26 Dec 2026 that was 51 contracts: 39 with a single key and 12 where any one of two or three keys is enough. Two of the 51 had an upgrade already scheduled and ready to apply.
 
-A wait is what the normal upgrade call shows. Some contracts can skip it: on 6 Dec 2026 Aquarius's emergency mode did, on the five contracts mapped here. The census does not test for that.
+A wait is what the normal upgrade call shows. Whether it holds is tested next.
+
+## Can the wait be skipped?
+
+On 6 Dec 2026 Aquarius's emergency mode skipped a 3-day wait on the five contracts mapped here. `lever_graph::skip` looks for that in every contract with a wait. It runs a whole upgrade in one simulated transaction: a call that might remove the wait, then the first step, then the second. `simulateTransaction` takes one call, so the steps go through a batch contract already on mainnet, `CBZX5A64HWVYXGGXSSWGYZZTUYFNGVKLAESK3XOZDJXYKLOY7MTCFAEV`, which has no owner and cannot replace its code. The code put in place is the code the contract already runs. Nothing is signed or sent.
+
+Two controls run first. The first step alone must succeed, or a later refusal would say nothing about the wait. Both steps with no switch must be refused, because that is the wait doing its job. Then Lever tries every function that takes a true or false, and every one that sets a delay (at zero), up to 60 attempts for each contract. The wait counts as skipped only when the network's own `executable_update` event names that contract.
+
+On 29 Dec 2026, of 213 contracts with a wait:
+
+| Result | Contracts | Who has to sign |
+| --- | --- | --- |
+| Skipped | 205 of Aquarius | the emergency key (1 of 1) and the admin (2 of 3) |
+| Skipped | 1 of Normal | one key, which holds both roles |
+| Every attempt refused | 5 of Peridot, 2 of Matrixdock | |
+
+"Refused" is not proof that no other way exists. The arguments are current storage values or placeholders, and a wait kept by a separate timelock contract is described with that contract, not tested.
 
 ## Checking the answers against real upgrades
 

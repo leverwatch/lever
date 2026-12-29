@@ -302,7 +302,7 @@ fn one<T: Transport, C: CodeSource>(
         }
     }
     // still waiting: only the second step is left to try
-    let scheduled = e.pending.as_ref().is_some_and(|p| p.ready_at > now);
+    let scheduled = e.pending.as_ref().is_some_and(|p| p.waiting(now));
     if scheduled || (e.pending.is_none() && first_step.is_some()) {
         let first = first_step.as_ref().filter(|_| !scheduled);
         let first = first.map(|(f, a)| (*f, a.as_str()));
@@ -389,6 +389,8 @@ mod tests {
     // our own test contract: one `upgrade(hash)` function (fixtures/wasm/upg)
     const UPGRADABLE: &[u8] = include_bytes!("../../../fixtures/wasm/upg/upg-v1.wasm");
     const ADMIN: &str = "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER";
+    /// Signs the emergency switch when a chain has `other_key`; its keys can never be read.
+    const OTHER: &str = "GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM";
 
     fn id(n: u8) -> ContractId {
         ContractId(Hash([n; 32]))
@@ -408,6 +410,7 @@ mod tests {
     /// code, 5 does not exist, 6 runs code nobody can fetch. 7 to 9 can schedule an upgrade and
     /// call it off, and take the caller as an argument: 7 has nothing scheduled, 8 does, 9 does
     /// not store its admin. 10 has an upgrade scheduled and can only call it off.
+    /// 11 has a wait that its emergency switch removes.
     struct Chain {
         /// Weights of the admin's keys, and the weight a contract call needs. None: not readable.
         keys: Option<(Vec<u8>, u8)>,
@@ -416,6 +419,10 @@ mod tests {
         simulations: AtomicU32,
         /// This many simulations are turned away first.
         busy: AtomicU32,
+        /// The emergency switch of contract 11 needs a second account.
+        other_key: bool,
+        /// This many batches are turned away first.
+        busy_batches: AtomicU32,
     }
 
     const NOW: u64 = 1_798_000_000;
@@ -450,15 +457,19 @@ mod tests {
         let spec: String = functions
             .iter()
             .flat_map(|name| {
-                let caller = ScSpecFunctionInputV0 {
+                let input = |name: &str, type_| ScSpecFunctionInputV0 {
                     doc: Default::default(),
-                    name: "admin".try_into().unwrap(),
-                    type_: ScSpecTypeDef::Address,
+                    name: name.try_into().unwrap(),
+                    type_,
                 };
+                let mut inputs = vec![input("admin", ScSpecTypeDef::Address)];
+                if name.starts_with("set_") {
+                    inputs.push(input("value", ScSpecTypeDef::Bool));
+                }
                 ScSpecEntry::FunctionV0(ScSpecFunctionV0 {
                     doc: Default::default(),
                     name: (*name).try_into().unwrap(),
-                    inputs: vec![caller].try_into().unwrap(),
+                    inputs: inputs.try_into().unwrap(),
                     outputs: Default::default(),
                 })
                 .to_xdr(Limits::none())
@@ -499,8 +510,61 @@ mod tests {
                 replaces,
                 simulations: AtomicU32::new(0),
                 busy: AtomicU32::new(0),
+                other_key: false,
+                busy_batches: AtomicU32::new(0),
             }
         }
+    }
+
+    /// The names of the calls in a simulated batch, or nothing when it is not a batch.
+    fn batched(body: &Value) -> Vec<String> {
+        let b64 = body["params"]["transaction"].as_str().unwrap();
+        let TransactionEnvelope::Tx(t) =
+            TransactionEnvelope::from_xdr_base64(b64, Limits::none()).unwrap()
+        else {
+            panic!()
+        };
+        let stellar_xdr::OperationBody::InvokeHostFunction(op) = &t.tx.operations[0].body else {
+            panic!()
+        };
+        let stellar_xdr::HostFunction::InvokeContract(call) = &op.host_function else {
+            panic!()
+        };
+        let Some(ScVal::Vec(Some(calls))) = call.args.get(1) else {
+            return vec![];
+        };
+        let name = |c: &ScVal| match c {
+            ScVal::Vec(Some(c)) => match &c[1] {
+                ScVal::Symbol(s) => s.to_utf8_string_lossy(),
+                _ => panic!(),
+            },
+            _ => panic!(),
+        };
+        calls.iter().map(name).collect()
+    }
+
+    /// What starting an upgrade of contract 11 writes: a deadline three days ahead.
+    fn deadline_written() -> String {
+        let deadline = ScMapEntry {
+            key: ScVal::Symbol("UpgradeDeadline".try_into().unwrap()),
+            val: ScVal::U64(READY),
+        };
+        stellar_xdr::LedgerEntry {
+            last_modified_ledger_seq: 7,
+            data: LedgerEntryData::ContractData(ContractDataEntry {
+                ext: ExtensionPoint::V0,
+                contract: ScAddress::Contract(id(11)),
+                key: ScVal::LedgerKeyContractInstance,
+                durability: stellar_xdr::ContractDataDurability::Persistent,
+                val: ScVal::ContractInstance(ScContractInstance {
+                    executable: ContractExecutable::Wasm(Hash([11; 32])),
+                    storage: Some(ScMap(vec![deadline].try_into().unwrap())),
+                }),
+            }),
+            ext: stellar_xdr::LedgerEntryExt::V0,
+        }
+        .to_xdr_base64(Limits::none())
+        .unwrap()
     }
 
     fn instance_entry(key: &str) -> Option<Value> {
@@ -513,7 +577,7 @@ mod tests {
         };
         let storage = storage(h[0]);
         let executable = match h[0] {
-            1 | 2 | 6 | 10 => ContractExecutable::Wasm(Hash(*h)),
+            1 | 2 | 6 | 10 | 11 => ContractExecutable::Wasm(Hash(*h)),
             7..=9 => ContractExecutable::Wasm(Hash([7; 32])),
             3 => ContractExecutable::StellarAsset,
             4 => ContractExecutable::ExternalRef(ContractExecutableExternalRef {
@@ -561,10 +625,19 @@ mod tests {
                         });
                     }
                     let (function, stranger) = asked(body);
+                    if function == "batch" && self.busy_batches.load(Ordering::Relaxed) > 0 {
+                        self.busy_batches.fetch_sub(1, Ordering::Relaxed);
+                        return Err(lever_rpc::Error::Http {
+                            status: 429,
+                            url: "x".into(),
+                        });
+                    }
                     let admin = crate::assets::sc_address(&Address::Account(ADMIN.into())).unwrap();
-                    let auth = SorobanAuthorizationEntry {
+                    let batch = batched(body);
+                    let has = |name: &str| batch.iter().any(|c| c == name);
+                    let auth = |address| SorobanAuthorizationEntry {
                         credentials: SorobanCredentials::Address(SorobanAddressCredentials {
-                            address: admin,
+                            address,
                             nonce: 0,
                             signature_expiration_ledger: 0,
                             signature: ScVal::Void,
@@ -578,11 +651,21 @@ mod tests {
                             sub_invocations: Default::default(),
                         },
                     };
+                    let mut auths = vec![auth(admin)];
+                    if self.other_key && has("set_emergency_mode") {
+                        let other = Address::Account(OTHER.into());
+                        auths.push(auth(crate::assets::sc_address(&other).unwrap()));
+                    }
+                    let auths: Vec<String> = auths
+                        .iter()
+                        .map(|a| a.to_xdr_base64(Limits::none()).unwrap())
+                        .collect();
+                    let skips = has("set_emergency_mode") && has("commit_upgrade");
                     let replaced = DiagnosticEvent {
                         in_successful_contract_call: true,
                         event: ContractEvent {
                             ext: ExtensionPoint::V0,
-                            contract_id: Some(id(1)),
+                            contract_id: Some(id(if skips { 11 } else { 1 })),
                             type_: ContractEventType::System,
                             body: ContractEventBody::V0(ContractEventV0 {
                                 topics: vec![ScVal::Symbol(
@@ -600,10 +683,18 @@ mod tests {
                         .into_iter()
                         .collect();
                     let mut answer = json!({
-                        "results": [{ "auth": [auth.to_xdr_base64(Limits::none()).unwrap()], "xdr": "AAAAAQ==" }],
-                        "events": if function == "upgrade" { events } else { vec![] },
+                        "results": [{ "auth": auths, "xdr": "AAAAAQ==" }],
+                        "events": if function == "upgrade" || skips { events } else { vec![] },
                         "latestLedger": 7
                     });
+                    if function == "commit_upgrade" {
+                        answer["stateChanges"] =
+                            json!([{ "key": "", "after": deadline_written() }]);
+                    }
+                    let early = has("apply_upgrade") && !has("set_emergency_mode");
+                    if function == "apply_upgrade" || early {
+                        answer["error"] = json!("the wait is not over");
+                    }
                     if stranger {
                         answer["error"] = json!("not the admin");
                     }
@@ -615,7 +706,8 @@ mod tests {
         }
 
         fn get(&self, url: &str) -> Result<Option<Value>, lever_rpc::Error> {
-            let Some((weights, needed)) = &self.keys else {
+            let readable = self.keys.as_ref().filter(|_| !url.contains(OTHER));
+            let Some((weights, needed)) = readable else {
                 return Err(lever_rpc::Error::Http {
                     status: 429,
                     url: url.into(),
@@ -666,6 +758,11 @@ mod tests {
                 "02" => Ok(wat::parse_str("(module (func (export \"get\")))").unwrap()),
                 "07" => Ok(code_with(&["commit_upgrade", "revert_upgrade"])),
                 "0a" => Ok(code_with(&["revert_upgrade"])),
+                "0b" => Ok(code_with(&[
+                    "commit_upgrade",
+                    "apply_upgrade",
+                    "set_emergency_mode",
+                ])),
                 _ => Err(Error::Unexpected("no such code".into())),
             }
         }
@@ -801,6 +898,58 @@ mod tests {
         // no second step, so there is no answer
         assert!(v[0].wait_skip.is_none());
         assert_eq!(v[1].wait_skip.as_ref().unwrap().outcome, Outcome::NotTested);
+    }
+
+    #[test]
+    fn a_wait_that_can_be_skipped_names_the_steps_and_the_keys() {
+        let chain = Chain::new(Some((vec![1], 1)), true);
+        let e = &census(&chain, &Shelf::new(0), &[11], 1)[0];
+        assert_eq!(e.wait_seconds, Some(3 * 86_400), "{e:?}");
+        let skip = e.wait_skip.as_ref().unwrap();
+        assert_eq!(skip.outcome, Outcome::Skipped);
+        assert_eq!(
+            skip.steps,
+            [
+                "set_emergency_mode(true)",
+                "commit_upgrade",
+                "apply_upgrade"
+            ]
+        );
+        let signers: Vec<_> = skip.needs.iter().map(|n| (&*n.address, &*n.keys)).collect();
+        assert_eq!(signers, [(ADMIN, "1 of 1")]);
+        // two steps, so not counted among the contracts one call can change
+        assert!(!e.one_key && !e.transient && e.error.is_none());
+    }
+
+    #[test]
+    fn a_rate_limit_before_the_skip_test_is_not_forgotten_after_it() {
+        // the first call is turned away, the skip test then runs: the contract is still asked again
+        let chain = Chain::new(Some((vec![1], 1)), true);
+        chain.busy.store(1, Ordering::Relaxed);
+        let e = &census(&chain, &Shelf::new(0), &[8], 1)[0];
+        assert!(e.wait_skip.is_some() && e.error.is_none(), "{e:?}");
+        assert_eq!(e.upgrade[0].needs[0].address, ADMIN);
+    }
+
+    #[test]
+    fn a_skip_test_turned_away_is_asked_again() {
+        let chain = Chain::new(Some((vec![1], 1)), true);
+        chain.busy_batches.store(1, Ordering::Relaxed);
+        let e = &census(&chain, &Shelf::new(0), &[11], 1)[0];
+        assert!(e.error.is_none(), "{e:?}");
+        assert_eq!(e.wait_skip.as_ref().unwrap().outcome, Outcome::Skipped);
+    }
+
+    #[test]
+    fn a_skip_whose_signer_could_not_be_read_is_asked_for_again() {
+        let chain = Chain {
+            other_key: true,
+            ..Chain::new(Some((vec![1], 1)), true)
+        };
+        let e = &census(&chain, &Shelf::new(0), &[11], 1)[0];
+        assert_eq!(e.wait_skip.as_ref().unwrap().needs[1].keys, NOT_READ);
+        assert_eq!(e.upgrade[0].needs[0].keys, "1 of 1");
+        assert!(e.transient);
     }
 
     #[test]

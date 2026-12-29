@@ -404,6 +404,7 @@ mod tests {
                         replaced = true;
                     }
                     "next_upgrade" => {}
+                    flag if flag.starts_with("set_flag") => {}
                     other => panic!("unexpected call {other}"),
                 }
             }
@@ -548,12 +549,13 @@ mod tests {
         ]
     }
 
-    fn test_on(chain: &Chain) -> SkipTest {
-        let roles = [("Admin", ADMIN), ("EmergencyAdmin", EMERGENCY)];
-        let instance = Instance {
+    const ROLES: [(&str, &str); 2] = [("Admin", ADMIN), ("EmergencyAdmin", EMERGENCY)];
+
+    fn instance() -> Instance {
+        Instance {
             contract: address(&me()),
             executable: Executable::Wasm { hash: HASH.into() },
-            leaves: roles
+            leaves: ROLES
                 .iter()
                 .map(|(p, a)| Leaf {
                     path: (*p).into(),
@@ -561,12 +563,19 @@ mod tests {
                 })
                 .collect(),
             last_modified_ledger: 9,
-        };
-        let candidates: Vec<(String, Address)> = roles
+        }
+    }
+
+    fn test_on(chain: &Chain) -> SkipTest {
+        test_with(chain, functions())
+    }
+
+    fn test_with(chain: &Chain, functions: Vec<(Function, Category)>) -> SkipTest {
+        let instance = instance();
+        let candidates: Vec<(String, Address)> = ROLES
             .iter()
             .map(|(p, a)| (p.to_string(), address(a)))
             .collect();
-        let functions = functions();
         let first = (!chain.scheduled).then(|| (&functions[1].0, ADMIN));
         skip_test(
             &Rpc::new("http://rpc", chain),
@@ -596,10 +605,47 @@ mod tests {
             ]
         );
         assert_eq!(t.needs, [EMERGENCY, ADMIN]);
-        // the matching role is tried first, so one attempt is enough
-        let last = chain.batches.lock().unwrap().last().unwrap().clone();
-        assert_eq!(last[0], "set_emergency_mode");
+        // the matching role is tried first, so one attempt is enough: the first step alone, two
+        // controls, then the skip
+        let batches = chain.batches.lock().unwrap();
+        assert_eq!(batches.len(), 4, "{batches:?}");
+        assert_eq!(batches[3][0], "set_emergency_mode");
         assert_eq!(t.tried, ["set_emergency_mode(true)"]);
+    }
+
+    #[test]
+    fn numbers_are_set_to_zero_only_when_they_are_delays() {
+        let numbers = [
+            ("set_fee", "value", "u32"),
+            ("set_cap", "value", "u64"),
+            ("set_period", "value", "u32"),
+            ("set_config", "min_delay", "u64"),
+        ];
+        let functions: Vec<_> = numbers
+            .iter()
+            .map(|(f, arg, ty)| (function(f, &[(arg, ty)]), Category::SetParameters))
+            .collect();
+        let found = switches(&functions, &instance(), Some(HASH), &[]);
+        let labels: Vec<&str> = found.iter().map(|s| s.label.as_str()).collect();
+        assert_eq!(labels, ["set_period(0)", "set_config(0)"]);
+        assert_eq!(found[0].args, [ScVal::U32(0)]);
+        assert_eq!(found[1].args, [ScVal::U64(0)]);
+    }
+
+    #[test]
+    fn the_caller_is_matched_to_the_argument_that_names_one() {
+        let roles = vec![
+            ("Market".to_string(), address(&me())),
+            ("Guardian".to_string(), address(ADMIN)),
+            ("Owner".to_string(), address(EMERGENCY)),
+        ];
+        // `market` is an address too, but not the caller
+        let f = function("pause", &[("market", "Address"), ("owner", "Address")]);
+        let order: Vec<&str> = callers(&f, &roles, None)
+            .iter()
+            .map(|a| a.unwrap().as_str())
+            .collect();
+        assert_eq!(order[0], EMERGENCY);
     }
 
     #[test]
@@ -672,5 +718,19 @@ mod tests {
             ..Default::default()
         });
         assert_eq!(t.outcome, Outcome::Refused);
+    }
+
+    #[test]
+    fn a_contract_with_too_many_switches_says_some_were_left_out() {
+        let mut many = functions();
+        for i in 0..MAX_ATTEMPTS {
+            let flag = function(&format!("set_flag_{i}"), &[("on", "bool")]);
+            many.push((flag, Category::Pause));
+        }
+        let t = test_with(&Chain::default(), many);
+        assert_eq!(t.outcome, Outcome::Refused);
+        assert_eq!(t.why.as_deref(), Some("stopped after 60 attempts"));
+        // both roles for each side of the emergency switch, the delay, then flags up to the limit
+        assert_eq!(t.tried.len(), 3 + (MAX_ATTEMPTS - 5));
     }
 }

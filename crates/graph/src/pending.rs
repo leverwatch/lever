@@ -15,6 +15,13 @@ pub struct PendingUpgrade {
     pub path: String,
 }
 
+impl PendingUpgrade {
+    /// The deadline is still ahead, so there is a wait left.
+    pub fn waiting(&self, now: u64) -> bool {
+        self.ready_at > now
+    }
+}
+
 /// Stored upgrade deadlines are set back to zero when an upgrade is applied or called off, so
 /// one ahead of `now` is a scheduled upgrade. A deadline already past counts only while the
 /// contract also stores waiting code that differs from the code it runs.
@@ -75,6 +82,17 @@ mod tests {
     use crate::Address;
 
     const NOW: u64 = 1_798_295_700;
+
+    #[test]
+    fn the_wait_is_over_at_the_deadline_itself() {
+        let p = |ready_at| PendingUpgrade {
+            ready_at,
+            code: None,
+            path: String::new(),
+        };
+        assert!(p(NOW + 1).waiting(NOW));
+        assert!(!p(NOW).waiting(NOW) && !p(NOW - 1).waiting(NOW));
+    }
 
     fn inst(running: &str, deadline: u64, code: Option<&str>) -> Instance {
         let mut leaves = vec![Leaf {
