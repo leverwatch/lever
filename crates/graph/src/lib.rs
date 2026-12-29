@@ -15,6 +15,7 @@ pub mod instance;
 pub mod manifest;
 pub mod pending;
 pub mod report;
+pub mod skip;
 pub mod upgrades;
 pub mod value;
 pub mod watch;

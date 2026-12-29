@@ -202,13 +202,8 @@ fn key_label(k: &ScVal) -> String {
     }
 }
 
-pub fn check_call<T: Transport>(
-    rpc: &Rpc<T>,
-    contract: &str,
-    function: &str,
-    args: Vec<ScVal>,
-) -> Result<CallCheck, Error> {
-    let sim = rpc.simulate(&envelope(SIMULATION_SOURCE, contract, function, args)?)?;
+/// Every address whose authorization the simulated call asked for, in order.
+pub(crate) fn signers(sim: &lever_rpc::Simulation) -> Result<Vec<String>, Error> {
     let mut needs = Vec::new();
     for a in &sim.auth {
         let entry = SorobanAuthorizationEntry::from_xdr_base64(a, Limits::none())
@@ -223,6 +218,17 @@ pub fn check_call<T: Transport>(
             SorobanCredentials::SourceAccount => needs.push(SIMULATION_SOURCE.to_string()),
         }
     }
+    Ok(needs)
+}
+
+pub fn check_call<T: Transport>(
+    rpc: &Rpc<T>,
+    contract: &str,
+    function: &str,
+    args: Vec<ScVal>,
+) -> Result<CallCheck, Error> {
+    let sim = rpc.simulate(&envelope(SIMULATION_SOURCE, contract, function, args)?)?;
+    let needs = signers(&sim)?;
     let replaced_code = sim.error.is_none() && emits_code_replacement(&sim.events, contract);
     // an `upgrade` that replaced nothing may have scheduled it, whatever it is called
     let may_schedule = is_first_step(function)
@@ -268,7 +274,7 @@ const CALLER_PARAMS: &[&str] = &[
 const MAX_CANDIDATES: usize = 10;
 
 /// `admin` names the caller; `new_admin` or `pending_owner` names a target.
-fn is_caller_param(name: &str) -> bool {
+pub(crate) fn is_caller_param(name: &str) -> bool {
     let n = name.to_ascii_lowercase();
     !n.starts_with("new") && !n.contains("pending") && CALLER_PARAMS.iter().any(|w| n.contains(w))
 }

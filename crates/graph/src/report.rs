@@ -38,6 +38,9 @@ pub struct ContractReport {
     /// New code already scheduled, waiting for its deadline.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pending_upgrade: Option<crate::pending::PendingUpgrade>,
+    /// Whether the wait before an upgrade can be skipped, tried in simulation.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub wait_skip: Option<crate::skip::SkipTest>,
     pub evidence: Vec<Evidence>,
     pub limits: Vec<String>,
 }
@@ -615,36 +618,41 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
             })
             .collect();
 
-        if self.simulate_calls && !privileged_fns.is_empty() {
-            let wasm_hash = match &instance.executable {
-                Executable::Wasm { hash } => Some(hash.as_str()),
-                _ => None,
-            };
-            let candidates: Vec<(String, Address)> = roles
-                .iter()
-                .map(|r| {
-                    let a = if r.address.starts_with('C') {
-                        Address::Contract(r.address.clone())
-                    } else {
-                        Address::Account(r.address.clone())
-                    };
-                    (r.path.clone(), a)
-                })
-                .collect();
-            let role_of = |addr: &str| -> String {
-                let paths: Vec<&str> = roles
-                    .iter()
-                    .filter(|r| r.address == addr)
-                    .map(|r| r.path.as_str())
-                    .collect();
-                if paths.is_empty() {
-                    addr.to_string()
+        let wasm_hash = match &instance.executable {
+            Executable::Wasm { hash } => Some(hash.as_str()),
+            _ => None,
+        };
+        let candidates: Vec<(String, Address)> = roles
+            .iter()
+            .map(|r| {
+                let a = if r.address.starts_with('C') {
+                    Address::Contract(r.address.clone())
                 } else {
-                    format!("{addr} ({})", paths.join(", "))
-                }
-            };
+                    Address::Account(r.address.clone())
+                };
+                (r.path.clone(), a)
+            })
+            .collect();
+        let role_of = |addr: &str| -> String {
+            let paths: Vec<&str> = roles
+                .iter()
+                .filter(|r| r.address == addr)
+                .map(|r| r.path.as_str())
+                .collect();
+            if paths.is_empty() {
+                addr.to_string()
+            } else {
+                format!("{addr} ({})", paths.join(", "))
+            }
+        };
+        let mut first_step: Option<(usize, String)> = None;
+        if self.simulate_calls && !privileged_fns.is_empty() {
             let mut sim_ledger = None;
-            for (f, out) in privileged_fns.iter().zip(admin_functions.iter_mut()) {
+            for (i, (f, out)) in privileged_fns
+                .iter()
+                .zip(admin_functions.iter_mut())
+                .enumerate()
+            {
                 if self.only_code_functions
                     && !matches!(
                         out.category,
@@ -657,6 +665,9 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
                     Ok(Some(r)) => {
                         let c = r.check;
                         sim_ledger = Some(c.ledger);
+                        if c.wait.is_some() && out.category == Category::ReplaceCode {
+                            first_step = c.needs_auth_from.first().map(|a| (i, a.clone()));
+                        }
                         let needs: Vec<String> =
                             c.needs_auth_from.iter().map(|a| role_of(a)).collect();
                         let callers: Vec<String> =
@@ -694,9 +705,15 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
         }
 
         // the clock is read only when the contract stores an upgrade deadline
+        // scheduled: still waiting, so there is a wait left to skip
+        let mut scheduled = false;
         let pending_upgrade = match crate::pending::deadline(&instance) {
             Some(_) => match self.rpc.latest_close_time() {
-                Ok(now) => crate::pending::pending_upgrade(&instance, now),
+                Ok(now) => {
+                    let p = crate::pending::pending_upgrade(&instance, now);
+                    scheduled = p.as_ref().is_some_and(|p| p.ready_at > now);
+                    p
+                }
                 Err(e) => {
                     limits.push(format!("Whether an upgrade is scheduled was not read: {e}"));
                     None
@@ -704,8 +721,44 @@ impl<T: Transport, C: CodeSource> Resolver<'_, T, C> {
             },
             None => None,
         };
+        let first = first_step.map(|(i, signer)| (&privileged_fns[i], signer));
+        let wait_skip = if self.simulate_calls
+            && !self.only_code_functions
+            && (scheduled || (first.is_some() && pending_upgrade.is_none()))
+        {
+            let functions: Vec<(lever_wasm::Function, Category)> = privileged_fns
+                .iter()
+                .cloned()
+                .zip(admin_functions.iter().map(|f| f.category))
+                .collect();
+            let first = first.as_ref().filter(|_| !scheduled);
+            match crate::skip::skip_test(
+                self.rpc,
+                &instance,
+                &functions,
+                wasm_hash,
+                &candidates,
+                first.map(|(f, a)| (*f, a.as_str())),
+            ) {
+                Ok(mut t) => {
+                    t.needs = t.needs.iter().map(|a| role_of(a)).collect();
+                    Some(t)
+                }
+                // recordings made before this test hold no answer for it
+                Err(Error::Rpc(lever_rpc::Error::Fixture(_))) => None,
+                Err(e) => {
+                    limits.push(format!(
+                        "Whether the wait can be skipped was not tested: {e}"
+                    ));
+                    None
+                }
+            }
+        } else {
+            None
+        };
         let mut report = ContractReport {
             pending_upgrade,
+            wait_skip,
             schema: SCHEMA_VERSION,
             network: network.into(),
             contract: contract.into(),

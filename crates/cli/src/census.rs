@@ -71,7 +71,8 @@ pub fn run(
         "limits": [
             "Only functions that replace the contract's own code are simulated; other powers are in the full reports of mapped contracts.",
             "One key at once means one signature is enough (the account's only key, or any one of several) for a call that, simulated on mainnet, replaced the code there and then (the network's own executable_update event); an upgrade that only starts a wait is not counted.",
-            "A wait is what the normal upgrade call shows in simulation. Some contracts have an emergency mode that skips it, which this pass does not test.",
+            "A wait is what the normal upgrade call shows in simulation. wait_skip then tries, in one simulated transaction, every switch and delay setting that could remove it.",
+            "Refused means every attempt was refused, not that no other way exists. A wait kept by a separate timelock contract is described there and not tested here.",
             "A contract whose code is set by another contract (Protocol 28) is listed without following that owner."
         ],
         "contracts": entries,

@@ -179,6 +179,9 @@ fn print_report(r: &Value) {
             f["frozen_keys_on_network"], touching
         );
     }
+    if let Some(line) = wait_skip(&r["wait_skip"]) {
+        println!("{line}");
+    }
     for d in r["delays"].as_array().cloned().unwrap_or_default() {
         println!("Delay: {}", d["text"].as_str().unwrap_or(""));
     }
@@ -188,4 +191,26 @@ fn print_report(r: &Value) {
     for l in r["limits"].as_array().cloned().unwrap_or_default() {
         println!("Limit: {}", l.as_str().unwrap_or(""));
     }
+}
+
+/// One line on whether the wait before an upgrade can be skipped, worded from what ran.
+fn wait_skip(t: &Value) -> Option<String> {
+    let list = |k: &str, by: &str| -> String {
+        let all = t[k].as_array().into_iter().flatten();
+        all.filter_map(Value::as_str).collect::<Vec<_>>().join(by)
+    };
+    let ledger = &t["ledger"];
+    Some(match t["outcome"].as_str()? {
+        "skipped" => format!(
+            "Wait: CAN be skipped. {} replaced the code in one simulated transaction (ledger {ledger}), signed by {}",
+            list("steps", ", then "),
+            list("needs", " and ")
+        ),
+        "refused" => {
+            let tried = list("tried", ", ");
+            let tried = if tried.is_empty() { "no switch or delay setting to try".into() } else { format!("tried {tried}") };
+            format!("Wait: not skipped in simulation ({tried}; ledger {ledger}). Another way may exist")
+        }
+        _ => format!("Wait: skipping it was not tested ({})", t["why"].as_str().unwrap_or("unknown")),
+    })
 }

@@ -16,6 +16,7 @@ use crate::callers::{who_can_call, Wait};
 use crate::holder::CodeSource;
 use crate::instance::{fetch_instances, Executable, Instance};
 use crate::pending::{pending_upgrade, PendingUpgrade};
+use crate::skip::{skip_test, Outcome};
 use crate::{Address, Error};
 
 #[derive(Debug, Clone)]
@@ -47,6 +48,9 @@ pub struct CensusEntry {
     pub pending: Option<PendingUpgrade>,
     /// Who can call a scheduled upgrade off.
     pub can_cancel: Vec<Signer>,
+    /// Whether the wait can be skipped, tried in simulation. `None` when there is no wait.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub wait_skip: Option<WaitSkip>,
     pub error: Option<String>,
     /// The error was a rate limit or a dropped connection, so another try may answer.
     #[serde(skip)]
@@ -59,6 +63,19 @@ pub struct UpgradePath {
     pub needs: Vec<Signer>,
     /// The simulated call replaced the code there and then.
     pub at_once: bool,
+}
+
+#[derive(Debug, Serialize)]
+pub struct WaitSkip {
+    pub outcome: Outcome,
+    /// The calls that replaced the code in one simulated transaction, in order.
+    pub steps: Vec<String>,
+    /// Everyone who has to sign them.
+    pub needs: Vec<Signer>,
+    pub tried: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub why: Option<String>,
+    pub ledger: u32,
 }
 
 #[derive(Debug, Serialize)]
@@ -165,6 +182,7 @@ fn one<T: Transport, C: CodeSource>(
         one_key: false,
         pending: None,
         can_cancel: vec![],
+        wait_skip: None,
         error: None,
         transient: false,
     };
@@ -239,25 +257,32 @@ fn one<T: Transport, C: CodeSource>(
         .map(|(p, a)| (p.to_string(), a.clone()))
         .collect();
     candidates.sort_by_key(|(p, _)| !crate::report::is_role(p));
-    for (func, cat) in fns {
+    let named = |addresses: &[String]| -> Vec<Signer> {
+        addresses
+            .iter()
+            .map(|a| {
+                let (keys, behind) = keys_of(rpc, horizon, a, &inst.contract, keys_cache);
+                Signer {
+                    address: a.clone(),
+                    keys,
+                    behind,
+                }
+            })
+            .collect()
+    };
+    let mut first_step = None;
+    for (func, cat) in &fns {
         let cancels = crate::callers::is_cancel(&func.name);
-        if cat != Category::ReplaceCode || (cancels && e.pending.is_none()) {
+        if *cat != Category::ReplaceCode || (cancels && e.pending.is_none()) {
             continue;
         }
-        match who_can_call(rpc, inst, &func, Some(&hash), &candidates) {
+        match who_can_call(rpc, inst, func, Some(&hash), &candidates) {
             Ok(Some(c)) if c.check.succeeded => {
                 if let Some(Wait { seconds, .. }) = c.check.wait {
                     e.wait_seconds = Some(seconds);
+                    first_step = c.check.needs_auth_from.first().map(|a| (func, a.clone()));
                 }
-                let mut needs = Vec::new();
-                for a in &c.check.needs_auth_from {
-                    let (keys, behind) = keys_of(rpc, horizon, a, &inst.contract, keys_cache);
-                    needs.push(Signer {
-                        address: a.clone(),
-                        keys,
-                        behind,
-                    });
-                }
+                let needs = named(&c.check.needs_auth_from);
                 if cancels {
                     e.can_cancel = needs;
                 } else if c.check.replaced_code || !needs.is_empty() {
@@ -276,6 +301,32 @@ fn one<T: Transport, C: CodeSource>(
             }
         }
     }
+    // still waiting: only the second step is left to try
+    let scheduled = e.pending.as_ref().is_some_and(|p| p.ready_at > now);
+    if scheduled || (e.pending.is_none() && first_step.is_some()) {
+        let first = first_step.as_ref().filter(|_| !scheduled);
+        let first = first.map(|(f, a)| (*f, a.as_str()));
+        match skip_test(rpc, inst, &fns, Some(&hash), &candidates, first) {
+            Ok(t) => {
+                e.wait_skip = Some(WaitSkip {
+                    outcome: t.outcome,
+                    steps: t.steps,
+                    needs: named(&t.needs),
+                    tried: t.tried,
+                    why: t.why,
+                    ledger: t.ledger,
+                })
+            }
+            Err(err) => {
+                e.transient |= is_transient(&err);
+                e.error = Some(format!("testing whether the wait can be skipped: {err}"));
+            }
+        }
+    }
+    e.transient |= e
+        .wait_skip
+        .iter()
+        .any(|w| w.needs.iter().any(|n| n.keys == NOT_READ));
     e.transient |= e.can_cancel.iter().any(|n| n.keys == NOT_READ);
     e.transient |= e
         .upgrade
@@ -746,6 +797,10 @@ mod tests {
             panic!("{v:?}")
         };
         assert_eq!((who.address.as_str(), who.keys.as_str()), (ADMIN, "1 of 1"));
+        // only a contract with a wait is asked whether it can be skipped; this made-up one has
+        // no second step, so there is no answer
+        assert!(v[0].wait_skip.is_none());
+        assert_eq!(v[1].wait_skip.as_ref().unwrap().outcome, Outcome::NotTested);
     }
 
     #[test]

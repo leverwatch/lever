@@ -219,10 +219,17 @@ impl<T: Transport> Rpc<T> {
     /// Runs a transaction against current ledger state without submitting it.
     /// Nothing is signed and nothing changes on chain.
     pub fn simulate(&self, envelope_b64: &str) -> Result<Simulation, Error> {
-        let r = self.call(
-            "simulateTransaction",
-            json!({ "transaction": envelope_b64 }),
-        )?;
+        self.run(json!({ "transaction": envelope_b64 }))
+    }
+
+    /// The same, also recording authorizations asked for deeper inside the call. Needed when
+    /// one call makes others, such as a batch.
+    pub fn simulate_nested(&self, envelope_b64: &str) -> Result<Simulation, Error> {
+        self.run(json!({ "transaction": envelope_b64, "authMode": "record_allow_nonroot" }))
+    }
+
+    fn run(&self, params: Value) -> Result<Simulation, Error> {
+        let r = self.call("simulateTransaction", params)?;
         let first = r.get("results").and_then(|x| x.get(0));
         Ok(Simulation {
             auth: first
