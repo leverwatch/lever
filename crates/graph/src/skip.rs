@@ -15,8 +15,8 @@ use lever_rpc::{Rpc, Simulation, Transport};
 use lever_wasm::{Category, Function};
 
 use crate::callers::{
-    emits_code_replacement, envelope, is_caller_param, is_cancel, signers, synth_args,
-    written_deadline, Wait, SIMULATION_SOURCE,
+    emits_code_replacement, envelope, is_caller_param, is_cancel, is_first_step, signers,
+    synth_args, written_deadline, Wait, SIMULATION_SOURCE,
 };
 use crate::{Address, Error, Instance};
 
@@ -180,10 +180,14 @@ pub fn restart_test<T: Transport>(
         return Ok(None);
     };
     let off = Step::new(cancel.0, args, None);
-    for (f, cat) in functions {
-        if *cat != Category::ReplaceCode || is_cancel(&f.name) {
-            continue;
-        }
+    let mut firsts: Vec<&Function> = functions
+        .iter()
+        .filter(|(f, cat)| *cat == Category::ReplaceCode && !is_cancel(&f.name))
+        .map(|(f, _)| f)
+        .collect();
+    // names like commit_upgrade lead: every other call costs the network a request per role
+    firsts.sort_by_key(|f| !is_first_step(&f.name));
+    for f in firsts {
         // whoever calls it off leads, then every role
         let mut who = callers(f, candidates, Some(&by));
         for c in callers(f, candidates, None) {

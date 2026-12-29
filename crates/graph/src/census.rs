@@ -446,6 +446,8 @@ mod tests {
         other_key: bool,
         /// This many batches are turned away first.
         busy_batches: AtomicU32,
+        /// Simulations that call an upgrade off and then try another call.
+        restarts: AtomicU32,
     }
 
     const NOW: u64 = 1_798_000_000;
@@ -557,6 +559,7 @@ mod tests {
                 busy: AtomicU32::new(0),
                 other_key: false,
                 busy_batches: AtomicU32::new(0),
+                restarts: AtomicU32::new(0),
             }
         }
     }
@@ -680,6 +683,9 @@ mod tests {
                     let admin = crate::assets::sc_address(&Address::Account(ADMIN.into())).unwrap();
                     let batch = batched(body);
                     let has = |name: &str| batch.iter().any(|c| c == name);
+                    if batch.len() == 2 && batch[0] == "revert_upgrade" {
+                        self.restarts.fetch_add(1, Ordering::Relaxed);
+                    }
                     let auth = |address| SorobanAuthorizationEntry {
                         credentials: SorobanCredentials::Address(SorobanAddressCredentials {
                             address,
@@ -811,7 +817,11 @@ mod tests {
                 "02" => Ok(wat::parse_str("(module (func (export \"get\")))").unwrap()),
                 "07" => Ok(code_with(&["commit_upgrade", "revert_upgrade"])),
                 "0a" => Ok(code_with(&["revert_upgrade"])),
-                "0c" => Ok(code_with(&["commit_upgrade", "revert_upgrade"])),
+                "0c" => Ok(code_with(&[
+                    "apply_upgrade",
+                    "commit_upgrade",
+                    "revert_upgrade",
+                ])),
                 "0b" => Ok(code_with(&[
                     "commit_upgrade",
                     "apply_upgrade",
@@ -969,6 +979,7 @@ mod tests {
         assert_eq!((who.address.as_str(), who.keys.as_str()), (ADMIN, "2 of 3"));
         // the wait a new upgrade starts, not what is left of the one waiting
         assert_eq!(e.wait_seconds, Some(3 * 86_400));
+        assert_eq!(chain.restarts.load(Ordering::Relaxed), 1);
         assert!(!path.at_once && !e.one_key && e.error.is_none(), "{e:?}");
     }
 
