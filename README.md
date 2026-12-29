@@ -2,6 +2,10 @@
 
 **Who can drain the Stellar contract holding your money? See the keys. Stop the payment. Get out in time.**
 
+**[Demo video, 2.5 minutes](https://www.youtube.com/watch?v=J7_agKoUnVM)** · **[Live site](https://leverwatch.pages.dev/)** · **[Check a transaction](https://leverwatch.pages.dev/sign.html)** · **[Search 470 contracts](https://leverwatch.pages.dev/directory.html)** · **[Judges: start here](#judges-start-here)** · [Verify it yourself](#check-our-work) · [How it works](docs/how-it-works.md)
+
+[![ci](https://github.com/leverwatch/lever/actions/workflows/ci.yml/badge.svg)](https://github.com/leverwatch/lever/actions/workflows/ci.yml) Built for Stellar Hacks: Full Orbit.
+
 A swap looks like one step. This real one can run 17 contracts, and one key can replace the code of the contract it calls, at once.
 
 - **See the keys.** Paste a transaction or an address. Lever shows who can change, pause or drain each contract, and the most your signature can cost you. *Live on mainnet, no wallet needed.*
@@ -9,10 +13,6 @@ A swap looks like one step. This real one can run 17 contracts, and one key can 
 - **Get out in time.** Sign your withdrawal in advance. If new code is scheduled, [anyone can send it for you](#get-out-before-the-new-code-arrives) while the old code still runs. *On testnet.*
 
 [![The Check page on a real swap: this transaction can run 17 contracts, one can have its code replaced at once by a single key, five more can have their code replaced](docs/images/check-swap.png)](https://leverwatch.pages.dev/sign.html)
-
-**[Demo video, 2.5 minutes](https://www.youtube.com/watch?v=J7_agKoUnVM)** · **[Live site](https://leverwatch.pages.dev/)** · **[Check a transaction](https://leverwatch.pages.dev/sign.html)** · **[Search 470 contracts](https://leverwatch.pages.dev/directory.html)** · **[Judges: start here](#judges-start-here)** · [Verify it yourself](#check-our-work) · [How it works](docs/how-it-works.md)
-
-[![ci](https://github.com/leverwatch/lever/actions/workflows/ci.yml/badge.svg)](https://github.com/leverwatch/lever/actions/workflows/ci.yml) Built for Stellar Hacks: Full Orbit.
 
 ## What Lever found on mainnet
 
