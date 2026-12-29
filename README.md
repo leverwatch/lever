@@ -12,6 +12,7 @@ A swap looks like one step. This real one can run 17 contracts, and one key can 
 
 ## What Lever found on mainnet
 
+- **New code is waiting for 205 Aquarius contracts, ready from 1 Jan 2027, 08:34 UTC.** Their 2-of-3 admin scheduled it on 29 Dec, in 15 transactions ([one with 32 contracts](https://stellarchain.io/transactions/9d81c21a92a21f2dc9b846c90157bce93f4118d4dd3fba6d58f6ed8a36a056fb)). Lever's watcher published it about an hour later. The admin can still call it off, or skip the wait with the emergency key. To see what it changes for you, open [Check](https://leverwatch.pages.dev/sign.html) and press **A real swap**.
 - **One signature can replace the code of 51 contracts at once, across 24 projects.** Lever checked all 470 contracts in StellarExpert's public directory. [Search them](https://leverwatch.pages.dev/directory.html).
 - **At least one of those keys has been used.** On 23 Nov 2026 a single key replaced the code of the Soroswap aggregator v3. That code is what runs today. [See the transaction](https://stellarchain.io/transactions/a63e8e58a88623b4a22a0a4cab19c1514ebcc0d28702f04e384bc615e634ad33).
 - **A safety wait can often be skipped.** 213 of the 470 contracts make an upgrade wait, most for 3 days. In simulation, Lever got past that wait on 206 of them. 205 are Aquarius contracts, where it takes the emergency key and the 2-of-3 admin. The other, from Normal, takes a single key.
@@ -52,11 +53,11 @@ Today you mostly have the protocol's own docs. The Soroswap docs we read never s
 | Do this | What you will see | Time | You need |
 | --- | --- | --- | --- |
 | Watch the [demo video](https://www.youtube.com/watch?v=J7_agKoUnVM) | What Lever finds and how, and the guard refusing a payment on testnet (AI-generated voice, captions on screen) | 2.5 minutes | nothing |
-| Open [Check](https://leverwatch.pages.dev/sign.html) and press **A real swap** | The most that can leave the account (10 XLM), all 17 contracts the swap can run, and who can change each one, or that it is not confirmed | 1 minute | nothing |
+| Open [Check](https://leverwatch.pages.dev/sign.html) and press **A real swap** | The most that can leave the account (10 XLM), all 17 contracts the swap can run, and who can change each one, or that it is not confirmed. While new code is waiting for some of them, also what the swap would give you once it is live | 1 minute | nothing |
 | On the same page, press **A swap with new code waiting** | What 1 XLM buys today, and what it would buy once the scheduled code of 2 contracts is live. If that upgrade has landed or been called off since, the page shows no such box | 1 minute | nothing |
 | Open [Wallet](https://leverwatch.pages.dev/wallet.html) and press **A wallet that swaps**, or paste your own Stellar address | Every contract its last 200 transactions ran, who can change each one, which waits can be skipped, and what changed since an earlier reading | 1 minute | nothing |
 | Open [Signers](https://leverwatch.pages.dev/signer.html) and press **See them** on the first row | Every contract one signer has a part in changing, and whether it needs anyone else | 1 minute | nothing |
-| Open the [home page](https://leverwatch.pages.dev/). Under the address box, press **AllBridge**, **An Aquarius pool** or **Blend's pool factory**. Or paste any contract address and press **Check it** | Three different answers: replaceable at once by one key, normally after 3 days, and never | 1 minute | nothing |
+| Open the [home page](https://leverwatch.pages.dev/). Under the address box, press **AllBridge**, **An Aquarius pool** or **Blend's pool factory**. Or paste any contract address and press **Check it** | Three different answers: replaceable at once by one key, new code scheduled (or normally after 3 days, when none is waiting), and never | 1 minute | nothing |
 | Search a project in the [Directory](https://leverwatch.pages.dev/directory.html) | Who must sign to replace its code, any wait, and upgrades already scheduled | 1 minute | nothing |
 | Open the [Soroswap aggregator v3 report](https://leverwatch.pages.dev/contract.html?id=CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4) | The path down to one key, with the evidence for each step | 1 minute | nothing |
 | Press **Run this test now** on the [home page](https://leverwatch.pages.dev/#guard), under Lever Guard | Your browser sends an approved payment on testnet after the contract's fee is raised, and after its code is replaced. The guard refuses both | 1 minute | nothing |
@@ -93,7 +94,7 @@ Since 22 Dec 2026:
 | Mapped 22 contracts in full | Blend, Soroswap, Aquarius, DeFindex and FxDAO: roles, keys, pause switches and about $98M held on 26 Dec | [Register](https://leverwatch.pages.dev/) |
 | Kept a public record | More than 20 data versions, several added each day, each with its fingerprint recorded on Stellar testnet | [First record](https://stellar.expert/explorer/testnet/tx/a08b2afbf4cc18fdcd756aa2df8340ac0a785a9a8961474ee0506d980eb718e4), [all of them](https://leverwatch.pages.dev/data/anchors.json) |
 
-A scheduled job refreshes the data several times a day. GitHub has started it every 4 to 9 hours. Its watcher has found no change in the mapped contracts since it began.
+A scheduled job refreshes the data several times a day. GitHub has started it every 4 to 9 hours. On 29 Dec 2026 its watcher caught its first change in the mapped contracts: new code scheduled for all 5 Aquarius ones ([Alerts](https://leverwatch.pages.dev/alerts.html)).
 
 ## How it works
 
