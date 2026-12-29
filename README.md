@@ -148,7 +148,7 @@ Two of the powers Lever looks for did not exist before 2026: validators can now 
 | **Working product (30):** "Does it build, run and do what your README says?" | The live site needs no wallet. The engine is a [ready-made download](#how-to-run) for Linux and Mac, or one Docker command. GitHub runs its demo on every push. A keyless script [rechecks every published version](#check-our-work). The registry, the guard and the exit are live on testnet, and CI checks their source against the deployed code. |
 | **Innovation (25):** "Is this new for Stellar, or a real twist on a known idea?" | It turns a check into a rule the chain enforces: Lever lists the code and settings behind your transaction, and [its guard](#stop-a-payment-if-the-contract-changes) refuses the call if any of them changed. [Its exit](#get-out-before-the-new-code-arrives) lets a stranger send your withdrawal while bad code is still waiting, and pays them for it (both on testnet today). It proves who can upgrade a contract by simulating the upgrade, without source code. It checks all the contracts inside one transaction, and puts the most your signature can cost beside who can change the code that decides what you get back. It tries to skip each upgrade's wait instead of trusting it, and runs your call under code that is scheduled but not live. It tests its answers against upgrades that really happened. |
 | **Market fit (25):** "Who is it for, and would they actually use it?" | Anyone about to sign, and the wallets and apps that serve them. It answers a need SDF's own standards describe, for every contract in StellarExpert's directory. |
-| **Code quality (20):** "Would another developer trust it and build on it?" | Separate crates for network reads, Wasm and the power map, and one file per command. [370 tests with their coverage](#tests-and-coverage), many on real mainnet contracts, a validator that uses none of Lever's code, pinned CI, an [internal security review](SECURITY.md), and [a list of what could go wrong](docs/threats.md) that names the test for each case, or says nothing stops it. |
+| **Code quality (20):** "Would another developer trust it and build on it?" | Separate crates for network reads, Wasm and the power map, and one file per command. [372 tests with their coverage](#tests-and-coverage), many on real mainnet contracts, a validator that uses none of Lever's code, pinned CI, an [internal security review](SECURITY.md), and [a list of what could go wrong](docs/threats.md) that names the test for each case, or says nothing stops it. |
 
 ## On-chain references
 
@@ -187,7 +187,7 @@ An outside service has checked one part too. [Soroban Verifier](https://sv.block
 
 ## Tests and coverage
 
-370 tests, run on every push. Line coverage, measured on 29 Dec 2026:
+372 tests, run on every push. Line coverage, measured on 29 Dec 2026:
 
 | Part | Tests | Lines covered |
 | --- | --- | --- |
@@ -197,7 +197,7 @@ An outside service has checked one part too. [Soroban Verifier](https://sv.block
 | Engine: finding who must sign (`callers.rs`) | included below | 94% |
 | Engine: trying to skip a wait (`skip.rs`) | included below | 97% |
 | Engine: the directory scan (`census.rs`) | included below | 96% |
-| Engine, all of it | 202 | 80% |
+| Engine, all of it | 204 | 80% |
 
 Most of the engine's gap is the command line itself and code that reads the live network. The demo runs the main commands on every push, and Lever's answers are checked against [real upgrades](docs/how-it-works.md#checking-the-answers-against-real-upgrades).
 

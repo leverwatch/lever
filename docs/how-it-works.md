@@ -44,6 +44,8 @@ On 6 Dec 2026 Aquarius's emergency mode skipped a 3-day wait on the five contrac
 
 Two controls run first. The first step alone must succeed, or a later refusal would say nothing about the wait. Both steps with no switch must be refused, because that is the wait doing its job. Then Lever tries every function that takes a true or false, and every one that sets a delay (at zero), up to 60 attempts for each contract. The wait counts as skipped only when the network's own `executable_update` event names that contract.
 
+While an upgrade is waiting, a contract can refuse to schedule another, and that refusal hides who may do it. So for those contracts Lever also calls the waiting one off and schedules again, in one simulated transaction, and reads the signers and the new wait from that. Lever added this on 29 Dec 2026, when 205 Aquarius contracts had an upgrade waiting.
+
 On 29 Dec 2026, of 213 contracts with a wait:
 
 | Result | Contracts | Who has to sign |

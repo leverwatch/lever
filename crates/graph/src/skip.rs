@@ -16,7 +16,7 @@ use lever_wasm::{Category, Function};
 
 use crate::callers::{
     emits_code_replacement, envelope, is_caller_param, is_cancel, signers, synth_args,
-    SIMULATION_SOURCE,
+    written_deadline, Wait, SIMULATION_SOURCE,
 };
 use crate::{Address, Error, Instance};
 
@@ -156,6 +156,76 @@ pub fn skip_test<T: Transport>(
     Ok(refused(tried, ledger))
 }
 
+/// Who can schedule an upgrade of a contract that has one waiting, and the wait it starts.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Restart {
+    pub function: String,
+    pub needs: Vec<String>,
+    pub wait: Wait,
+}
+
+/// While an upgrade waits, a contract can refuse to schedule another, and that refusal hides who
+/// may do it. So this calls the waiting one off and schedules again, in one simulated transaction.
+/// `cancel` is the call that calls it off and the address that signs it.
+pub fn restart_test<T: Transport>(
+    rpc: &Rpc<T>,
+    instance: &Instance,
+    functions: &[(Function, Category)],
+    wasm_hash: Option<&str>,
+    candidates: &[(String, Address)],
+    cancel: (&Function, &str),
+) -> Result<Option<Restart>, Error> {
+    let by = address(cancel.1);
+    let Some(args) = synth_args(cancel.0, instance, wasm_hash, Some(&by)) else {
+        return Ok(None);
+    };
+    let off = Step::new(cancel.0, args, None);
+    for (f, cat) in functions {
+        if *cat != Category::ReplaceCode || is_cancel(&f.name) {
+            continue;
+        }
+        // whoever calls it off leads, then every role
+        let mut who = callers(f, candidates, Some(&by));
+        for c in callers(f, candidates, None) {
+            if !who.contains(&c) {
+                who.push(c);
+            }
+        }
+        for caller in who {
+            let Some(args) = synth_args(f, instance, wasm_hash, caller) else {
+                continue;
+            };
+            let sim = run(rpc, instance, &[off.clone(), Step::new(f, args, None)])?;
+            if sim.error.is_some() {
+                continue;
+            }
+            let close = rpc.latest_close_time()?;
+            // a call that succeeds and writes no deadline is a read, not the first step
+            let Some(wait) =
+                written_deadline(&sim.state_changes, instance.contract.as_str(), close)
+            else {
+                break;
+            };
+            return Ok(Some(Restart {
+                function: f.name.clone(),
+                needs: once(signers(&sim)?),
+                wait,
+            }));
+        }
+    }
+    Ok(None)
+}
+
+fn once(all: Vec<String>) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for a in all {
+        if !out.contains(&a) {
+            out.push(a);
+        }
+    }
+    out
+}
+
 fn refused(tried: Vec<String>, ledger: u32) -> SkipTest {
     SkipTest {
         outcome: Outcome::Refused,
@@ -168,16 +238,10 @@ fn refused(tried: Vec<String>, ledger: u32) -> SkipTest {
 }
 
 fn skipped(steps: &[Step], sim: &Simulation, tried: Vec<String>) -> Result<SkipTest, Error> {
-    let mut needs: Vec<String> = Vec::new();
-    for a in signers(sim)? {
-        if !needs.contains(&a) {
-            needs.push(a);
-        }
-    }
     Ok(SkipTest {
         outcome: Outcome::Skipped,
         steps: steps.iter().map(|s| s.label.clone()).collect(),
-        needs,
+        needs: once(signers(sim)?),
         tried,
         why: None,
         ledger: sim.latest_ledger,

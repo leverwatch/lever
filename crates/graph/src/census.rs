@@ -16,7 +16,7 @@ use crate::callers::{who_can_call, Wait};
 use crate::holder::CodeSource;
 use crate::instance::{fetch_instances, Executable, Instance};
 use crate::pending::{pending_upgrade, PendingUpgrade};
-use crate::skip::{skip_test, Outcome};
+use crate::skip::{restart_test, skip_test, Outcome};
 use crate::{Address, Error};
 
 #[derive(Debug, Clone)]
@@ -271,6 +271,7 @@ fn one<T: Transport, C: CodeSource>(
             .collect()
     };
     let mut first_step = None;
+    let mut cancel = None;
     for (func, cat) in &fns {
         let cancels = crate::callers::is_cancel(&func.name);
         if *cat != Category::ReplaceCode || (cancels && e.pending.is_none()) {
@@ -284,6 +285,7 @@ fn one<T: Transport, C: CodeSource>(
                 }
                 let needs = named(&c.check.needs_auth_from);
                 if cancels {
+                    cancel = c.check.needs_auth_from.first().map(|a| (func, a.clone()));
                     e.can_cancel = needs;
                 } else if c.check.replaced_code || !needs.is_empty() {
                     // a call that asks for nobody and replaces nothing is a read
@@ -301,8 +303,28 @@ fn one<T: Transport, C: CodeSource>(
             }
         }
     }
-    // still waiting: only the second step is left to try
     let scheduled = e.pending.as_ref().is_some_and(|p| p.waiting(now));
+    // scheduling again was refused because an upgrade is waiting, so its signer is still unknown
+    if let (true, None, Some((f, by))) = (scheduled, e.wait_seconds, &cancel) {
+        match restart_test(rpc, inst, &fns, Some(&hash), &candidates, (*f, by.as_str())) {
+            Ok(Some(r)) => {
+                e.wait_seconds = Some(r.wait.seconds);
+                if !e.upgrade.iter().any(|u| u.function == r.function) {
+                    e.upgrade.push(UpgradePath {
+                        function: r.function,
+                        needs: named(&r.needs),
+                        at_once: false,
+                    });
+                }
+            }
+            Ok(None) => {}
+            Err(err) => {
+                e.transient |= is_transient(&err);
+                e.error = Some(format!("scheduling again after calling off: {err}"));
+            }
+        }
+    }
+    // still waiting: only the second step is left to try
     if scheduled || (e.pending.is_none() && first_step.is_some()) {
         let first = first_step.as_ref().filter(|_| !scheduled);
         let first = first.map(|(f, a)| (*f, a.as_str()));
@@ -410,7 +432,8 @@ mod tests {
     /// code, 5 does not exist, 6 runs code nobody can fetch. 7 to 9 can schedule an upgrade and
     /// call it off, and take the caller as an argument: 7 has nothing scheduled, 8 does, 9 does
     /// not store its admin. 10 has an upgrade scheduled and can only call it off.
-    /// 11 has a wait that its emergency switch removes.
+    /// 11 has a wait that its emergency switch removes. 12 has an upgrade scheduled and refuses
+    /// another until that one is called off.
     struct Chain {
         /// Weights of the admin's keys, and the weight a contract call needs. None: not readable.
         keys: Option<(Vec<u8>, u8)>,
@@ -427,6 +450,8 @@ mod tests {
 
     const NOW: u64 = 1_798_000_000;
     const READY: u64 = NOW + 3 * 86_400;
+    /// When the upgrade already waiting for contract 12 is ready.
+    const SOON: u64 = NOW + 86_400;
 
     fn storage(contract: u8) -> Option<ScMap> {
         let entry = |k: &str, val| ScMapEntry {
@@ -448,6 +473,9 @@ mod tests {
         }
         if matches!(contract, 8 | 10) {
             all.push(entry("UpgradeDeadline", ScVal::U64(READY)));
+        }
+        if contract == 12 {
+            all.push(entry("UpgradeDeadline", ScVal::U64(SOON)));
         }
         (contract >= 7).then(|| ScMap(all.try_into().unwrap()))
     }
@@ -503,6 +531,23 @@ mod tests {
         (call.function_name.to_utf8_string_lossy(), stranger)
     }
 
+    /// The contract a simulated transaction calls.
+    fn asked_of(body: &Value) -> String {
+        let b64 = body["params"]["transaction"].as_str().unwrap();
+        let TransactionEnvelope::Tx(t) =
+            TransactionEnvelope::from_xdr_base64(b64, Limits::none()).unwrap()
+        else {
+            panic!()
+        };
+        let stellar_xdr::OperationBody::InvokeHostFunction(op) = &t.tx.operations[0].body else {
+            panic!()
+        };
+        let stellar_xdr::HostFunction::InvokeContract(call) = &op.host_function else {
+            panic!()
+        };
+        Address::from(&call.contract_address).to_string()
+    }
+
     impl Chain {
         fn new(keys: Option<(Vec<u8>, u8)>, replaces: bool) -> Self {
             Chain {
@@ -543,8 +588,8 @@ mod tests {
         calls.iter().map(name).collect()
     }
 
-    /// What starting an upgrade of contract 11 writes: a deadline three days ahead.
-    fn deadline_written() -> String {
+    /// What starting an upgrade writes: a deadline three days ahead.
+    fn deadline_written(contract: u8) -> String {
         let deadline = ScMapEntry {
             key: ScVal::Symbol("UpgradeDeadline".try_into().unwrap()),
             val: ScVal::U64(READY),
@@ -553,11 +598,11 @@ mod tests {
             last_modified_ledger_seq: 7,
             data: LedgerEntryData::ContractData(ContractDataEntry {
                 ext: ExtensionPoint::V0,
-                contract: ScAddress::Contract(id(11)),
+                contract: ScAddress::Contract(id(contract)),
                 key: ScVal::LedgerKeyContractInstance,
                 durability: stellar_xdr::ContractDataDurability::Persistent,
                 val: ScVal::ContractInstance(ScContractInstance {
-                    executable: ContractExecutable::Wasm(Hash([11; 32])),
+                    executable: ContractExecutable::Wasm(Hash([contract; 32])),
                     storage: Some(ScMap(vec![deadline].try_into().unwrap())),
                 }),
             }),
@@ -577,7 +622,7 @@ mod tests {
         };
         let storage = storage(h[0]);
         let executable = match h[0] {
-            1 | 2 | 6 | 10 | 11 => ContractExecutable::Wasm(Hash(*h)),
+            1 | 2 | 6 | 10..=12 => ContractExecutable::Wasm(Hash(*h)),
             7..=9 => ContractExecutable::Wasm(Hash([7; 32])),
             3 => ContractExecutable::StellarAsset,
             4 => ContractExecutable::ExternalRef(ContractExecutableExternalRef {
@@ -689,7 +734,15 @@ mod tests {
                     });
                     if function == "commit_upgrade" {
                         answer["stateChanges"] =
-                            json!([{ "key": "", "after": deadline_written() }]);
+                            json!([{ "key": "", "after": deadline_written(11) }]);
+                        // contract 12 has one waiting, and says so to everyone
+                        if asked_of(body) == contract(12) {
+                            answer["error"] = json!("another upgrade is waiting");
+                        }
+                    }
+                    if batch == ["revert_upgrade", "commit_upgrade"] {
+                        answer["stateChanges"] =
+                            json!([{ "key": "", "after": deadline_written(12) }]);
                     }
                     let early = has("apply_upgrade") && !has("set_emergency_mode");
                     if function == "apply_upgrade" || early {
@@ -758,6 +811,7 @@ mod tests {
                 "02" => Ok(wat::parse_str("(module (func (export \"get\")))").unwrap()),
                 "07" => Ok(code_with(&["commit_upgrade", "revert_upgrade"])),
                 "0a" => Ok(code_with(&["revert_upgrade"])),
+                "0c" => Ok(code_with(&["commit_upgrade", "revert_upgrade"])),
                 "0b" => Ok(code_with(&[
                     "commit_upgrade",
                     "apply_upgrade",
@@ -898,6 +952,33 @@ mod tests {
         // no second step, so there is no answer
         assert!(v[0].wait_skip.is_none());
         assert_eq!(v[1].wait_skip.as_ref().unwrap().outcome, Outcome::NotTested);
+    }
+
+    #[test]
+    fn who_can_schedule_an_upgrade_is_still_named_while_one_is_waiting() {
+        let chain = Chain::new(Some((vec![1, 1, 1], 2)), true);
+        let e = &census(&chain, &Shelf::new(0), &[12], 1)[0];
+        assert_eq!(e.pending.as_ref().unwrap().ready_at, SOON);
+        let [path] = &e.upgrade[..] else {
+            panic!("{e:?}")
+        };
+        assert_eq!(path.function, "commit_upgrade");
+        let [who] = &path.needs[..] else {
+            panic!("{path:?}")
+        };
+        assert_eq!((who.address.as_str(), who.keys.as_str()), (ADMIN, "2 of 3"));
+        // the wait a new upgrade starts, not what is left of the one waiting
+        assert_eq!(e.wait_seconds, Some(3 * 86_400));
+        assert!(!path.at_once && !e.one_key && e.error.is_none(), "{e:?}");
+    }
+
+    #[test]
+    fn scheduling_again_is_asked_again_when_turned_away() {
+        let chain = Chain::new(Some((vec![1], 1)), true);
+        chain.busy_batches.store(1, Ordering::Relaxed);
+        let e = &census(&chain, &Shelf::new(0), &[12], 1)[0];
+        assert!(e.error.is_none(), "{e:?}");
+        assert_eq!(e.upgrade[0].needs[0].address, ADMIN);
     }
 
     #[test]
