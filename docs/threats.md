@@ -44,4 +44,4 @@ The worst thing Lever can do is tell you a contract is safe from change when it 
 - **A stolen Lever key.** Someone with the key that records the fingerprints on testnet, and access to the site, could publish wrong data with a valid fingerprint. The fingerprint proves when data was published, not that it is right.
 - **Code that is dangerous from the start.** Lever says who can change a contract, not whether its code is safe.
 
-The guard contract's own risks, each with its test, are in [lever-contracts/SECURITY.md](https://github.com/leverwatch/lever-contracts/blob/main/SECURITY.md).
+The guard's and the exit's own risks, each with its test, are in [lever-contracts/SECURITY.md](https://github.com/leverwatch/lever-contracts/blob/main/SECURITY.md).
