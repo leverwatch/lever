@@ -46,7 +46,7 @@ On testnet, two people saved 1,000 XLM each in the same pool, and its admin sche
 | **Signed an exit order** | One of three watchers saw the waiting code and a stranger sent the order in time ([transaction](https://stellar.expert/explorer/testnet/tx/945d932def68d721646531195a44793901e8a0927d89121fb6efc7760be5e472)) | **1,000 XLM**, less a 0.5 XLM tip |
 | **Signed nothing** | Withdrew after the new code went live ([transaction](https://stellar.expert/explorer/testnet/tx/84e1b1d35ac7c09b1c868eca0ff1142aa17465f742b9f4a0909bb38f4c069cac)) | **0.** The admin got it all |
 
-**Try it:** press "Run this test now" under Lever Exit on [the home page](https://leverwatch.pages.dev/#exit). It helps only if the new code has to wait, and if a watcher you named reports it in time. We run the first three watchers ourselves, on Cloudflare, GitHub and a computer. It is on testnet only. [How it works and its limits](https://github.com/leverwatch/lever-contracts#exit).
+**Try it:** press "Run this test now" under Lever Exit on [the home page](https://leverwatch.pages.dev/#exit). It helps only if the new code has to wait, and if a watcher you named reports it in time. We run the first three watchers ourselves, on Cloudflare, GitHub and Render. It is on testnet only. [How it works and its limits](https://github.com/leverwatch/lever-contracts#exit).
 
 ## Why it matters
 
@@ -265,7 +265,7 @@ All commands are listed in [docs/commands.md](docs/commands.md).
 - The fingerprints prove when data was published, not that it is right. That is what the validator is for.
 - "The most you can lose" covers this signature only: not the network fee, allowances you gave earlier, or money a contract already holds. For a token that is not a Stellar asset, the token's own code keeps the limit, and Lever says so.
 - The guard holds only what you pin, and a setting only if the contract lets others read it. When only the code changes, a transaction fully prepared before the change already fails on Stellar without it.
-- Lever Exit helps only if the new code has to wait, and if a watcher you named reports it in time. We run the first three watchers ourselves, on Cloudflare, GitHub and a computer. All three run the same program, so they can share a mistake. If an admin can replace the code at once, nobody gets out in time.
+- Lever Exit helps only if the new code has to wait, and if a watcher you named reports it in time. We run the first three watchers ourselves, on Cloudflare, GitHub and Render. All three run the same program, so they can share a mistake. If an admin can replace the code at once, nobody gets out in time.
 
 ## What's next
 
