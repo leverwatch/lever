@@ -897,6 +897,44 @@ mod tests {
         assert_eq!(r.outsider_succeeded, Some(false));
     }
 
+    /// Lets a role in without asking it to sign, and asks anyone else for their own signature.
+    struct FreeForRoles;
+
+    impl Transport for FreeForRoles {
+        fn post(
+            &self,
+            url: &str,
+            body: &serde_json::Value,
+        ) -> Result<serde_json::Value, lever_rpc::Error> {
+            let signs = Gate {
+                allowed: vec![OUTSIDER.into()],
+            }
+            .post(url, body)?;
+            if signs["result"]["error"].is_null() {
+                return Ok(signs);
+            }
+            Ok(
+                serde_json::json!({"result": {"results": [{"auth": [], "xdr": "AAAAAQ=="}], "latestLedger": 7}}),
+            )
+        }
+        fn get(&self, _url: &str) -> Result<Option<serde_json::Value>, lever_rpc::Error> {
+            unreachable!()
+        }
+    }
+
+    #[test]
+    fn a_call_open_to_anyone_shows_the_strangers_signature() {
+        let rpc = Rpc::new("http://free", FreeForRoles);
+        let candidates = [("Admin".to_string(), Address::Account(ADMIN.into()))];
+        let f = func(&[("user", "Address")]);
+        let r = who_can_call(&rpc, &instance(), &f, None, &candidates)
+            .unwrap()
+            .unwrap();
+        assert!(r.succeeded_for.is_empty());
+        assert_eq!(r.outsider_succeeded, Some(true));
+        assert_eq!(r.check.needs_auth_from, [OUTSIDER]);
+    }
+
     /// The simulation works, but reading the clock fails as told.
     struct NoClock(fn() -> lever_rpc::Error);
 

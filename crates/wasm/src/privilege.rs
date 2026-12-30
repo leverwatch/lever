@@ -289,4 +289,21 @@ mod tests {
             assert_eq!(classify(&f(n, &[]), true), None, "{n}");
         }
     }
+
+    #[test]
+    fn each_kind_of_power_is_described_in_its_own_words() {
+        let labels = [
+            Category::ReplaceCode,
+            Category::SetDeployCode,
+            Category::ChangeControl,
+            Category::Pause,
+            Category::MoveFunds,
+            Category::SetParameters,
+        ]
+        .map(Category::label);
+        for (i, label) in labels.iter().enumerate() {
+            assert!(!label.is_empty());
+            assert!(!labels[..i].contains(label), "{label}");
+        }
+    }
 }

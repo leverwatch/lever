@@ -38,7 +38,7 @@ jobs:
           tool: cargo-llvm-cov@0.9.4
           fallback: none
       - run: cargo run --locked -p lever-cli -- fetch-wasm
-      - run: cargo llvm-cov --locked --workspace --fail-under-lines 79 -- --include-ignored
+      - run: cargo llvm-cov --locked --workspace --fail-under-lines 80 -- --include-ignored
 
   # the same demo a reader runs, from a release build, on every push
   demo:

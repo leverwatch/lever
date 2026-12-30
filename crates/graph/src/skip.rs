@@ -524,30 +524,35 @@ mod tests {
         v.to_vec()
     }
 
+    /// The calls a simulated batch makes, in order.
+    fn calls_in(body: &Value) -> Vec<(String, Vec<ScVal>)> {
+        let b64 = body["params"]["transaction"].as_str().unwrap();
+        let TransactionEnvelope::Tx(t) =
+            TransactionEnvelope::from_xdr_base64(b64, Limits::none()).unwrap()
+        else {
+            panic!()
+        };
+        let OperationBody::InvokeHostFunction(op) = &t.tx.operations[0].body else {
+            panic!()
+        };
+        let HostFunction::InvokeContract(call) = &op.host_function else {
+            panic!()
+        };
+        assert_eq!(Address::from(&call.contract_address).as_str(), BATCH);
+        items(&call.args[1])
+            .iter()
+            .map(|c| {
+                let c = items(c);
+                let ScVal::Symbol(name) = &c[1] else { panic!() };
+                (name.to_utf8_string_lossy(), items(&c[2]))
+            })
+            .collect()
+    }
+
     impl Transport for Chain {
         fn post(&self, _: &str, body: &Value) -> Result<Value, lever_rpc::Error> {
             assert_eq!(body["params"]["authMode"], "record_allow_nonroot");
-            let b64 = body["params"]["transaction"].as_str().unwrap();
-            let TransactionEnvelope::Tx(t) =
-                TransactionEnvelope::from_xdr_base64(b64, Limits::none()).unwrap()
-            else {
-                panic!()
-            };
-            let OperationBody::InvokeHostFunction(op) = &t.tx.operations[0].body else {
-                panic!()
-            };
-            let HostFunction::InvokeContract(call) = &op.host_function else {
-                panic!()
-            };
-            assert_eq!(Address::from(&call.contract_address).as_str(), BATCH);
-            let calls: Vec<(String, Vec<ScVal>)> = items(&call.args[1])
-                .iter()
-                .map(|c| {
-                    let c = items(c);
-                    let ScVal::Symbol(name) = &c[1] else { panic!() };
-                    (name.to_utf8_string_lossy(), items(&c[2]))
-                })
-                .collect();
+            let calls = calls_in(body);
             let names = calls.iter().map(|(n, _)| n.clone()).collect();
             self.batches.lock().unwrap().push(names);
             let played = if self.no_batch {
@@ -800,5 +805,111 @@ mod tests {
         assert_eq!(t.why.as_deref(), Some("stopped after 60 attempts"));
         // both roles for each side of the emergency switch, the delay, then flags up to the limit
         assert_eq!(t.tried.len(), 3 + (MAX_ATTEMPTS - 5));
+    }
+
+    const NOW: u64 = 1_798_286_450;
+
+    /// A contract with an upgrade waiting: only the admin may schedule the next one.
+    #[derive(Default)]
+    struct Waiting {
+        batches: Mutex<Vec<Vec<String>>>,
+    }
+
+    impl Transport for Waiting {
+        fn post(&self, _: &str, body: &Value) -> Result<Value, lever_rpc::Error> {
+            if body["method"] == "getLatestLedger" {
+                return Ok(json!({ "result": { "closeTime": NOW.to_string() } }));
+            }
+            let calls = calls_in(body);
+            let names = calls.iter().map(|(n, _)| n.clone()).collect();
+            self.batches.lock().unwrap().push(names);
+            let who = |args: &[ScVal]| match &args[0] {
+                ScVal::Address(a) => Address::from(a).to_string(),
+                _ => panic!(),
+            };
+            let result = if who(&calls[1].1) == ADMIN {
+                let auth = [auth(&who(&calls[0].1)), auth(ADMIN)];
+                json!({
+                    "results": [{ "auth": auth, "xdr": "AAAAAQ==" }],
+                    "stateChanges": [{ "key": "", "after": deadline(NOW + 259_200) }],
+                    "latestLedger": 9
+                })
+            } else {
+                json!({ "error": "not the admin", "latestLedger": 9 })
+            };
+            Ok(json!({ "result": result }))
+        }
+        fn get(&self, _: &str) -> Result<Option<Value>, lever_rpc::Error> {
+            panic!("nothing here reads Horizon")
+        }
+    }
+
+    fn deadline(at: u64) -> String {
+        use stellar_xdr::{
+            ContractDataDurability, ContractDataEntry, ContractExecutable, Hash, LedgerEntry,
+            LedgerEntryData, LedgerEntryExt, ScContractInstance, ScMap, ScMapEntry,
+        };
+        let entry = ScMapEntry {
+            key: ScVal::Symbol("UpgradeDeadline".try_into().unwrap()),
+            val: ScVal::U64(at),
+        };
+        LedgerEntry {
+            last_modified_ledger_seq: 9,
+            data: LedgerEntryData::ContractData(ContractDataEntry {
+                ext: ExtensionPoint::V0,
+                contract: crate::assets::sc_address(&address(&me())).unwrap(),
+                key: ScVal::LedgerKeyContractInstance,
+                durability: ContractDataDurability::Persistent,
+                val: ScVal::ContractInstance(ScContractInstance {
+                    executable: ContractExecutable::Wasm(Hash([1; 32])),
+                    storage: Some(ScMap(vec![entry].try_into().unwrap())),
+                }),
+            }),
+            ext: LedgerEntryExt::V0,
+        }
+        .to_xdr_base64(Limits::none())
+        .unwrap()
+    }
+
+    /// The waiting upgrade is called off by the emergency admin.
+    fn restart_on(chain: &Waiting, functions: Vec<(Function, Category)>) -> Option<Restart> {
+        let candidates: Vec<(String, Address)> = ROLES
+            .iter()
+            .map(|(p, a)| (p.to_string(), address(a)))
+            .collect();
+        let off = function("revert_upgrade", &[("admin", "Address")]);
+        restart_test(
+            &Rpc::new("http://rpc", chain),
+            &instance(),
+            &functions,
+            Some(HASH),
+            &candidates,
+            (&off, EMERGENCY),
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn scheduling_again_is_tried_with_every_role_not_only_who_called_it_off() {
+        let chain = Waiting::default();
+        let again = restart_on(&chain, functions()).unwrap();
+        assert_eq!(again.function, "commit_upgrade");
+        assert_eq!(again.needs, [EMERGENCY, ADMIN]);
+        assert_eq!(again.wait.seconds, 259_200);
+        assert_eq!(
+            *chain.batches.lock().unwrap(),
+            [["revert_upgrade", "commit_upgrade"]; 2]
+        );
+    }
+
+    #[test]
+    fn a_contract_with_no_call_that_schedules_is_not_asked() {
+        let chain = Waiting::default();
+        let others = functions()
+            .into_iter()
+            .filter(|(f, cat)| is_cancel(&f.name) || *cat != Category::ReplaceCode)
+            .collect();
+        assert!(restart_on(&chain, others).is_none());
+        assert!(chain.batches.lock().unwrap().is_empty());
     }
 }
