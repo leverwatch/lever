@@ -27,3 +27,22 @@ jobs:
       - run: curl -fsSLO "$FROM/$FILE" && curl -fsSLO "$FROM/$FILE.sha256"
       - run: shasum -a 256 -c "$FILE.sha256"
       - run: tar xzf "$FILE" && cd lever && ./demo.sh
+
+  # the commands a Windows user types, in PowerShell with nothing else installed
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - run: |
+          curl.exe -fsSLO https://github.com/leverwatch/lever/releases/latest/download/lever-x86_64-windows.zip
+          curl.exe -fsSLO https://github.com/leverwatch/lever/releases/latest/download/lever-x86_64-windows.zip.sha256
+          $want = (Get-Content lever-x86_64-windows.zip.sha256).Split(" ")[0]
+          if ((Get-FileHash lever-x86_64-windows.zip).Hash -ne $want) { throw "the file is not the published one" }
+      - run: |
+          Expand-Archive lever-x86_64-windows.zip .
+          cd lever
+          .\demo.cmd
+          if ($LASTEXITCODE) { throw "the demo failed" }

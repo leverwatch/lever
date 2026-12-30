@@ -51,7 +51,8 @@ jobs:
           fallback: none
       # the tests read real mainnet contracts, which are not kept in the repo
       - run: cargo run --locked -p lever-cli -- fetch-wasm
-      - run: cargo mutants $FILES --gitignore false --no-shuffle --timeout 120 --build-timeout 600 --cap-lints true -- $TESTS
+      # a planted bug can loop and fill the memory; the limit ends that test instead of the machine
+      - run: ulimit -v 8000000 && cargo mutants $FILES --gitignore false --no-shuffle --timeout 120 --build-timeout 600 --cap-lints true -- $TESTS
         env:
           FILES: ${{ matrix.files }}
           TESTS: ${{ matrix.tests }}

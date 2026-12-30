@@ -456,7 +456,7 @@ checksum = "09edd9e8b54e49e587e4f6295a7d29c3ea94d469cb40ab8ca70b288248a81db2"
 
 [[package]]
 name = "lever-cli"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "clap",
  "lever-graph",
@@ -468,7 +468,7 @@ dependencies = [
 
 [[package]]
 name = "lever-graph"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "lever-rpc",
  "lever-wasm",
@@ -483,7 +483,7 @@ dependencies = [
 
 [[package]]
 name = "lever-rpc"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -496,7 +496,7 @@ dependencies = [
 
 [[package]]
 name = "lever-wasm"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "lever-rpc",
  "serde",

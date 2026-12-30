@@ -1,4 +1,4 @@
-# On a version tag such as v0.1.0: builds lever for Linux and macOS, runs the whole demo with each
+# On a version tag such as v0.1.0: builds lever for Linux, macOS and Windows, runs the whole demo with each
 # build, then publishes them as a GitHub release. Started by hand, it publishes nothing.
 # Macs with Apple chips are often all taken on GitHub, so that build is made on an Intel Mac, which
 # cannot run it. try-release.yml runs it, and the others, as downloaded.
@@ -37,10 +37,17 @@ jobs:
           - { name: aarch64-linux, target: aarch64-unknown-linux-musl, runner: ubuntu-24.04-arm }
           - { name: aarch64-macos, target: aarch64-apple-darwin, runner: macos-15-intel }
           - { name: x86_64-macos, target: x86_64-apple-darwin, runner: macos-15-intel }
+          # built so that it needs nothing installed from Microsoft
+          - { name: x86_64-windows, target: x86_64-pc-windows-msvc, runner: windows-latest, flags: -C target-feature=+crt-static, pack: zip }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 40
     permissions:
       contents: write
+    defaults:
+      run:
+        shell: bash
+    env:
+      PACK: dist/lever-${{ matrix.name }}.${{ matrix.pack || 'tar.gz' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
@@ -51,12 +58,14 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends musl-tools
       - run: scripts/package.sh ${{ matrix.name }} ${{ matrix.target }}
+        env:
+          RUSTFLAGS: ${{ matrix.flags }}
       - if: matrix.name != 'aarch64-macos'
-        run: scripts/try-package.sh dist/lever-${{ matrix.name }}.tar.gz
+        run: scripts/try-package.sh "$PACK"
       - if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" dist/lever-${{ matrix.name }}.tar.gz dist/lever-${{ matrix.name }}.tar.gz.sha256
+        run: gh release upload "$GITHUB_REF_NAME" "$PACK" "$PACK.sha256"
 
   publish:
     if: github.ref_type == 'tag'
