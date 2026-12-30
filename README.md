@@ -8,11 +8,15 @@
 
 [![ci](https://github.com/leverwatch/lever/actions/workflows/ci.yml/badge.svg)](https://github.com/leverwatch/lever/actions/workflows/ci.yml) Built for Stellar Hacks: Full Orbit.
 
-A swap looks like one step. This real one can run 17 contracts, and one key can replace the code of the contract it calls, at once.
+## The problem
+
+A swap looks like one step. This real one can run 17 contracts, and one key can replace the code of the contract it calls, at once. New code can take the money a contract holds, and it is hard to see who has that power before you sign. On other chains, stolen upgrade keys have already cost users [about $58M in two attacks](#why-it-matters).
+
+## What Lever does
 
 Lever is a website for anyone with money in Stellar apps, an npm package for wallets, and two contracts on testnet that act when code changes.
 
-- **See the keys.** Paste a transaction or an address. Lever shows who can replace each contract's code, because new code can take the money a contract holds. It also shows the most your signature can cost you. For the 22 contracts it maps in full, it also shows who can pause them. *Live on mainnet, no wallet needed.*
+- **See the keys.** Paste a transaction or an address. Lever shows who can replace each contract's code, and the most your signature can cost you. For the 22 contracts it maps in full, it also shows who can pause them. *Live on mainnet, no wallet needed.*
 - **Stop the payment.** If the code or the fee changes after you approve a payment, [Lever's guard](#stop-a-payment-if-the-contract-changes) refuses it. *On testnet.*
 - **Get out in time.** Sign your withdrawal in advance. If new code is scheduled, [anyone can send it for you](#get-out-before-the-new-code-arrives) while the old code still runs. *On testnet.*
 
@@ -30,7 +34,7 @@ Lever is a website for anyone with money in Stellar apps, an npm package for wal
 
 These powers are not proof of bad intent: teams use them to fix bugs. The point is that you can now see them before your money moves. Counts are from 26 Dec 2026, the waits from 29 Dec; the live site refreshes them.
 
-## What Lever does about it
+## How each part works
 
 ### Stop a payment if the contract changes
 
@@ -190,7 +194,7 @@ Two of the powers Lever looks for did not exist before 2026: validators can now 
 | --- | --- |
 | **Working product (30):** "Does it build, run and do what your README says?" | The live site needs no wallet. The engine is a [ready-made download](#how-to-run) for Linux, Mac and Windows, or one Docker command. GitHub runs its demo on every push. A keyless script [rechecks every published version](#check-our-work). The registry, the guard and the exit are live on testnet, and CI checks their source against the deployed code. |
 | **Innovation (25):** "Is this new for Stellar, or a real twist on a known idea?" | **It acts on what it finds.** [The guard](#stop-a-payment-if-the-contract-changes) refuses a payment if a contract changed after you approved it. [The exit](#get-out-before-the-new-code-arrives) pays a stranger to send your withdrawal while new code is still waiting. **It tests its answers.** Lever simulates the upgrade itself to see whose signature it takes, tries to skip each safety wait, and runs your swap under code that is scheduled but not live. **It says what will happen first.** It records on Stellar [what waiting code will pay](#know-what-the-new-code-pays-before-it-goes-live), and [which contract new code is for](#spot-new-code-before-the-switch), before the switch. Then it shows how each one turned out. |
-| **Market fit (25):** "Who is it for, and would they actually use it?" | **Who:** people with money in Stellar apps, and the wallets that ask them to sign ([each user, and when](#who-it-is-for)). **Would they use it?** A developer who tried it on 30 Dec [wrote](https://github.com/leverwatch/lever/issues/2): "Yes, before signing a large swap or a deposit on an app I don't know." They would use it more inside their wallet. They know the builder and also entered this hackathon. **Why:** people rely on more than they can see. On 30 Dec, the busy sample wallet on our [Wallet page](https://leverwatch.pages.dev/wallet.html) had run 43 contracts in its last 200 transactions, and 16 had new code waiting. SDF's own standards say users should be able to see such powers. **Inside a wallet:** [one npm package](https://www.npmjs.com/package/lever-check) shows which contracts can change, what is scheduled and the most a signature can cost. To name who must sign, the wallet also [loads Lever's published data](https://github.com/leverwatch/lever-web#check-before-you-sign-in-your-own-wallet-or-app). No wallet has added it yet. |
+| **Market fit (25):** "Who is it for, and would they actually use it?" | **Who:** people with money in Stellar apps, and the wallets that ask them to sign ([each user, and when](#who-it-is-for)). **Would they use it?** Two developers who tried it on 30 Dec said yes. [An independent one](https://github.com/leverwatch/lever/issues/3) said its worst case and next version results "are genuinely useful and solve a real blind spot on Soroban". [The other](https://github.com/leverwatch/lever/issues/2) would use it "before signing a large swap or a deposit on an app I don't know"; they know the builder and also entered this hackathon. Both want it inside a wallet. **Why:** people rely on more than they can see. On 30 Dec, the busy sample wallet on our [Wallet page](https://leverwatch.pages.dev/wallet.html) had run 43 contracts in its last 200 transactions, and 16 had new code waiting. SDF's own standards say users should be able to see such powers. **Inside a wallet:** [one npm package](https://www.npmjs.com/package/lever-check) shows which contracts can change, what is scheduled and the most a signature can cost. To name who must sign, the wallet also [loads Lever's published data](https://github.com/leverwatch/lever-web#check-before-you-sign-in-your-own-wallet-or-app). No wallet has added it yet. |
 | **Code quality (20):** "Would another developer trust it and build on it?" | Separate crates for network reads, Wasm and the power map, and one file per command. [423 tests with their coverage](#tests-and-coverage), many on real mainnet contracts, a validator that uses none of Lever's code, pinned CI, an [internal security review](SECURITY.md), and [a list of what could go wrong](docs/threats.md) that names the test for each case, or says nothing stops it. |
 
 ## On-chain references
@@ -282,7 +286,7 @@ All commands are listed in [docs/commands.md](docs/commands.md).
 - **Real:** all mainnet data, read live or replayed from saved mainnet responses. The demo says which steps are which.
 - **Worked out on a copy of mainnet:** the forecast, and what the early calls say will change. The copy uses real mainnet data but has nobody's keys, so every signature counts as given.
 - **Testnet:** the registry that stores the fingerprints, the guard and the exit with the contracts we made to test them, and Lever's own small demo protocol, which shows how a team can declare its powers on chain. No mainnet protocol has declared one yet.
-- **Barely tested by outsiders:** Two people from outside tried Lever on 30 Dec 2026 and wrote down what they found: [the builder of Warden](https://github.com/leverwatch/lever/issues/1), another Stellar project, which we had also tested, and [a developer who knows us and entered the same hackathon](https://github.com/leverwatch/lever/issues/2). Both found the same misleading label, "can change now" on code that still has to wait. It is fixed, with most of what else they reported. The Warden builder says the test reinforces adding clear state badges and live on-chain checks to their own status page. We know of no other outside users.
+- **Barely tested by outsiders:** Three people from outside tried Lever on 30 Dec 2026 and wrote down what they found: [the builder of Warden](https://github.com/leverwatch/lever/issues/1), another Stellar project, which we had also tested; [a developer who knows us and entered the same hackathon](https://github.com/leverwatch/lever/issues/2); and [an independent developer](https://github.com/leverwatch/lever/issues/3), who tried our samples. We don't know whether they entered it too. All three found the same misleading label, "can change now" on code that still has to wait. It is fixed, with most of what else they reported. The independent developer also found that Check and Wallet did not say who can pause a contract. They do now, for the contracts Lever maps in full. The Warden builder says the test reinforces adding clear state badges and live on-chain checks to their own status page. We know of no other outside users.
 - **Drafted by us:** the powers lists for Blend, Soroswap, DeFindex and Aquarius, taken from their public docs with quotes and links. Those teams did not write or approve them.
 
 ## Limits
