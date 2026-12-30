@@ -1,0 +1,64 @@
+name: planted bugs
+
+# Breaks the engine's key parts in small ways, one at a time, and fails if the tests miss any of them.
+# Runs when the engine or its tests change, and every week.
+on:
+  push:
+    paths: ["crates/**", "fixtures/**", "Cargo.lock", ".cargo/mutants.toml", ".github/workflows/planted-bugs.yml"]
+  schedule:
+    - cron: "37 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mutants:
+    name: ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: reading compiled code, 1 of 2
+            files: -f crates/wasm/src/** --shard 0/2
+            tests: -p lever-wasm -- --include-ignored
+          - part: reading compiled code, 2 of 2
+            files: -f crates/wasm/src/** --shard 1/2
+            tests: -p lever-wasm -- --include-ignored
+          - part: who must sign, 1 of 2
+            files: -f crates/graph/src/callers.rs -f crates/graph/src/account.rs --shard 0/2
+            tests: -p lever-graph -- --include-ignored
+          - part: who must sign, 2 of 2
+            files: -f crates/graph/src/callers.rs -f crates/graph/src/account.rs --shard 1/2
+            tests: -p lever-graph -- --include-ignored
+          - part: skipping a wait
+            files: -f crates/graph/src/skip.rs
+            tests: -p lever-graph --lib
+          - part: the directory scan
+            files: -f crates/graph/src/census.rs
+            tests: -p lever-graph --lib
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: 1.96.0
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: taiki-e/install-action@fe39cc19c8f6b1bc171c48a13a5da942d7cdecbd # v2.91.13
+        with:
+          tool: cargo-mutants@27.1.0
+          fallback: none
+      # the tests read real mainnet contracts, which are not kept in the repo
+      - run: cargo run --locked -p lever-cli -- fetch-wasm
+      - run: cargo mutants $FILES --gitignore false --no-shuffle --timeout 120 --build-timeout 600 --cap-lints true -- $TESTS
+        env:
+          FILES: ${{ matrix.files }}
+          TESTS: ${{ matrix.tests }}
+        shell: bash -f -e {0}
+      - name: summary
+        if: always()
+        run: |
+          cd mutants.out
+          echo "${{ matrix.part }}: $(wc -l < caught.txt) caught, $(wc -l < missed.txt) missed, $(wc -l < timeout.txt) timed out, $(wc -l < unviable.txt) did not compile" | tee -a "$GITHUB_STEP_SUMMARY"
+          cat missed.txt timeout.txt
