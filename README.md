@@ -207,13 +207,13 @@ An outside service has checked one part too. [Soroban Verifier](https://sv.block
 
 ## Tests and coverage
 
-397 tests, run on every push. Line coverage, measured on 29 Dec 2026:
+398 tests, run on every push. Line coverage, measured on 29 Dec 2026:
 
 | Part | Tests | Lines covered |
 | --- | --- | --- |
 | Guard, exit, registry and demo protocol contracts | 56 | **100%** |
 | Site: reading and checking a transaction, a wallet, a signer or the forecast (its page display code is not unit tested) | 126 | 94%, before the forecast |
-| Forecast: scheduled code on a copy of mainnet | 11 | not measured |
+| Forecast: scheduled code on a copy of mainnet | 12 | not measured |
 | Engine: reading compiled code (`crates/wasm`) | included below | 96% |
 | Engine: finding who must sign (`callers.rs`) | included below | 94% |
 | Engine: trying to skip a wait (`skip.rs`) | included below | 97% |
