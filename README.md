@@ -110,7 +110,7 @@ Today you mostly have the protocol's own docs. The Soroswap docs we read never s
 | --- | --- | --- | --- |
 | **Someone about to swap or deposit** | Before they sign | The most the signature can cost, every contract the transaction can run, and who can change each one | [Open Check](https://leverwatch.pages.dev/sign.html) and press **A real swap** |
 | **Anyone who already uses Stellar apps** | When they want to know what they rely on, and each time they come back | Every contract their latest transactions ran, who can change each one, and what changed since their last visit. No wallet connection | [Open Wallet](https://leverwatch.pages.dev/wallet.html) and paste your address, or press **A wallet that swaps** |
-| **Wallets and apps** | On each transaction | The check and the guard's list, on npm as [`lever-check`](https://www.npmjs.com/package/lever-check), with no outside dependencies | `npm install lever-check`, then [copy the code](https://github.com/leverwatch/lever-web#check-before-you-sign-in-your-own-wallet-or-app) |
+| **Wallets and apps** | On each transaction | The check, what new code still waiting would do to the call, and the guard's list, on npm as [`lever-check`](https://www.npmjs.com/package/lever-check), with no outside dependencies | `npm install lever-check`, then [copy the code](https://github.com/leverwatch/lever-web#check-before-you-sign-in-your-own-wallet-or-app) |
 | **Relayers, passkey wallets and agents** | When they send a call the user approved earlier | Whether the code and settings are still what the user checked. If not, the guard contract refuses the call | [Run the test](https://leverwatch.pages.dev/#guard) |
 | **Anyone with savings in a pool** | Once, when they deposit | Nothing to watch: a withdrawal signed in advance can be sent for them when new code is waiting (testnet) | [Run the test](https://leverwatch.pages.dev/#exit) |
 | **Aggregators, vaults and lending markets** | Before they route money through a contract, and after | How many keys control it, plus a [feed](https://leverwatch.pages.dev/alerts.html) of upgrades and changes | [Check AllBridge's contract](https://leverwatch.pages.dev/?check=CAWGFKEL4XSE7JHVZLFIXSDVK7HNI57VFU4OPVRV7NHECRXCZ3ZNDNTR), or [search for yours](https://leverwatch.pages.dev/directory.html) |
@@ -171,10 +171,10 @@ Two of the powers Lever looks for did not exist before 2026: validators can now 
 
 | Scored | Where to look |
 | --- | --- |
-| **Working product (30):** "Does it build, run and do what your README says?" | The live site needs no wallet. The engine is a [ready-made download](#how-to-run) for Linux and Mac, or one Docker command. GitHub runs its demo on every push. A keyless script [rechecks every published version](#check-our-work). The registry, the guard and the exit are live on testnet, and CI checks their source against the deployed code. |
+| **Working product (30):** "Does it build, run and do what your README says?" | The live site needs no wallet. The engine is a [ready-made download](#how-to-run) for Linux, Mac and Windows, or one Docker command. GitHub runs its demo on every push. A keyless script [rechecks every published version](#check-our-work). The registry, the guard and the exit are live on testnet, and CI checks their source against the deployed code. |
 | **Innovation (25):** "Is this new for Stellar, or a real twist on a known idea?" | **It acts on what it finds.** [The guard](#stop-a-payment-if-the-contract-changes) refuses a payment if a contract changed after you approved it. [The exit](#get-out-before-the-new-code-arrives) pays a stranger to send your withdrawal while new code is still waiting. **It proves its answers.** Lever simulates the upgrade itself to see whose signature it takes, tries to skip each safety wait, and runs your swap under code that is scheduled but not live. |
 | **Market fit (25):** "Who is it for, and would they actually use it?" | Anyone about to sign, and the wallets and apps that serve them. It answers a need SDF's own standards describe, for every contract in StellarExpert's directory. |
-| **Code quality (20):** "Would another developer trust it and build on it?" | Separate crates for network reads, Wasm and the power map, and one file per command. [372 tests with their coverage](#tests-and-coverage), many on real mainnet contracts, a validator that uses none of Lever's code, pinned CI, an [internal security review](SECURITY.md), and [a list of what could go wrong](docs/threats.md) that names the test for each case, or says nothing stops it. |
+| **Code quality (20):** "Would another developer trust it and build on it?" | Separate crates for network reads, Wasm and the power map, and one file per command. [422 tests with their coverage](#tests-and-coverage), many on real mainnet contracts, a validator that uses none of Lever's code, pinned CI, an [internal security review](SECURITY.md), and [a list of what could go wrong](docs/threats.md) that names the test for each case, or says nothing stops it. |
 
 ## On-chain references
 
@@ -213,7 +213,7 @@ An outside service has checked one part too. [Soroban Verifier](https://sv.block
 
 ## Tests and coverage
 
-417 tests, run on every push. Line coverage, measured on 29 Dec 2026:
+422 tests, run on every push. All but the forecast's 17 also run on Windows. GitHub also measures line coverage of the contracts and the engine each time, and fails the push if the contracts drop below 100% or the engine below 80%. The site was measured on 29 Dec 2026.
 
 | Part | Tests | Lines covered |
 | --- | --- | --- |
@@ -224,20 +224,20 @@ An outside service has checked one part too. [Soroban Verifier](https://sv.block
 | Engine: finding who must sign (`callers.rs`) | included below | 94% |
 | Engine: trying to skip a wait (`skip.rs`) | included below | 97% |
 | Engine: the directory scan (`census.rs`) | included below | 96% |
-| Engine, all of it | 204 | 80% |
+| Engine, all of it | 209 | 80% |
 
 Most of the engine's gap is the command line itself and code that reads the live network. The demo runs the main commands on every push, and Lever's answers are checked against [real upgrades](docs/how-it-works.md#checking-the-answers-against-real-upgrades).
 
-We also break the code on purpose, one small change at a time, and see whether a test notices ([cargo-mutants](https://github.com/sourcefrog/cargo-mutants), 28 and 29 Dec 2026). This found real gaps in our tests, now closed. Changes that did not compile are left out.
+We also break the code on purpose, one small change at a time, and see whether a test notices ([cargo-mutants](https://github.com/sourcefrog/cargo-mutants)). This found real gaps in our tests, now closed. GitHub runs it again when this code changes and every week, for [the engine](https://github.com/leverwatch/lever/actions/workflows/planted-bugs.yml) and [the contracts](https://github.com/leverwatch/lever-contracts/actions/workflows/planted-bugs.yml), and fails if a single change goes unnoticed. Changes that did not compile are left out.
 
 | Part | Breaks the tests caught |
 | --- | --- |
 | Guard, registry and demo protocol contracts | **30 of 30** |
 | Exit contract | **51 of 51** |
-| Engine: reading compiled code | **124 of 126**. The other two only change the wording of a label |
-| Engine: finding who must sign, and the wait (`callers.rs`, `account.rs`) | **107 of 108** |
-| Engine: trying to skip a wait (`skip.rs`) | **30 of 30** |
-| Engine: the directory scan (`census.rs`) | **33 of 33** |
+| Engine: reading compiled code | **126 of 126** |
+| Engine: finding who must sign, and the wait (`callers.rs`, `account.rs`) | **111 of 111** |
+| Engine: trying to skip a wait (`skip.rs`) | **39 of 39** |
+| Engine: the directory scan (`census.rs`) | **36 of 36** |
 
 To measure it yourself, with [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov): `cargo run -p lever-cli -- fetch-wasm`, then `cargo llvm-cov --workspace -- --include-ignored`.
 
@@ -250,6 +250,14 @@ You need an internet connection. There are no environment variables, keys or acc
 ```sh
 curl -fsSL https://github.com/leverwatch/lever/releases/latest/download/lever-x86_64-linux.tar.gz | tar xz
 cd lever && ./demo.sh
+```
+
+**On Windows,** in PowerShell:
+
+```powershell
+curl.exe -fsSLO https://github.com/leverwatch/lever/releases/latest/download/lever-x86_64-windows.zip
+Expand-Archive lever-x86_64-windows.zip .
+cd lever; .\demo.cmd
 ```
 
 On a Mac, use `lever-aarch64-macos` (Apple chips) or `lever-x86_64-macos` (Intel) in the link. On ARM Linux, use `lever-aarch64-linux`. GitHub builds each file from the tagged source, and [a separate check](https://github.com/leverwatch/lever/actions/workflows/try-release.yml) downloads each one and runs the whole demo with it. [All files and their SHA-256](https://github.com/leverwatch/lever/releases/latest).
