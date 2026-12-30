@@ -18,7 +18,7 @@ A swap looks like one step. This real one can run 17 contracts, and one key can 
 
 ## What Lever found on mainnet
 
-- **New code is waiting for 205 Aquarius contracts, ready from 1 Jan 2027, 08:34 UTC.** Their 2-of-3 admin scheduled it on 29 Dec, in 15 transactions ([one with 32 contracts](https://stellarchain.io/transactions/9d81c21a92a21f2dc9b846c90157bce93f4118d4dd3fba6d58f6ed8a36a056fb)). Lever's watcher published it about an hour later. The admin can still call it off, or skip the wait with the emergency key. To see what it changes for you, open [Check](https://leverwatch.pages.dev/sign.html) and press **A real swap**. Lever's [forecast](#know-what-the-new-code-pays-before-it-goes-live) is that it pays the same.
+- **New code is waiting for 205 Aquarius contracts, ready from 1 Jan 2027, 08:34 UTC.** Their 2-of-3 admin scheduled it on 29 Dec, in 15 transactions ([one with 32 contracts](https://stellarchain.io/transactions/9d81c21a92a21f2dc9b846c90157bce93f4118d4dd3fba6d58f6ed8a36a056fb)). Lever's watcher published it about an hour later. The admin can still call it off, or skip the wait with the emergency key. To see what it changes for you, open [Check](https://leverwatch.pages.dev/sign.html) and press **A swap with new code waiting**. Lever's [forecast](#know-what-the-new-code-pays-before-it-goes-live) is that it pays the same.
 - **One signature can replace the code of 51 contracts at once, across 24 projects.** Lever checked all 470 contracts in StellarExpert's public directory. [Search them](https://leverwatch.pages.dev/directory.html).
 - **At least one of those keys has been used.** On 23 Nov 2026 a single key replaced the code of the Soroswap aggregator v3. That code is what runs today. [See the transaction](https://stellarchain.io/transactions/a63e8e58a88623b4a22a0a4cab19c1514ebcc0d28702f04e384bc615e634ad33).
 - **A safety wait can often be skipped.** 213 of the 470 contracts make an upgrade wait, most for 3 days. In simulation, Lever got past that wait on 206 of them. 205 are Aquarius contracts, where it takes the emergency key and the 2-of-3 admin. The other, from Normal, takes a single key.
@@ -213,12 +213,12 @@ An outside service has checked one part too. [Soroban Verifier](https://sv.block
 
 ## Tests and coverage
 
-413 tests, run on every push. Line coverage, measured on 29 Dec 2026:
+417 tests, run on every push. Line coverage, measured on 29 Dec 2026:
 
 | Part | Tests | Lines covered |
 | --- | --- | --- |
 | Guard, exit, registry and demo protocol contracts | 56 | **100%** |
-| Site: reading and checking a transaction, a wallet, a signer, the forecast or the early calls (their page display code is not unit tested) | 136 | 94%, before the forecast |
+| Site: reading and checking a transaction, a wallet, a signer, the forecast or the early calls (their page display code is not unit tested) | 140 | 94%, before the forecast |
 | Forecast: scheduled or uploaded code on a copy of mainnet | 17 | not measured |
 | Engine: reading compiled code (`crates/wasm`) | included below | 96% |
 | Engine: finding who must sign (`callers.rs`) | included below | 94% |
@@ -277,7 +277,7 @@ All commands are listed in [docs/commands.md](docs/commands.md).
 
 - **Real:** all mainnet data, read live or replayed from saved mainnet responses. The demo says which steps are which.
 - **Testnet:** the registry that stores the fingerprints, the guard and the exit with the contracts we made to test them, and Lever's own small demo protocol, which shows how a team can declare its powers on chain. No mainnet protocol has declared one yet.
-- **Not tested by outsiders yet:** nobody outside the team has reviewed or tested Lever, and we know of no outside users so far.
+- **Barely tested by outsiders:** Two people from outside tried Lever on 30 Dec 2026 and wrote down what they found: [the builder of Warden](https://github.com/leverwatch/lever/issues/1), another Stellar project, which we had also tested, and [a developer who knows us and entered the same hackathon](https://github.com/leverwatch/lever/issues/2). Both found the same misleading label, "can change now" on code that still has to wait. It is fixed, with most of what else they reported. The Warden builder says the test reinforces adding clear state badges and live on-chain checks to their own status page. We know of no other outside users.
 - **Drafted by us:** the powers lists for Blend, Soroswap, DeFindex and Aquarius, taken from their public docs with quotes and links. Those teams did not write or approve them.
 
 ## Limits
