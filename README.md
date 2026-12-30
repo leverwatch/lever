@@ -10,7 +10,7 @@
 
 A swap looks like one step. This real one can run 17 contracts, and one key can replace the code of the contract it calls, at once.
 
-- **See the keys.** Paste a transaction or an address. Lever shows who can change, pause or drain each contract, and the most your signature can cost you. *Live on mainnet, no wallet needed.*
+- **See the keys.** Paste a transaction or an address. Lever shows who can replace each contract's code, the power that can drain it, and the most your signature can cost you. Full reports on 22 main contracts add who can pause them and call each admin function. *Live on mainnet, no wallet needed.*
 - **Stop the payment.** If the code or the fee changes after you approve a payment, [Lever's guard](#stop-a-payment-if-the-contract-changes) refuses it. *On testnet.*
 - **Get out in time.** Sign your withdrawal in advance. If new code is scheduled, [anyone can send it for you](#get-out-before-the-new-code-arrives) while the old code still runs. *On testnet.*
 
@@ -107,6 +107,8 @@ Today you mostly have the protocol's own docs. The Soroswap docs we read never s
 
 ## Who it is for
 
+Two groups come first. **People with money in Stellar apps** cannot easily see who controls the contracts they rely on. **Wallets** can show them at the moment they sign, so nobody has to paste anything. The others below use the same answers.
+
 | Who | When they use it | What Lever tells them | Try it |
 | --- | --- | --- | --- |
 | **Someone about to swap or deposit** | Before they sign | The most the signature can cost, every contract the transaction can run, and who can change each one | [Open Check](https://leverwatch.pages.dev/sign.html) and press **A real swap** |
@@ -174,7 +176,7 @@ Two of the powers Lever looks for did not exist before 2026: validators can now 
 | --- | --- |
 | **Working product (30):** "Does it build, run and do what your README says?" | The live site needs no wallet. The engine is a [ready-made download](#how-to-run) for Linux, Mac and Windows, or one Docker command. GitHub runs its demo on every push. A keyless script [rechecks every published version](#check-our-work). The registry, the guard and the exit are live on testnet, and CI checks their source against the deployed code. |
 | **Innovation (25):** "Is this new for Stellar, or a real twist on a known idea?" | **It acts on what it finds.** [The guard](#stop-a-payment-if-the-contract-changes) refuses a payment if a contract changed after you approved it. [The exit](#get-out-before-the-new-code-arrives) pays a stranger to send your withdrawal while new code is still waiting. **It proves its answers.** Lever simulates the upgrade itself to see whose signature it takes, tries to skip each safety wait, and runs your swap under code that is scheduled but not live. **It says what will happen first.** It records on Stellar [what waiting code will pay](#know-what-the-new-code-pays-before-it-goes-live), and [which contract new code is for](#spot-new-code-before-the-switch), before the switch. Then it shows how each one turned out. |
-| **Market fit (25):** "Who is it for, and would they actually use it?" | Anyone about to sign, and the wallets and apps that serve them, with the check [on npm](https://www.npmjs.com/package/lever-check). [Each user and when they need it](#who-it-is-for). It answers a need SDF's own standards describe, for every contract in StellarExpert's directory. |
+| **Market fit (25):** "Who is it for, and would they actually use it?" | **Who:** people with money in Stellar apps, and the wallets that ask them to sign ([each user, and when](#who-it-is-for)). **Why they would use it:** they rely on more than they can see. On 30 Dec, one real wallet's last 200 transactions had run 43 contracts, and 16 of those had new code waiting ([see it](https://leverwatch.pages.dev/wallet.html)). SDF's own standards say users should be able to see such powers. **What it takes:** a person pastes an address, with no wallet connection. A wallet adds [one npm package](https://www.npmjs.com/package/lever-check) and its users paste nothing. Lever is new, and [we say who has tried it so far](#what-is-real-and-what-is-not). |
 | **Code quality (20):** "Would another developer trust it and build on it?" | Separate crates for network reads, Wasm and the power map, and one file per command. [422 tests with their coverage](#tests-and-coverage), many on real mainnet contracts, a validator that uses none of Lever's code, pinned CI, an [internal security review](SECURITY.md), and [a list of what could go wrong](docs/threats.md) that names the test for each case, or says nothing stops it. |
 
 ## On-chain references
