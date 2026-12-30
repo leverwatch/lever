@@ -218,7 +218,7 @@ An outside service has checked one part too. [Soroban Verifier](https://sv.block
 | Part | Tests | Lines covered |
 | --- | --- | --- |
 | Guard, exit, registry and demo protocol contracts | 56 | **100%** |
-| Site: reading and checking a transaction, a wallet, a signer, the forecast or the early calls (their page display code is not unit tested) | 140 | 94%, before the forecast |
+| Site: reading and checking a transaction, a wallet, a signer, the forecast or the early calls (their page display code is not unit tested; instead, GitHub [opens every page in Chrome](https://github.com/leverwatch/lever-web/blob/main/scripts/live-check.mjs) on each push, at desktop and phone width) | 140 | 94%, before the forecast |
 | Forecast: scheduled or uploaded code on a copy of mainnet | 17 | not measured |
 | Engine: reading compiled code (`crates/wasm`) | included below | 96% |
 | Engine: finding who must sign (`callers.rs`) | included below | 94% |
