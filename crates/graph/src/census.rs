@@ -433,7 +433,7 @@ mod tests {
     /// call it off, and take the caller as an argument: 7 has nothing scheduled, 8 does, 9 does
     /// not store its admin. 10 has an upgrade scheduled and can only call it off.
     /// 11 has a wait that its emergency switch removes. 12 has an upgrade scheduled and refuses
-    /// another until that one is called off.
+    /// another until that one is called off. 13 is like 12, and has a second way to upgrade.
     struct Chain {
         /// Weights of the admin's keys, and the weight a contract call needs. None: not readable.
         keys: Option<(Vec<u8>, u8)>,
@@ -476,7 +476,7 @@ mod tests {
         if matches!(contract, 8 | 10) {
             all.push(entry("UpgradeDeadline", ScVal::U64(READY)));
         }
-        if contract == 12 {
+        if matches!(contract, 12 | 13) {
             all.push(entry("UpgradeDeadline", ScVal::U64(SOON)));
         }
         (contract >= 7).then(|| ScMap(all.try_into().unwrap()))
@@ -625,7 +625,7 @@ mod tests {
         };
         let storage = storage(h[0]);
         let executable = match h[0] {
-            1 | 2 | 6 | 10..=12 => ContractExecutable::Wasm(Hash(*h)),
+            1 | 2 | 6 | 10..=13 => ContractExecutable::Wasm(Hash(*h)),
             7..=9 => ContractExecutable::Wasm(Hash([7; 32])),
             3 => ContractExecutable::StellarAsset,
             4 => ContractExecutable::ExternalRef(ContractExecutableExternalRef {
@@ -741,14 +741,16 @@ mod tests {
                     if function == "commit_upgrade" {
                         answer["stateChanges"] =
                             json!([{ "key": "", "after": deadline_written(11) }]);
-                        // contract 12 has one waiting, and says so to everyone
-                        if asked_of(body) == contract(12) {
+                        // contracts 12 and 13 have one waiting, and say so to everyone
+                        if [contract(12), contract(13)].contains(&asked_of(body)) {
                             answer["error"] = json!("another upgrade is waiting");
                         }
                     }
                     if batch == ["revert_upgrade", "commit_upgrade"] {
-                        answer["stateChanges"] =
-                            json!([{ "key": "", "after": deadline_written(12) }]);
+                        answer["stateChanges"] = json!([
+                            { "key": "", "after": deadline_written(12) },
+                            { "key": "", "after": deadline_written(13) }
+                        ]);
                     }
                     let early = has("apply_upgrade") && !has("set_emergency_mode");
                     if function == "apply_upgrade" || early {
@@ -817,6 +819,7 @@ mod tests {
                 "02" => Ok(wat::parse_str("(module (func (export \"get\")))").unwrap()),
                 "07" => Ok(code_with(&["commit_upgrade", "revert_upgrade"])),
                 "0a" => Ok(code_with(&["revert_upgrade"])),
+                "0d" => Ok(code_with(&["upgrade", "commit_upgrade", "revert_upgrade"])),
                 "0c" => Ok(code_with(&[
                     "apply_upgrade",
                     "commit_upgrade",
@@ -981,6 +984,15 @@ mod tests {
         assert_eq!(e.wait_seconds, Some(3 * 86_400));
         assert_eq!(chain.restarts.load(Ordering::Relaxed), 1);
         assert!(!path.at_once && !e.one_key && e.error.is_none(), "{e:?}");
+    }
+
+    #[test]
+    fn scheduling_again_is_listed_beside_another_way_to_upgrade() {
+        let chain = Chain::new(Some((vec![1], 1)), true);
+        let e = &census(&chain, &Shelf::new(0), &[13], 1)[0];
+        let names: Vec<&str> = e.upgrade.iter().map(|u| u.function.as_str()).collect();
+        assert_eq!(names, ["upgrade", "commit_upgrade"], "{e:?}");
+        assert_eq!(e.wait_seconds, Some(3 * 86_400));
     }
 
     #[test]
