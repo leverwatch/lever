@@ -67,6 +67,12 @@ So for these payments, this upgrade looks harmless. We recorded that [on Stellar
 
 **Try it:** open [the forecast](https://leverwatch.pages.dev/forecast.html), or check it with no keys: `node scripts/forecast.mjs` in [lever-web](https://github.com/leverwatch/lever-web#the-forecast). It covers these swaps and withdrawals, not everything the new code can do. [How it works and its limits](https://github.com/leverwatch/lever-contracts#forecast).
 
+### And when nobody has to wait
+
+Most contracts can switch code with no notice. But on Stellar the new code has to be uploaded first, so Lever reads every upload on mainnet, works out which contract it is for, and records that on testnet before the switch. Then it runs calls people really made to that contract on a copy of mainnet, with the old and the new code, and shows what differs.
+
+On the 21 new codes that went live in the week to 30 Dec, the rule names the right contract for 14, a wrong one for 1, and none for 6 (`node scripts/early-past.mjs` in lever-web, about a minute). It has been running live since 30 Dec, 02:04 UTC, and [every call it makes is on one page](https://leverwatch.pages.dev/early.html), right or wrong. Someone who uploads and switches within seconds can still beat it.
+
 ## Why it matters
 
 Stolen upgrade keys have already cost users on other chains:
@@ -207,13 +213,13 @@ An outside service has checked one part too. [Soroban Verifier](https://sv.block
 
 ## Tests and coverage
 
-398 tests, run on every push. Line coverage, measured on 29 Dec 2026:
+413 tests, run on every push. Line coverage, measured on 29 Dec 2026:
 
 | Part | Tests | Lines covered |
 | --- | --- | --- |
 | Guard, exit, registry and demo protocol contracts | 56 | **100%** |
-| Site: reading and checking a transaction, a wallet, a signer or the forecast (its page display code is not unit tested) | 126 | 94%, before the forecast |
-| Forecast: scheduled code on a copy of mainnet | 12 | not measured |
+| Site: reading and checking a transaction, a wallet, a signer, the forecast or the early calls (their page display code is not unit tested) | 136 | 94%, before the forecast |
+| Forecast: scheduled or uploaded code on a copy of mainnet | 17 | not measured |
 | Engine: reading compiled code (`crates/wasm`) | included below | 96% |
 | Engine: finding who must sign (`callers.rs`) | included below | 94% |
 | Engine: trying to skip a wait (`skip.rs`) | included below | 97% |
