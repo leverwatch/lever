@@ -10,15 +10,19 @@
 
 A swap looks like one step. This real one can run 17 contracts, and one key can replace the code of the contract it calls, at once.
 
-- **See the keys.** Paste a transaction or an address. Lever shows who can replace each contract's code, the power that can drain it, and the most your signature can cost you. For the 22 contracts it maps in full, it also shows who can pause them. *Live on mainnet, no wallet needed.*
+Lever is a website for anyone with money in Stellar apps, an npm package for wallets, and two contracts on testnet that act when code changes.
+
+- **See the keys.** Paste a transaction or an address. Lever shows who can replace each contract's code, because new code can take the money a contract holds. It also shows the most your signature can cost you. For the 22 contracts it maps in full, it also shows who can pause them. *Live on mainnet, no wallet needed.*
 - **Stop the payment.** If the code or the fee changes after you approve a payment, [Lever's guard](#stop-a-payment-if-the-contract-changes) refuses it. *On testnet.*
 - **Get out in time.** Sign your withdrawal in advance. If new code is scheduled, [anyone can send it for you](#get-out-before-the-new-code-arrives) while the old code still runs. *On testnet.*
 
 [![The Check page on a real swap: this transaction can run 17 contracts, one can have its code replaced at once by a single key, five more can have their code replaced](docs/images/check-swap.png)](https://leverwatch.pages.dev/sign.html#try=1)
 
+*Taken on 26 Dec 2026. The live page shows today's state.*
+
 ## What Lever found on mainnet
 
-- **New code is waiting for 205 Aquarius contracts, ready from 1 Jan 2027, 08:34 UTC.** Their 2-of-3 admin scheduled it on 29 Dec, in 15 transactions ([one with 32 contracts](https://stellarchain.io/transactions/9d81c21a92a21f2dc9b846c90157bce93f4118d4dd3fba6d58f6ed8a36a056fb)). Lever's watcher published it about an hour later. The admin can still call it off, or skip the wait with the emergency key. To see what it changes for you, open [Check](https://leverwatch.pages.dev/sign.html) and press **A swap with new code waiting**. Lever's [forecast](#know-what-the-new-code-pays-before-it-goes-live) is that it pays the same.
+- **New code is waiting for 205 Aquarius contracts, ready from 1 Jan 2027, 08:34 UTC.** Their 2-of-3 admin scheduled it on 29 Dec, in 15 transactions ([one with 32 contracts](https://stellarchain.io/transactions/9d81c21a92a21f2dc9b846c90157bce93f4118d4dd3fba6d58f6ed8a36a056fb)). Lever's watcher published it about an hour later. The admin can still call it off, or skip the wait with the emergency key. Lever's [forecast](#know-what-the-new-code-pays-before-it-goes-live) is that it pays the same, and [this page](https://leverwatch.pages.dev/forecast.html) shows it for each pool.
 - **One signature can replace the code of 51 contracts at once, across 24 projects.** Lever checked all 470 contracts in StellarExpert's public directory. [Search them](https://leverwatch.pages.dev/directory.html).
 - **At least one of those keys has been used.** On 23 Nov 2026 a single key replaced the code of the Soroswap aggregator v3. That code is what runs today. [See the transaction](https://stellarchain.io/transactions/a63e8e58a88623b4a22a0a4cab19c1514ebcc0d28702f04e384bc615e634ad33).
 - **A safety wait can often be skipped.** 213 of the 470 contracts make an upgrade wait, most for 3 days. In simulation, Lever got past that wait on 206 of them. 205 are Aquarius contracts, where it takes the emergency key and the 2-of-3 admin. The other, from Normal, takes a single key.
@@ -39,9 +43,11 @@ On Stellar you can approve a call and let a relayer, a wallet's backend or an ag
 | The fee, from 1% to 90% | **Goes through.** The shop gets 10 XLM, the admin 90 ([transaction](https://stellar.expert/explorer/testnet/tx/3aec7ed1a817a5967ed48f82e6056bc5e2501209c492d5e6eb193ef13540449b)) | **Refused.** The user loses nothing ([transaction](https://stellar.expert/explorer/testnet/tx/be2d1d0a41238517cc1dab92c8feb6edcabbea99292fbb77ed4111553063da38)) |
 | The code | **Goes through.** The shop gets 10 XLM, the admin 90 ([transaction](https://stellar.expert/explorer/testnet/tx/bb813305b4a6d07edb9087cbed83841f1ea8484a5aedb27d4e427e9da054a630)) | **Refused.** The user loses nothing ([transaction](https://stellar.expert/explorer/testnet/tx/430a5c88300416f0f60c3c26d5b59d82b0221435a818b8f91db347ffe0276836)) |
 
+This is about approvals that someone else sends later. A transaction you fully prepared yourself already fails if the code changes, but not if a fee does.
+
 **Try it:** press "Run this test now" on [the home page](https://leverwatch.pages.dev/#guard). Your browser sends these payments itself, with test accounts it makes. No wallet needed.
 
-The check and the guard work together. [Check](https://leverwatch.pages.dev/sign.html) finds who could change each contract in your transaction, then "Make the pins" lists the code and settings to hold each one to. You sign the call together with those pins, and nobody can remove them later. The guard is on testnet only. [How it works and its limits](https://github.com/leverwatch/lever-contracts#guard).
+The check and the guard work together. [Check](https://leverwatch.pages.dev/sign.html) finds who could change each contract in your transaction, then "Make the pins" lists the code and settings to hold each one to: those are its pins. You sign the call together with those pins, and nobody can remove them later. The guard is on testnet only. [How it works and its limits](https://github.com/leverwatch/lever-contracts#guard).
 
 ### Get out before the new code arrives
 
@@ -61,7 +67,7 @@ On testnet, two people saved 1,000 XLM each in the same pool, and its admin sche
 Lever puts the waiting Aquarius code in place on a copy of mainnet, and asks every pool the same questions before and after. On 30 Dec 2026:
 
 - **It installs on all 205 contracts**, and all 160 pools that hold money quote the same amounts with it. 10 XLM gave 1.0982175 USDC, before and after.
-- **19 real depositors' withdrawals pay the same too.** On the copy, Lever Exit got each of them out of the real pool's code before the upgrade.
+- **19 real depositors' withdrawals pay the same too** (the number changes as people deposit and leave). On the copy, Lever Exit got each of them out of the real pool's code before the upgrade.
 
 So for these payments, this upgrade looks harmless. We recorded that [on Stellar](https://stellar.expert/explorer/testnet/tx/73bf1b6edcd6bd90df028f21510560dd988b6d80cceb151641085c1910380f3f) more than two days before the code can go live. Lever refreshes the forecast until then, and puts the real numbers beside it afterwards, misses included.
 
@@ -88,11 +94,19 @@ Today you mostly have the protocol's own docs. The Soroswap docs we read never s
 
 ## Judges: start here
 
+**Short on time? Three steps, about 4 minutes, nothing to install:**
+
+1. [Check a real swap](https://leverwatch.pages.dev/sign.html#try=1). It runs by itself.
+2. [Run the guard test](https://leverwatch.pages.dev/#guard): one press, and a changed contract is refused.
+3. [Run the exit test](https://leverwatch.pages.dev/#exit): one press, and one person gets out while the other loses everything.
+
+Everything else, one row each:
+
 | Do this | What you will see | Time | You need |
 | --- | --- | --- | --- |
 | Watch the [demo video](https://www.youtube.com/watch?v=J7_agKoUnVM) | What Lever finds and how, and the guard refusing a payment on testnet (AI-generated voice, captions on screen) | 2.5 minutes | nothing |
-| [Open a real swap, and the check runs by itself](https://leverwatch.pages.dev/sign.html#try=1) | The most that can leave the account (10 XLM), all 17 contracts the swap can run, and who can change each one, or that it is not confirmed. For what waiting code would change, open [a swap with new code waiting](https://leverwatch.pages.dev/sign.html#try=3) | 1 minute | nothing |
-| On the same page, press **A swap with new code waiting** | What 1 XLM buys today, and what it would buy once the scheduled code of 2 contracts is live. If that upgrade has landed or been called off since, the page shows no such box | 1 minute | nothing |
+| [Open a real swap, and the check runs by itself](https://leverwatch.pages.dev/sign.html#try=1) | The most that can leave the account (10 XLM), all 17 contracts the swap can run, and who can change each one, or that it is not confirmed. This swap is from 26 Dec and its account has dropped USDC since, so the page can't also try the new code on it | 1 minute | nothing |
+| Open [a swap with new code waiting](https://leverwatch.pages.dev/sign.html#try=3) | What 1 XLM buys today, and what it would buy with the scheduled code of 2 contracts. They belong to a second deployment labelled Aquarius, not to the 205 above, and their code has been ready since 26 Dec. If that upgrade has landed or been called off since, the page shows no such box | 1 minute | nothing |
 | Open [Wallet](https://leverwatch.pages.dev/wallet.html) and press **A wallet that swaps**, or paste your own Stellar address | Every contract its last 200 transactions ran, who can change each one, which waits can be skipped, and what changed since an earlier reading | 1 minute | nothing |
 | Open [Signers](https://leverwatch.pages.dev/signer.html) and press **See them** on the first row | Every contract one signer has a part in changing, and whether it needs anyone else | 1 minute | nothing |
 | Open the [home page](https://leverwatch.pages.dev/). Under the address box, press **AllBridge**, **An Aquarius pool** or **Blend's pool factory**. Or paste any contract address and press **Check it** | Three different answers: replaceable at once by one key, new code scheduled (or normally after 3 days, when none is waiting), and never | 1 minute | nothing |
@@ -113,7 +127,7 @@ Two groups come first. **People with money in Stellar apps** cannot easily see w
 | --- | --- | --- | --- |
 | **Someone about to swap or deposit** | Before they sign | The most the signature can cost, every contract the transaction can run, and who can change each one | [Open Check](https://leverwatch.pages.dev/sign.html) and press **A real swap** |
 | **Anyone who already uses Stellar apps** | When they want to know what they rely on, and each time they come back | Every contract their latest transactions ran, who can change each one, and what changed since their last visit. No wallet connection | [Open Wallet](https://leverwatch.pages.dev/wallet.html) and paste your address, or press **A wallet that swaps** |
-| **Wallets and apps** | On each transaction | The check, what new code still waiting would do to the call, and the guard's list, on npm as [`lever-check`](https://www.npmjs.com/package/lever-check), with no outside dependencies | `npm install lever-check`, then [copy the code](https://github.com/leverwatch/lever-web#check-before-you-sign-in-your-own-wallet-or-app) |
+| **Wallets and apps** | On each transaction | The check (with Lever's published data, it also names who must sign), what new code still waiting would do to the call, and the guard's list, on npm as [`lever-check`](https://www.npmjs.com/package/lever-check), with no outside dependencies | `npm install lever-check`, then [copy the code](https://github.com/leverwatch/lever-web#check-before-you-sign-in-your-own-wallet-or-app) |
 | **Relayers, passkey wallets and agents** | When they send a call the user approved earlier | Whether the code and settings are still what the user checked. If not, the guard contract refuses the call | [Run the test](https://leverwatch.pages.dev/#guard) |
 | **Anyone with savings in a pool** | Once, when they deposit | Nothing to watch: a withdrawal signed in advance can be sent for them when new code is waiting (testnet) | [Run the test](https://leverwatch.pages.dev/#exit) |
 | **Aggregators, vaults and lending markets** | Before they route money through a contract, and after | How many keys control it, plus a [feed](https://leverwatch.pages.dev/alerts.html) of upgrades and changes | [Check AllBridge's contract](https://leverwatch.pages.dev/?check=CAWGFKEL4XSE7JHVZLFIXSDVK7HNI57VFU4OPVRV7NHECRXCZ3ZNDNTR), or [search for yours](https://leverwatch.pages.dev/directory.html) |
@@ -154,7 +168,7 @@ The same reading works on code that is not live yet. `lever compare` shows what 
 
 The full method, with the source file for each part, is in [docs/how-it-works.md](docs/how-it-works.md).
 
-## Why it only works on Stellar
+## What it uses from Stellar
 
 Two of the powers Lever looks for did not exist before 2026: validators can now freeze a contract's data (Protocol 26), and one update can now change a whole fleet of contracts (Protocol 28). Both help teams, and both are new things a user should be able to see.
 
@@ -168,15 +182,15 @@ Two of the powers Lever looks for did not exist before 2026: validators can now 
 | Catch upgrades as they happen | `executable_update` system events | `crates/graph/src/watch.rs` |
 | Refuse a call when a contract's code or settings changed | A contract can read the code hash another contract runs now, and ask it for a setting such as its fee. A signed approval covers the whole call, pins included | [lever-contracts](https://github.com/leverwatch/lever-contracts/blob/main/contracts/guard/src/lib.rs) |
 | Send a withdrawal its owner signed in advance | The owner's authorization covers the order and not the sender, so anyone can send it, and the sender is paid in the same transaction | [lever-contracts](https://github.com/leverwatch/lever-contracts/blob/main/contracts/exit/src/lib.rs) |
-| Let a protocol sign its powers on chain | A Soroban registry where each address records its own manifest hash; Lever counts only declarations by addresses that hold a role in the contract | [lever-contracts](https://github.com/leverwatch/lever-contracts) |
+| Let a protocol sign its powers on chain | A Soroban registry where each address records the hash of its own list of powers (a manifest); Lever counts only declarations by addresses that hold a role in the contract | [lever-contracts](https://github.com/leverwatch/lever-contracts) |
 
 ## How it meets the judging criteria
 
 | Scored | Where to look |
 | --- | --- |
 | **Working product (30):** "Does it build, run and do what your README says?" | The live site needs no wallet. The engine is a [ready-made download](#how-to-run) for Linux, Mac and Windows, or one Docker command. GitHub runs its demo on every push. A keyless script [rechecks every published version](#check-our-work). The registry, the guard and the exit are live on testnet, and CI checks their source against the deployed code. |
-| **Innovation (25):** "Is this new for Stellar, or a real twist on a known idea?" | **It acts on what it finds.** [The guard](#stop-a-payment-if-the-contract-changes) refuses a payment if a contract changed after you approved it. [The exit](#get-out-before-the-new-code-arrives) pays a stranger to send your withdrawal while new code is still waiting. **It proves its answers.** Lever simulates the upgrade itself to see whose signature it takes, tries to skip each safety wait, and runs your swap under code that is scheduled but not live. **It says what will happen first.** It records on Stellar [what waiting code will pay](#know-what-the-new-code-pays-before-it-goes-live), and [which contract new code is for](#spot-new-code-before-the-switch), before the switch. Then it shows how each one turned out. |
-| **Market fit (25):** "Who is it for, and would they actually use it?" | **Who:** people with money in Stellar apps, and the wallets that ask them to sign ([each user, and when](#who-it-is-for)). **Why they would use it:** they rely on more than they can see. On 30 Dec, one real wallet's last 200 transactions had run 43 contracts, and 16 of those had new code waiting ([see it](https://leverwatch.pages.dev/wallet.html)). SDF's own standards say users should be able to see such powers. **What it takes:** a person pastes an address, with no wallet connection. A wallet adds [one npm package](https://www.npmjs.com/package/lever-check) and its users paste nothing. Lever is new, and [we say who has tried it so far](#what-is-real-and-what-is-not). |
+| **Innovation (25):** "Is this new for Stellar, or a real twist on a known idea?" | **It acts on what it finds.** [The guard](#stop-a-payment-if-the-contract-changes) refuses a payment if a contract changed after you approved it. [The exit](#get-out-before-the-new-code-arrives) pays a stranger to send your withdrawal while new code is still waiting. **It tests its answers.** Lever simulates the upgrade itself to see whose signature it takes, tries to skip each safety wait, and runs your swap under code that is scheduled but not live. **It says what will happen first.** It records on Stellar [what waiting code will pay](#know-what-the-new-code-pays-before-it-goes-live), and [which contract new code is for](#spot-new-code-before-the-switch), before the switch. Then it shows how each one turned out. |
+| **Market fit (25):** "Who is it for, and would they actually use it?" | **Who:** people with money in Stellar apps, and the wallets that ask them to sign ([each user, and when](#who-it-is-for)). **Would they use it?** A developer who tried it on 30 Dec [wrote](https://github.com/leverwatch/lever/issues/2): "Yes, before signing a large swap or a deposit on an app I don't know." They would use it more inside their wallet. They know the builder and also entered this hackathon. **Why:** people rely on more than they can see. On 30 Dec, the busy sample wallet on our [Wallet page](https://leverwatch.pages.dev/wallet.html) had run 43 contracts in its last 200 transactions, and 16 had new code waiting. SDF's own standards say users should be able to see such powers. **Inside a wallet:** [one npm package](https://www.npmjs.com/package/lever-check) shows which contracts can change, what is scheduled and the most a signature can cost. To name who must sign, the wallet also [loads Lever's published data](https://github.com/leverwatch/lever-web#check-before-you-sign-in-your-own-wallet-or-app). No wallet has added it yet. |
 | **Code quality (20):** "Would another developer trust it and build on it?" | Separate crates for network reads, Wasm and the power map, and one file per command. [423 tests with their coverage](#tests-and-coverage), many on real mainnet contracts, a validator that uses none of Lever's code, pinned CI, an [internal security review](SECURITY.md), and [a list of what could go wrong](docs/threats.md) that names the test for each case, or says nothing stops it. |
 
 ## On-chain references
@@ -217,33 +231,9 @@ An outside service has checked one part too. [Soroban Verifier](https://sv.block
 
 ## Tests and coverage
 
-423 tests, run on every push. All but the forecast's 17 also run on Windows. GitHub also measures line coverage of the contracts and the engine each time, and fails the push if the contracts drop below 100% or the engine below 80%. The site was measured on 29 Dec 2026.
+423 tests run on every push: 56 for the contracts, 209 for the engine, 141 for the site and 17 for the forecast. All but the forecast's 17 also run on Windows. A push fails if line coverage of our four contracts drops below **100%**, or of the engine below 80%.
 
-| Part | Tests | Lines covered |
-| --- | --- | --- |
-| Guard, exit, registry and demo protocol contracts | 56 | **100%** |
-| Site: reading and checking a transaction, a wallet, a signer, the forecast or the early calls (their page display code is not unit tested; instead, GitHub [opens every page in Chrome](https://github.com/leverwatch/lever-web/blob/main/scripts/live-check.mjs) on each push, at desktop and phone width) | 141 | 94%, before the forecast |
-| Forecast: scheduled or uploaded code on a copy of mainnet | 17 | not measured |
-| Engine: reading compiled code (`crates/wasm`) | included below | 96% |
-| Engine: finding who must sign (`callers.rs`) | included below | 94% |
-| Engine: trying to skip a wait (`skip.rs`) | included below | 97% |
-| Engine: the directory scan (`census.rs`) | included below | 96% |
-| Engine, all of it | 209 | 80% |
-
-Most of the engine's gap is the command line itself and code that reads the live network. The demo runs the main commands on every push, and Lever's answers are checked against [real upgrades](docs/how-it-works.md#checking-the-answers-against-real-upgrades).
-
-We also break the code on purpose, one small change at a time, and see whether a test notices ([cargo-mutants](https://github.com/sourcefrog/cargo-mutants)). This found real gaps in our tests, now closed. GitHub runs it again when this code changes and every week, for [the engine](https://github.com/leverwatch/lever/actions/workflows/planted-bugs.yml) and [the contracts](https://github.com/leverwatch/lever-contracts/actions/workflows/planted-bugs.yml), and fails if a single change goes unnoticed. Changes that did not compile are left out.
-
-| Part | Breaks the tests caught |
-| --- | --- |
-| Guard, registry and demo protocol contracts | **30 of 30** |
-| Exit contract | **51 of 51** |
-| Engine: reading compiled code | **126 of 126** |
-| Engine: finding who must sign, and the wait (`callers.rs`, `account.rs`) | **111 of 111** |
-| Engine: trying to skip a wait (`skip.rs`) | **39 of 39** |
-| Engine: the directory scan (`census.rs`) | **36 of 36** |
-
-To measure it yourself, with [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov): `cargo run -p lever-cli -- fetch-wasm`, then `cargo llvm-cov --workspace -- --include-ignored`.
+We also break the code on purpose, one small change at a time, to see whether a test notices. The tests catch **all 393** changes that compile, and GitHub repeats this every week. The full tables, the gaps, and how to measure it yourself are in [docs/testing.md](docs/testing.md).
 
 ## How to run
 
@@ -255,6 +245,8 @@ You need an internet connection. There are no environment variables, keys or acc
 curl -fsSL https://github.com/leverwatch/lever/releases/latest/download/lever-x86_64-linux.tar.gz | tar xz
 cd lever && ./demo.sh
 ```
+
+Step 5 of the demo is a quick live read, so it names no signers. To see them live, run `./lever scan CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4` in the same folder.
 
 **On Windows,** in PowerShell:
 
@@ -301,7 +293,7 @@ All commands are listed in [docs/commands.md](docs/commands.md).
 - When Lever says a wait was not skipped, it means every attempt was refused. Another way may exist. A wait kept by a separate timelock contract is read, not tested.
 - The result under waiting code is for your call at that moment. The same result does not prove the new code is safe.
 - The directory is the contracts StellarExpert lists, not every contract on Stellar.
-- The fingerprints live on testnet, which Stellar resets a few times a year. None is left for 2026. After a reset, the old records are gone from the network and new ones start again.
+- The fingerprints live on testnet, which Stellar resets a few times a year. The [2027 dates](https://developers.stellar.org/docs/networks) are not announced yet. A reset removes the records, the guard and the exit, and we would deploy them again.
 - The fingerprints prove when data was published, not that it is right. That is what the validator is for.
 - "The most you can lose" covers this signature only: not the network fee, allowances you gave earlier, or money a contract already holds. For a token that is not a Stellar asset, the token's own code keeps the limit, and Lever says so.
 - The guard holds only what you pin, and a setting only if the contract lets others read it. When only the code changes, a transaction fully prepared before the change already fails on Stellar without it.
