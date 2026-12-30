@@ -4,7 +4,7 @@
 
 **[See a real swap checked, live](https://leverwatch.pages.dev/sign.html#try=1)** · **[Demo video, 2.5 minutes](https://www.youtube.com/watch?v=J7_agKoUnVM)** · **[Judges: start here](#judges-start-here)**
 
-[Live site](https://leverwatch.pages.dev/) · [Get out in time: run the test](https://leverwatch.pages.dev/#exit) · [Search 470 contracts](https://leverwatch.pages.dev/directory.html) · [Verify it yourself](#check-our-work) · [How it works](docs/how-it-works.md)
+[Live site](https://leverwatch.pages.dev/) · [Get out in time: run the test](https://leverwatch.pages.dev/#exit) · [What the waiting code will pay](https://leverwatch.pages.dev/forecast.html) · [Search 470 contracts](https://leverwatch.pages.dev/directory.html) · [Verify it yourself](#check-our-work) · [How it works](docs/how-it-works.md)
 
 [![ci](https://github.com/leverwatch/lever/actions/workflows/ci.yml/badge.svg)](https://github.com/leverwatch/lever/actions/workflows/ci.yml) Built for Stellar Hacks: Full Orbit.
 
@@ -18,7 +18,7 @@ A swap looks like one step. This real one can run 17 contracts, and one key can 
 
 ## What Lever found on mainnet
 
-- **New code is waiting for 205 Aquarius contracts, ready from 1 Jan 2027, 08:34 UTC.** Their 2-of-3 admin scheduled it on 29 Dec, in 15 transactions ([one with 32 contracts](https://stellarchain.io/transactions/9d81c21a92a21f2dc9b846c90157bce93f4118d4dd3fba6d58f6ed8a36a056fb)). Lever's watcher published it about an hour later. The admin can still call it off, or skip the wait with the emergency key. To see what it changes for you, open [Check](https://leverwatch.pages.dev/sign.html) and press **A real swap**.
+- **New code is waiting for 205 Aquarius contracts, ready from 1 Jan 2027, 08:34 UTC.** Their 2-of-3 admin scheduled it on 29 Dec, in 15 transactions ([one with 32 contracts](https://stellarchain.io/transactions/9d81c21a92a21f2dc9b846c90157bce93f4118d4dd3fba6d58f6ed8a36a056fb)). Lever's watcher published it about an hour later. The admin can still call it off, or skip the wait with the emergency key. To see what it changes for you, open [Check](https://leverwatch.pages.dev/sign.html) and press **A real swap**. Lever's [forecast](#know-what-the-new-code-pays-before-it-goes-live) is that it pays the same.
 - **One signature can replace the code of 51 contracts at once, across 24 projects.** Lever checked all 470 contracts in StellarExpert's public directory. [Search them](https://leverwatch.pages.dev/directory.html).
 - **At least one of those keys has been used.** On 23 Nov 2026 a single key replaced the code of the Soroswap aggregator v3. That code is what runs today. [See the transaction](https://stellarchain.io/transactions/a63e8e58a88623b4a22a0a4cab19c1514ebcc0d28702f04e384bc615e634ad33).
 - **A safety wait can often be skipped.** 213 of the 470 contracts make an upgrade wait, most for 3 days. In simulation, Lever got past that wait on 206 of them. 205 are Aquarius contracts, where it takes the emergency key and the 2-of-3 admin. The other, from Normal, takes a single key.
@@ -56,6 +56,17 @@ On testnet, two people saved 1,000 XLM each in the same pool, and its admin sche
 
 **Try it:** press "Run this test now" under Lever Exit on [the home page](https://leverwatch.pages.dev/#exit). It helps only if the new code has to wait, and if a watcher you named reports it in time. We run the first three watchers ourselves, on Cloudflare, GitHub and Render. It is on testnet only. [How it works and its limits](https://github.com/leverwatch/lever-contracts#exit).
 
+### Know what the new code pays before it goes live
+
+Lever puts the waiting Aquarius code in place on a copy of mainnet, and asks every pool the same questions before and after. On 30 Dec 2026:
+
+- **It installs on all 205 contracts**, and all 160 pools that hold money quote the same amounts with it. 10 XLM gave 1.0982175 USDC, before and after.
+- **19 real depositors' withdrawals pay the same too.** On the copy, Lever Exit got each of them out of the real pool's code before the upgrade.
+
+So for these payments, this upgrade looks harmless. We recorded that [on Stellar](https://stellar.expert/explorer/testnet/tx/73bf1b6edcd6bd90df028f21510560dd988b6d80cceb151641085c1910380f3f) more than two days before the code can go live. Lever refreshes the forecast until then, and puts the real numbers beside it afterwards, misses included.
+
+**Try it:** open [the forecast](https://leverwatch.pages.dev/forecast.html), or check it with no keys: `node scripts/forecast.mjs` in [lever-web](https://github.com/leverwatch/lever-web#the-forecast). It covers these swaps and withdrawals, not everything the new code can do. [How it works and its limits](https://github.com/leverwatch/lever-contracts#forecast).
+
 ## Why it matters
 
 Stolen upgrade keys have already cost users on other chains:
@@ -83,6 +94,7 @@ Today you mostly have the protocol's own docs. The Soroswap docs we read never s
 | Open the [Soroswap aggregator v3 report](https://leverwatch.pages.dev/contract.html?id=CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4) | The path down to one key, with the evidence for each step | 1 minute | nothing |
 | Press **Run this test now** on the [home page](https://leverwatch.pages.dev/#guard), under Lever Guard | Your browser sends an approved payment on testnet after the contract's fee is raised, and after its code is replaced. The guard refuses both | 1 minute | nothing |
 | Press **Run this test now** on the [home page](https://leverwatch.pages.dev/#exit), under Lever Exit | Two people in the same pool on testnet. Bad new code is scheduled: the one who signed in advance gets out, the other loses everything | 1.5 minutes | nothing |
+| Open the [forecast](https://leverwatch.pages.dev/forecast.html) | What the code waiting for 205 Aquarius contracts will pay, recorded on Stellar before it goes live, then the real numbers beside it | 1 minute | nothing |
 | [Download `lever`](#how-to-run) and run its demo, on Linux or a Mac | The engine, on recorded and live mainnet data | 1 minute | a terminal |
 | Or build it yourself: `docker build -t lever . && docker run --rm lever` here | The same demo, built from this source | 4 to 7 minutes | Docker |
 
@@ -195,12 +207,13 @@ An outside service has checked one part too. [Soroban Verifier](https://sv.block
 
 ## Tests and coverage
 
-372 tests, run on every push. Line coverage, measured on 29 Dec 2026:
+397 tests, run on every push. Line coverage, measured on 29 Dec 2026:
 
 | Part | Tests | Lines covered |
 | --- | --- | --- |
 | Guard, exit, registry and demo protocol contracts | 56 | **100%** |
-| Site: reading and checking a transaction, a wallet or a signer (its page display code is not unit tested) | 112 | 94% |
+| Site: reading and checking a transaction, a wallet, a signer or the forecast (its page display code is not unit tested) | 126 | 94%, before the forecast |
+| Forecast: scheduled code on a copy of mainnet | 11 | not measured |
 | Engine: reading compiled code (`crates/wasm`) | included below | 96% |
 | Engine: finding who must sign (`callers.rs`) | included below | 94% |
 | Engine: trying to skip a wait (`skip.rs`) | included below | 97% |
