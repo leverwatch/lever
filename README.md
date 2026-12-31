@@ -354,7 +354,7 @@ Lever builds on other people's work, with thanks:
 | [StellarExpert's public directory](https://github.com/stellar-expert/public-directory) | The names and the list of 470 contracts |
 | Stellar's Horizon, and the public RPC servers of Lightsail Network and Gateway.fm | Reading mainnet |
 | The price oracle that the mapped Blend pools use | Dollar values |
-| [Soroban Verifier](https://sv.blocksmith.co) | Rebuilding our four contracts from source, independently |
+| [Soroban Verifier](https://sv.blocksmith.co) | Rebuilding our contracts from source, independently: the exit and the guard (mainnet and testnet), the registry and the demo protocol (testnet) |
 | GitHub Actions, Cloudflare Pages and npm | Scheduled jobs, the site and the package |
 | Manrope, Newsreader and DM Mono, from Google Fonts | The site's text |
 | [Claude Code](https://claude.com/claude-code) | AI coding assistant, used to write, test and review the code. I directed the work and made the product decisions |
