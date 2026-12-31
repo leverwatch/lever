@@ -252,7 +252,7 @@ python3 scripts/validate.py --self-test && python3 scripts/validate.py
 
 The first compares every file with its fingerprint on Stellar testnet and ends in PASS or FAIL. The second reads mainnet live, so a mismatch can also mean the chain has changed. On 26 Dec 2026 all 8 reports agreed, and it caught every error planted to test it.
 
-An outside service has checked one part too. [Soroban Verifier](https://sv.blocksmith.co), listed in Stellar's docs, rebuilt our [guard](https://results.sv.blocksmith.co/reports/46df8bb41e0d1e2fcba6d89f19dda4e06db848e00bc2a575bb54302fb40907f3.json) and [demo protocol](https://results.sv.blocksmith.co/reports/ab8c45d8e5425c5eb1248836f0f9c45c77df5dd51b79db73066922fa8f3e1e60.json) from source and got exactly the deployed code. It does not judge whether the code is safe. The registry is rebuilt and compared by GitHub on every push ([why only there](https://github.com/leverwatch/lever-contracts#the-deployed-code-matches-this-source)).
+An outside service has checked the contracts too. [Soroban Verifier](https://sv.blocksmith.co), listed in Stellar's docs, rebuilt our [exit](https://results.sv.blocksmith.co/reports/37ad150b978876459cfa6bc5f114019f4c0866933276ee4f1c6ee0180e26997c.json), [guard](https://results.sv.blocksmith.co/reports/46df8bb41e0d1e2fcba6d89f19dda4e06db848e00bc2a575bb54302fb40907f3.json), [registry](https://results.sv.blocksmith.co/reports/f6609a962830b33139495d6802e3d9a7637451c35bd7ad2c72786b41e857521c.json) and [demo protocol](https://results.sv.blocksmith.co/reports/ab8c45d8e5425c5eb1248836f0f9c45c77df5dd51b79db73066922fa8f3e1e60.json) from source and got exactly the deployed code. For the exit and the guard, that is the code on mainnet as well as on testnet. It does not judge whether the code is safe.
 
 ## Tests and coverage
 
@@ -354,7 +354,7 @@ Lever builds on other people's work, with thanks:
 | [StellarExpert's public directory](https://github.com/stellar-expert/public-directory) | The names and the list of 470 contracts |
 | Stellar's Horizon, and the public RPC servers of Lightsail Network and Gateway.fm | Reading mainnet |
 | The price oracle that the mapped Blend pools use | Dollar values |
-| [Soroban Verifier](https://sv.blocksmith.co) | Rebuilding the guard and the demo protocol from source, independently |
+| [Soroban Verifier](https://sv.blocksmith.co) | Rebuilding our four contracts from source, independently |
 | GitHub Actions, Cloudflare Pages and npm | Scheduled jobs, the site and the package |
 | Manrope, Newsreader and DM Mono, from Google Fonts | The site's text |
 | [Claude Code](https://claude.com/claude-code) | AI coding assistant, used to write, test and review the code. I directed the work and made the product decisions |
