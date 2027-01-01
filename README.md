@@ -6,7 +6,7 @@
 
 *The live site checking a real swap, filmed on 1 Jan 2027. The swap is from 26 Dec. Press the picture to run the same check now.*
 
-**[See a real swap checked, live](https://leverwatch.pages.dev/sign.html#try=1)** · **[Demo video, 2.5 minutes](https://www.youtube.com/watch?v=J7_agKoUnVM)** · **[Try it now](#try-it-now-3-steps-about-4-minutes)** · **[Judges: start here](#judges-start-here)**
+**[See a real swap checked, live](https://leverwatch.pages.dev/sign.html#try=1)** · **[Demo video, 2 minutes](https://www.youtube.com/watch?v=HNnNRJXty5k)** · **[Try it now](#try-it-now-3-steps-about-4-minutes)** · **[Judges: start here](#judges-start-here)**
 
 [Live site](https://leverwatch.pages.dev/) · [Get out in time: run the test](https://leverwatch.pages.dev/#exit) · [What the waiting code will pay](https://leverwatch.pages.dev/forecast.html) · [An upgrade named before it happened](https://leverwatch.pages.dev/early.html) · [Search 470 contracts](https://leverwatch.pages.dev/directory.html) · [Verify it yourself](#check-our-work) · [How it works](docs/how-it-works.md)
 
@@ -39,7 +39,7 @@ Lever is a website for anyone with money in Stellar apps, an npm package for wal
 
 ## What Lever found on mainnet
 
-- **New code is ready for 205 Aquarius contracts and can go live at any time.** The wait ended on 1 Jan 2027, 08:34 UTC. At 12:16 UTC none had switched ([live count](https://leverwatch.pages.dev/forecast.html)). Their 2-of-3 admin scheduled it on 29 Dec, in 15 transactions ([one with 32 contracts](https://stellarchain.io/transactions/9d81c21a92a21f2dc9b846c90157bce93f4118d4dd3fba6d58f6ed8a36a056fb)). Lever's watcher published it about an hour later. The admin can still call it off. Lever's [forecast](#know-what-the-new-code-pays-before-it-goes-live) is that it pays the same, and [this page](https://leverwatch.pages.dev/forecast.html) shows it for each pool.
+- **New code is ready for 205 Aquarius contracts and can go live at any time.** The wait ended on 1 Jan 2027, 08:34 UTC. At 13:44 UTC none had switched ([live count](https://leverwatch.pages.dev/forecast.html)). Their 2-of-3 admin scheduled it on 29 Dec, in 15 transactions ([one with 32 contracts](https://stellarchain.io/transactions/9d81c21a92a21f2dc9b846c90157bce93f4118d4dd3fba6d58f6ed8a36a056fb)). Lever's watcher published it about an hour later. The admin can still call it off. Lever's [forecast](#know-what-the-new-code-pays-before-it-goes-live) is that it pays the same, and [this page](https://leverwatch.pages.dev/forecast.html) shows it for each pool.
 - **Lever named an upgrade before it happened.** On 31 Dec it recorded on Stellar which contract a newly uploaded code was for. 11 seconds later, [that contract switched to it](https://stellar.expert/explorer/public/tx/2ff701c4a174e58b46a8548302c943703899af862485d36b28a7986cc6b9a95a). It is not our contract. [The three times, and the limits](#spot-new-code-before-the-switch).
 - **One signature can replace the code of 51 contracts at once, across 24 projects.** Lever checked all 470 contracts in StellarExpert's public directory. [Search them](https://leverwatch.pages.dev/directory.html).
 - **At least one of those keys has been used.** On 23 Nov 2026 a single key replaced the code of the Soroswap aggregator v3. That code is what runs today. [See the transaction](https://stellarchain.io/transactions/a63e8e58a88623b4a22a0a4cab19c1514ebcc0d28702f04e384bc615e634ad33).
@@ -143,7 +143,7 @@ Everything else, one row each:
 
 | Do this | What you will see | Time | You need |
 | --- | --- | --- | --- |
-| Watch the [demo video](https://www.youtube.com/watch?v=J7_agKoUnVM) | What Lever finds and how, and the guard refusing a payment on testnet (AI-generated voice, captions on screen) | 2.5 minutes | nothing |
+| Watch the [demo video](https://www.youtube.com/watch?v=HNnNRJXty5k) | A swap and a wallet checked, the forecast, the upgrade Lever named before it happened, money leaving an Aquarius pool on mainnet, and the guard refusing a payment on testnet (AI-generated voice, captions on screen) | 2 minutes | nothing |
 | [Open a real swap, and the check runs by itself](https://leverwatch.pages.dev/sign.html#try=1) | The most that can leave the account (10 XLM), all 17 contracts the swap can run, and who can change each one, or that it is not confirmed. This swap is from 26 Dec and its account has dropped USDC since, so the page can't also try the new code on it | 1 minute | nothing |
 | Open [a swap with new code waiting](https://leverwatch.pages.dev/sign.html#try=3) | What 1 XLM buys today, and what it would buy with the scheduled code of 2 contracts. They belong to a second deployment labelled Aquarius, not to the 205 above, and their code has been ready since 26 Dec. If that upgrade has landed or been called off since, the page shows no such box | 1 minute | nothing |
 | Open [Wallet](https://leverwatch.pages.dev/wallet.html) and press **A wallet that swaps**, or paste your own Stellar address | Every contract its last 200 transactions ran, who can change each one, which waits can be skipped, and what changed since an earlier reading | 1 minute | nothing |
